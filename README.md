@@ -1,8 +1,49 @@
-# AdExchange Workshop: Financial Report
+# AdExchange Workshop: Financial Report (demo template)
+
+> **Demo template** for the AI-assisted engineering workshops (spec-driven development, agent harness, AI review).
+> Use it as a starting point: click **Use this template** on GitHub to create your own copy, then follow
+> [Quick start](#quick-start). The code is a sandbox. It has no authentication and contains only synthetic data,
+> so never deploy it to a public host.
 
 A training sandbox containing a single module from the main project: the **Finance → Financial Report** page
 (tabs *Financial Report*, *Profit by*, *ARPC*). The module code was ported from the main repository almost
 unchanged. There is no authentication, and the data is synthetic.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | PHP 8.4, Laravel 12, `the-tinderbox/clickhouse-builder` + `smi2/phpclickhouse` (ClickHouse query builder and client), `maatwebsite/excel` (export) |
+| Frontend | Vue 2.7 (Options API), Vue Router 3, Pinia 2, Bootstrap 3.3 + bootstrap-vue, vue-google-charts, vue-multiselect, Vite 5, Sass |
+| Reference data | MySQL 8.0 (companies, endpoints, managers) |
+| Statistics | ClickHouse 24.8 (raw table, aggregating materialized views, dictionaries that read from MySQL) |
+| Infrastructure | Docker Compose: `php:8.4-fpm` (Xdebug installed, disabled), `nginx:1.27-alpine`, `node:20-alpine` (Vite dev server), `mysql:8.0`, `clickhouse/clickhouse-server:24.8` |
+| Quality | PHPUnit 11 (feature tests against a real ClickHouse), PHPStan / Larastan level 5 with a baseline, Laravel Pint |
+| CI | GitLab CI (`.gitlab-ci.yml`): Pint, PHPStan, PHPUnit with MySQL and ClickHouse service containers |
+
+## Quick start
+
+Requirements: Docker Desktop (or Docker Engine + Compose v2) with **at least 4 GB of RAM** for containers, `make`, and free
+ports 8080, 5173, 33306 and 18123.
+
+```bash
+git clone <your-copy-of-this-repo> exchange-workshop
+cd exchange-workshop
+make up          # builds images, installs dependencies, runs migrations, seeds ~14 months of statistics
+make logs        # follow the first start (a few minutes)
+```
+
+Open http://localhost:8080 → **Finance → Financial Report**. Check the setup with `make test`.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| A port is already in use | Stop the other service, or change the published ports in `docker-compose.yml` |
+| Empty report right after the first start | Seeding is still running: wait for it in `make logs` |
+| Company names are missing in the report | ClickHouse dictionaries refresh from MySQL within about a minute (LIFETIME) |
+| Broken data after experiments | `make fresh` recreates both databases and regenerates the demo data |
+| Start from scratch | `make down`, then `docker compose down -v` to drop volumes, then `make up` |
 
 ## Running
 
