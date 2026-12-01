@@ -1,6 +1,6 @@
 ---
 name: engineering-insights
-description: "Append a non-obvious engineering lesson to the INSIGHTS.md of the module you touched (Modules/Statistic/, resources/js/, database/ — the nearest folder that has an AGENTS.md + INSIGHTS.md pair). Reads the file first and extends an existing entry instead of duplicating it. Use at the end of a substantive task, or the moment something non-obvious surfaces mid-task."
+description: "MUST run before the final answer of any task that found a bug cause, a trap or code contradicting docs (investigations included). Appends a non-obvious engineering lesson to the INSIGHTS.md of the module you touched (Modules/Statistic/, resources/js/, database/ — the nearest folder that has an AGENTS.md + INSIGHTS.md pair). Reads the file first and extends an existing entry instead of duplicating it. Use at the end of a substantive task, or the moment something non-obvious surfaces mid-task."
 when_to_use: "Finished a task that involved a real problem, fix, or discovery; hit a dead end worth recording; found surprising Laravel, ClickHouse, MySQL, Vue or tooling behavior; found that the code contradicts the docs; or the user says 'log this', 'capture what we learned', 'write an insight', 'запиши інсайт'. NOT for run performance (tokens, agent order, handoffs) — that is workflow-retro. NOT for decisions — those are ADRs/PDRs in docs/decisions/."
 version: 1.0.0
 ---
