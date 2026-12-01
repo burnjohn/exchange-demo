@@ -1,0 +1,94 @@
+# AdExchange Workshop: Financial Report
+
+A training sandbox containing a single module from the main project: the **Finance → Financial Report** page
+(tabs *Financial Report*, *Profit by*, *ARPC*). The module code was ported from the main repository almost
+unchanged. There is no authentication, and the data is synthetic.
+
+## Running
+
+Only Docker is required.
+
+```bash
+make up            # or: docker compose up -d --build
+```
+
+First start: building the PHP image, `composer install`, `npm install`, migrations, the ClickHouse schema and demo data
+(about 14 months of statistics). This takes a few minutes; you can follow progress with `make logs`.
+
+| What | Where |
+|---|---|
+| UI | http://localhost:8080 |
+| API | http://localhost:8080/web-api/... |
+| Vite dev server (HMR) | http://localhost:5173 |
+| MySQL | localhost:33306, `workshop` / `secret` |
+| ClickHouse HTTP | http://localhost:18123, `workshop` / `secret` |
+
+Other commands:
+
+```bash
+make test      # PHPUnit, separate workshop_test databases (does not touch demo data)
+make fresh     # recreate the databases and regenerate demo data
+make routes    # update resources/js/routes.json after changing API routes
+make lint      # Pint
+make stan      # PHPStan (Larastan)
+make shell     # bash in the PHP container
+```
+
+Xdebug is installed but disabled: set `XDEBUG_MODE=debug` in `.env` and run `docker compose up -d app`.
+In PhpStorm, configure a server with the path mapping `<project> → /var/www/html`.
+
+## Architecture
+
+```
+Vue 2 SPA ──► Laravel (web-api/*) ──► ClickHouse: platform_statistics + materialized views
+                    │                        │ dictGet('sa_dsp_company', ...)
+                    └──► MySQL ◄─────────────┘  ClickHouse dictionaries read reference data from MySQL
+```
+
+- **MySQL**: reference data. Companies (`ssp_companies`, `dsp_companies`), their endpoints
+  (`ssp_settings`, `dsp_settings`), managers (`users`).
+- **ClickHouse**: statistics. The raw `platform_statistics` table and aggregating materialized views
+  (`monthly_*`, `yearly_*`, `endpoints_hourly_*`, `platform_statistics_profit_history`).
+  Company names, managers, priorities and statuses are resolved at query time via dictionaries
+  (`database/clickhouse/01_dictionaries.sql`), which ClickHouse loads from MySQL on its own.
+  After you edit reference data in MySQL, the report picks up the changes within a minute (the dictionary LIFETIME).
+
+### Request flow
+
+1. `resources/js/views/finance/financialReport/*.vue` collects filters into `StatisticFiltersDTO`
+   and sends them via `lib/services/StatisticService.js`.
+2. `app/Http/Controllers/Finance/FinancialReportController.php` → `QueryFiltersRequest` → `QueryFiltersDTO`.
+3. `Modules/Statistic/Services/StatisticService.php` → `Repositories/PlatformStatisticRepository.php`
+   picks the table (`getQuery()`) and builds the SQL.
+4. `Modules/Statistic/Models/PlatformStatistics*.php`: `$mappedColumns` turn "logical" columns
+   (`dspCompanyName`, `netProfit`, ...) into ClickHouse expressions, and `Models/Builder.php` substitutes them.
+5. `Transformers/StatisticGroupedByDateTransformer.php` pivots rows into per-period columns
+   (`2026-05__profit`) and computes totals, averages and percentages.
+
+To see the resulting SQL: `Log::info($builder->toSql())` in `PlatformStatisticRepository::getStatistics()`.
+
+### Differences from the main project
+
+- No authentication or roles: `hasPermission()` on the frontend always returns `true`, and the API has no middleware.
+- Reference-data endpoints (companies, managers, countries) are cut down to the minimum the filters need.
+- ClickHouse dictionaries are created via DDL in the ClickHouse database rather than XML configs. This lets tests
+  get their own pair of `workshop_test` databases.
+- `yearly_platform_statistics` reads `platform_statistics` directly: ClickHouse 24.x does not trigger
+  a materialized view on top of another materialized view.
+- The `appProvider` and `trafficTypes` filters, which depend on other modules, have been removed from
+  `PlatformStatisticRepository`.
+
+## Tests
+
+`tests/Feature/*` hit a real ClickHouse instance. The `tests/Concerns/InteractsWithClickHouse.php` trait
+recreates the test database once and clears the statistics before each test. First create the
+reference data with factories, then call `insertStatistics([...])`: the method reloads the dictionaries
+and inserts the rows. MySQL is cleaned with `DatabaseTruncation` rather than transactions, because
+ClickHouse reads MySQL over its own connection and cannot see uncommitted data.
+
+## CI
+
+`.gitlab-ci.yml` runs on pushes to `main`/`dev` and on merge requests: `pint --test` and PHPStan first, then
+PHPUnit against MySQL and ClickHouse service containers. PHPStan runs at level 5; errors in the code ported from
+the main project are recorded in `phpstan-baseline.neon`, so only new errors fail the pipeline. After fixing one
+of them, regenerate the baseline: `docker compose exec app vendor/bin/phpstan analyse --generate-baseline`.

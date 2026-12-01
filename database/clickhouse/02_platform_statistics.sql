@@ -1,0 +1,342 @@
+CREATE TABLE IF NOT EXISTS platform_statistics
+(
+  YMD                Date,
+  YMDH               DateTime,
+  sspId              UInt32,
+  dspId              UInt32,
+  advertiserId       UInt32,
+  campaignId         UInt32,
+  creativeId         String,
+  repackedCreativeId String  default '',
+  trafficType        UInt8,
+  deviceType         UInt8,
+  requestType        UInt8,
+  isApp              UInt8,
+  source             String,
+  siteAppName        String,
+  sitePage           String,
+  publisherId        String,
+  originalPubId      String,
+  country            String,
+  region             String,
+  city               String,
+  os                 String,
+  language           String,
+  connectionType     UInt8,
+  carrier            String,
+  browser            String,
+  width              UInt16,
+  height             UInt16,
+  dspDealId          String,
+  sspDealId          String  default '',
+  conversionId       UInt32,
+  placementId        String,
+  inventoryId        String,
+  frequencyId        String,
+  cityGeoId          String  default '' comment 'maxmind geo',
+  audienceId         String  default '' comment 'dsp audiences',
+  requests           UInt32,
+  impressions        UInt32,
+  interstitial       UInt8   default 0,
+  adomain            String  default '',
+  cridCats           String  default '',
+  bids               UInt32,
+  wins               UInt32,
+  clicks             UInt32,
+  conversions        UInt32,
+  backfills          UInt32,
+  sspSpend           Float32,
+  dspSpend           Float32,
+  dmpSpend           Float32 default 0,
+  agencySpend        Float32 default 0,
+  views              UInt32  default 0,
+  viewsNotMeasurable UInt32  default 0,
+  viewsMeasurable    UInt32  default 0
+)
+    engine = MergeTree()
+    PARTITION BY YMD
+    ORDER BY (YMDH, YMD, sspId, dspId, advertiserId, campaignId, creativeId, repackedCreativeId, trafficType,
+                  deviceType, requestType, isApp, width, height, country, source, siteAppName, sitePage, publisherId,
+                  originalPubId, region, city, os, language, connectionType, carrier, browser, dspDealId, sspDealId,
+                  conversionId, placementId, inventoryId, frequencyId, cityGeoId, audienceId, interstitial, adomain,
+                  cridCats)
+    SETTINGS index_granularity = 8192;
+
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS endpoints_hourly_statistics
+                        (
+                         `YMD` Date,
+                         `YMDH` DateTime,
+                         `sspId` UInt32,
+                         `dspId` UInt32,
+                         `nopay` String,
+                         `impressions` UInt32,
+                         `sspSpend` Float32,
+                         `dspSpend` Float32
+                         )
+                            ENGINE = SummingMergeTree
+                            PARTITION BY YMD
+                            ORDER BY (YMD, YMDH, sspId, dspId, nopay)
+                            SETTINGS index_granularity = 8192
+            AS
+SELECT YMD              AS YMD,
+       YMDH             AS YMDH,
+       sspId            AS sspId,
+       dspId            AS dspId,
+       if(inventoryId = 'nopay', 'nopay', '') AS nopay,
+       sum(impressions) AS impressions,
+       sum(sspSpend)    AS sspSpend,
+       sum(dspSpend)    AS dspSpend
+FROM platform_statistics
+GROUP BY YMD,
+         YMDH,
+         sspId,
+         dspId,
+         nopay;
+
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS monthly_platform_statistics
+            (
+            month              Date,
+            sspId              UInt32,
+            dspId              UInt32,
+            creativeId         String,
+            repackedCreativeId String default '',
+            trafficType        UInt8,
+            deviceType         UInt8,
+            requestType        UInt8,
+            isApp              UInt8,
+            source             String,
+            siteAppName        String,
+            publisherId        String,
+            originalPubId      String,
+            country            String,
+            width              UInt16,
+            height             UInt16,
+            dspDealId          String,
+            sspDealId          String default '',
+            inventoryId        String,
+            requests           AggregateFunction(sum, UInt32),
+            impressions        AggregateFunction(sum, UInt32),
+            interstitial       UInt8  default 0,
+            adomain            String default '',
+            cridCats           String default '',
+            bids               AggregateFunction(sum, UInt32),
+            wins               AggregateFunction(sum, UInt32),
+            clicks             AggregateFunction(sum, UInt32),
+            conversions        AggregateFunction(sum, UInt32),
+            backfills          AggregateFunction(sum, UInt32),
+            sspSpend           AggregateFunction(sum, Float32),
+            dspSpend           AggregateFunction(sum, Float32)
+                )
+        ENGINE = AggregatingMergeTree()
+        PARTITION BY month
+        ORDER BY (month, sspId, dspId, creativeId, repackedCreativeId, trafficType, deviceType, requestType, isApp,
+                  source, siteAppName, publisherId, originalPubId, country, width, height, dspDealId, sspDealId,
+                  inventoryId, interstitial, adomain, cridCats)
+        SETTINGS index_granularity = 8192
+AS
+SELECT toDate(toStartOfMonth(YMD)) AS month,
+       sspId AS sspId,
+       dspId AS dspId,
+       creativeId AS creativeId,
+       repackedCreativeId AS repackedCreativeId,
+       trafficType AS trafficType,
+       deviceType AS deviceType,
+       requestType AS requestType,
+       isApp AS isApp,
+       source AS source,
+       siteAppName AS siteAppName,
+       publisherId AS publisherId,
+       originalPubId AS originalPubId,
+       country AS country,
+       width AS width,
+       height AS height,
+       dspDealId AS dspDealId,
+       sspDealId AS sspDealId,
+       inventoryId AS inventoryId,
+       sumState(requests) AS requests,
+       sumState(impressions) AS impressions,
+       interstitial AS interstitial,
+       adomain AS adomain,
+       cridCats AS cridCats,
+       sumState(bids) AS bids,
+       sumState(wins) AS wins,
+       sumState(clicks) AS clicks,
+       sumState(conversions) AS conversions,
+       sumState(backfills) AS backfills,
+       sumState(sspSpend) AS sspSpend,
+       sumState(dspSpend) AS dspSpend
+FROM platform_statistics
+GROUP BY
+      month,
+      sspId,
+      dspId,
+      creativeId,
+      repackedCreativeId,
+      trafficType,
+      deviceType,
+      requestType,
+      isApp,
+      source,
+      siteAppName,
+      publisherId,
+      originalPubId,
+      country,
+      width,
+      height,
+      dspDealId,
+      sspDealId,
+      inventoryId,
+      interstitial,
+      adomain,
+      cridCats;
+
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS platform_statistics_profit_history
+            (
+             `YMD` Date,
+             `YMDH` DateTime,
+             `sspId` UInt32,
+             `dspId` UInt32,
+             `sspAccountManagerId` UInt64,
+             `dspAccountManagerId` UInt64,
+             `sspSalesManagerId` UInt64,
+             `dspSalesManagerId` UInt64,
+             `nopay` String,
+             `impressions` UInt32,
+             `sspSpend` Float32,
+             `dspSpend` Float32
+                )
+        ENGINE = SummingMergeTree
+        PARTITION BY YMD
+        ORDER BY (YMD, YMDH, sspId, dspId, sspAccountManagerId, dspAccountManagerId, sspSalesManagerId,
+                  dspSalesManagerId, nopay)
+        SETTINGS index_granularity = 8192
+AS
+SELECT YMD                                                                                                            AS YMD,
+       YMDH                                                                                                           AS YMDH,
+       sspId                                                                                                          AS sspId,
+       dspId                                                                                                          AS dspId,
+       dictGetUInt64('sa_ssp_company', 'account_manager_id',
+                     tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))                                 AS sspAccountManagerId,
+       dictGetUInt64('sa_dsp_company', 'account_manager_id',
+                     tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))                                 AS dspAccountManagerId,
+       dictGetUInt64('sa_ssp_company', 'manager_id',
+                     tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))                                 AS sspSalesManagerId,
+       dictGetUInt64('sa_dsp_company', 'manager_id',
+                     tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))                                 AS dspSalesManagerId,
+       if(inventoryId = 'nopay', 'nopay', '')                                                                         AS nopay,
+       sum(impressions)                                                                                               AS impressions,
+       sum(sspSpend)                                                                                                  AS sspSpend,
+       sum(dspSpend)                                                                                                  AS dspSpend
+FROM platform_statistics
+GROUP BY YMD,
+         YMDH,
+         sspId,
+         dspId,
+         sspAccountManagerId,
+         dspAccountManagerId,
+         sspSalesManagerId,
+         dspSalesManagerId,
+         inventoryId;
+
+-- In the main project this view is built on top of monthly_platform_statistics.
+-- ClickHouse 24.x does not trigger a materialized view whose source is another materialized view,
+-- so here it reads platform_statistics directly. The result is the same.
+CREATE MATERIALIZED VIEW IF NOT EXISTS yearly_platform_statistics
+            (
+              `year` Date,
+              `sspId` UInt32,
+              `dspId` UInt32,
+              `creativeId` String,
+              `repackedCreativeId` String,
+              `trafficType` UInt8,
+              `deviceType` UInt8,
+              `requestType` UInt8,
+              `isApp` UInt8,
+              `source` String,
+              `siteAppName` String,
+              `publisherId` String,
+              `originalPubId` String,
+              `country` String,
+              `width` UInt16,
+              `height` UInt16,
+              `dspDealId` String,
+              `sspDealId` String,
+              `inventoryId` String,
+              `requests` AggregateFunction(sum, UInt32),
+              `impressions` AggregateFunction(sum, UInt32),
+              `interstitial` UInt8,
+              `adomain` String,
+              `cridCats` String,
+              `bids` AggregateFunction(sum, UInt32),
+              `wins` AggregateFunction(sum, UInt32),
+              `clicks` AggregateFunction(sum, UInt32),
+              `conversions` AggregateFunction(sum, UInt32),
+              `backfills` AggregateFunction(sum, UInt32),
+              `sspSpend` AggregateFunction(sum, Float32),
+              `dspSpend` AggregateFunction(sum, Float32)
+                )
+        ENGINE = AggregatingMergeTree()
+        PARTITION BY year
+        ORDER BY (year, sspId, dspId, creativeId, repackedCreativeId, trafficType, deviceType, requestType, isApp,
+                  source, siteAppName, publisherId, originalPubId, country, width, height, dspDealId, sspDealId,
+                  inventoryId, interstitial, adomain, cridCats)
+        SETTINGS index_granularity = 8192
+AS
+SELECT toDate(toStartOfYear(YMD)) AS year,
+       sspId AS sspId,
+       dspId AS dspId,
+       creativeId AS creativeId,
+       repackedCreativeId AS repackedCreativeId,
+       trafficType AS trafficType,
+       deviceType AS deviceType,
+       requestType AS requestType,
+       isApp AS isApp,
+       source AS source,
+       siteAppName AS siteAppName,
+       publisherId AS publisherId,
+       originalPubId AS originalPubId,
+       country AS country,
+       width AS width,
+       height AS height,
+       dspDealId AS dspDealId,
+       sspDealId AS sspDealId,
+       inventoryId AS inventoryId,
+       sumState(requests) AS requests,
+       sumState(impressions) AS impressions,
+       interstitial AS interstitial,
+       adomain AS adomain,
+       cridCats AS cridCats,
+       sumState(bids) AS bids,
+       sumState(wins) AS wins,
+       sumState(clicks) AS clicks,
+       sumState(conversions) AS conversions,
+       sumState(backfills) AS backfills,
+       sumState(sspSpend) AS sspSpend,
+       sumState(dspSpend) AS dspSpend
+FROM platform_statistics
+GROUP BY year,
+         sspId,
+         dspId,
+         creativeId,
+         repackedCreativeId,
+         trafficType,
+         deviceType,
+         requestType,
+         isApp,
+         source,
+         siteAppName,
+         publisherId,
+         originalPubId,
+         country,
+         width,
+         height,
+         dspDealId,
+         sspDealId,
+         inventoryId,
+         interstitial,
+         adomain,
+         cridCats;
+

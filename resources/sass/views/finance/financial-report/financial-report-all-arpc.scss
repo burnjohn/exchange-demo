@@ -1,0 +1,77 @@
+@use '../../../variables' as *;
+@use '../../../month-picker' as *;
+
+.finance-report-wrap {
+    h3.inline-block {
+        line-height: 20px;
+        font-weight: 400;
+    }
+
+    %svg-size {
+        width: 16px;
+        height: 16px;
+    }
+
+    .icon {
+        @extend %svg-size;
+        cursor: pointer;
+
+        :deep(svg) {
+            @extend %svg-size;
+        }
+    }
+
+    .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+
+        .group-title {
+            color: $dark-blue;
+        }
+
+        .button-generate {
+            min-width: 140px;
+            align-self: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .button-generate button,
+        :deep(.multiselect .multiselect__tags) {
+            min-height: 35px;
+        }
+    }
+
+    :deep(table.b-table) {
+        table-layout: fixed;
+        & > thead > tr > th,
+        & > tbody > tr > td {
+            border-bottom: 1px solid #ddd;
+            width: auto;
+        }
+
+        & > tbody > tr > td:first-child {
+            border-left: 1px solid #ddd;
+        }
+        .month-column {
+            width: 445px;
+        }
+        .first-column {
+            width: 200px;
+        }
+        .last-column {
+            font-size: 0 !important;
+        }
+    }
+
+
+    .text-success {
+        color: #27AE60;
+    }
+    .empty-top {
+        width: 200px;
+    }
+}
+:deep(.multiselect__tags-wrap) {
+    max-height: 110px;
+}

@@ -1,0 +1,127 @@
+@use 'variables' as *;
+
+:deep(.month-picker-input-container) {
+    width: 100% !important;
+    border: none;
+    min-width: auto;
+
+    .month-picker-input {
+        background: url(/images/drop-triangle-gray.svg) no-repeat right 0.7rem center #fff;
+        background-size: 10px auto;
+        border: 1px solid #C4CDD5;
+        box-sizing: border-box;
+        border-radius: 5px;
+        font-size: 14px;
+        line-height: 15px;
+        height: 35px;
+        width: 100%;
+        cursor: pointer;
+        color: #35495e;
+        padding: 1em 8px;
+
+        &::placeholder {
+            color: $grey;
+            font-size: 14px;
+        }
+    }
+
+    .month-picker__container {
+        top: 45px;
+        width: 477px;
+        z-index: 6;
+        border: 1px solid #ECEDF1;
+        box-shadow: 0px 1px 5px rgba(0, 0, 0, 0.1);
+        border-radius: 5px;
+        background: #fff;
+
+        .month-picker__year {
+            border-radius: 5px 5px 0 0;
+            padding: 20px 20px 5px 20px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            background: #FFFFFF;
+            border: none;
+            box-shadow: none;
+
+            p {
+                margin-top: 0;
+                margin-bottom: 0;
+                font-size: 16px;
+                line-height: 24px;
+                color: #000000;
+                font-weight: normal;
+            }
+
+            button {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+                max-width: 34px;
+                position: static;
+                padding: 0%;
+                background: none;
+                border-radius: 0;
+                border: none;
+                font-size: 0;
+                background: url(/images/chevron-left.svg) 50% 50% no-repeat;
+                transform: rotate(-180deg);
+
+                &:first-child {
+                    transform: rotate(0);
+                }
+
+            }
+        }
+
+        .month-picker {
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-bottom: 15px;
+            background: #FFFFFF;
+            border: none;
+            box-shadow: none;
+
+            .month-picker__month {
+                margin: 5px;
+                color: #212B36;
+                height: 30px;
+                background: #F5F5F6 !important;
+                font-size: 12px;
+                font-weight: normal;
+                line-height: 8px;
+                padding: 10px;
+                &:hover {
+                    &:after {
+                        display: none;
+                    }
+                }
+                &.selected {
+                    background: #457AB2 !important;
+                    color: #fff;
+                    box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.06);
+                    text-shadow: none;
+
+                }
+
+                &.selected-range-first {
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                    background: #740B99;
+                    color: #fff;
+                }
+
+                &.selected-range-second {
+                    box-shadow: none !important;
+                    text-shadow: none !important;
+                    background: #740B99;
+                    color: #fff;
+                }
+            }
+        }
+    }
+
+    &.non-clearable .clear  {
+        display: none;
+    }
+}

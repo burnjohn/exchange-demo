@@ -1,0 +1,73 @@
+# Code style (Pint), static analysis (PHPStan) and PHPUnit.
+# Runs on pushes to main/dev and on merge requests.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+
+stages:
+  - lint
+  - test
+
+default:
+  interruptible: true
+
+variables:
+  COMPOSER_CACHE_DIR: $CI_PROJECT_DIR/.cache/composer
+
+# Same PHP version and extensions as docker/php/Dockerfile, without Xdebug.
+.php:
+  image: php:8.4-cli
+  cache:
+    key:
+      files:
+        - composer.lock
+    paths:
+      - .cache/composer
+  before_script:
+    - curl -sSLf -o /usr/local/bin/install-php-extensions https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
+    - chmod +x /usr/local/bin/install-php-extensions
+    - install-php-extensions bcmath gd intl pdo_mysql zip @composer
+    - composer install --no-interaction --no-progress --prefer-dist
+
+pint:
+  extends: .php
+  stage: lint
+  script:
+    - vendor/bin/pint --test
+
+phpstan:
+  extends: .php
+  stage: lint
+  script:
+    - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+phpunit:
+  extends: .php
+  stage: test
+  services:
+    - name: mysql:8.0
+      alias: mysql
+      command: ["--default-authentication-plugin=mysql_native_password", "--skip-log-bin"]
+    - name: clickhouse/clickhouse-server:24.8
+      alias: clickhouse
+  variables:
+    FF_NETWORK_PER_BUILD: "true"
+    MYSQL_ROOT_PASSWORD: root
+    MYSQL_DATABASE: workshop_test
+    MYSQL_USER: workshop
+    MYSQL_PASSWORD: secret
+    CLICKHOUSE_USER: workshop
+    CLICKHOUSE_PASSWORD: secret
+    CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+  script:
+    - cp .env.example .env
+    - php artisan key:generate
+    - timeout 120 sh -c 'until php -r "new PDO(\"mysql:host=mysql;dbname=workshop_test\", \"workshop\", \"secret\");" 2>/dev/null; do sleep 2; done'
+    - timeout 120 sh -c 'until curl -sf http://clickhouse:8123/ping; do sleep 2; done'
+    - php artisan test --log-junit junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
