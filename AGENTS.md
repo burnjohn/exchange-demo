@@ -14,8 +14,8 @@ New code follows the target, and legacy code is not copied.
    ([Modules/Statistic/](Modules/Statistic/AGENTS.md) for `app/` and `Modules/`, [resources/js/](resources/js/AGENTS.md),
    [database/](database/AGENTS.md)). They are not loaded automatically.
 2. **Before your final answer, run the `engineering-insights` skill** if the task surfaced anything non-obvious
-   (a bug cause, a trap, code that contradicts docs). Writing `INSIGHTS.md` is allowed even when you were told
-   not to change application code. This includes findings reported by subagents: read-only subagents can't write,
+   (a bug cause, a trap, code that contradicts docs). This applies to every task, including "just explain" and
+   investigations. Writing `INSIGHTS.md` is allowed even when you were told not to change application code. This includes findings reported by subagents: read-only subagents can't write,
    so the orchestrating session records them. If nothing qualifies, say "no new insights" in the answer.
 
 ## Commands
