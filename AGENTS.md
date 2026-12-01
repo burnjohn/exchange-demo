@@ -23,9 +23,6 @@ New code follows the target, and legacy code is not copied.
    specify. One line each: the decision and why. If you made none, write `## Decisions I made` followed by
    "none". Gaps an agent fills silently become invisible bugs; this list is what the reviewer checks.
 
-Steps 2 and 3 are enforced by a Stop hook (`.claude/hooks/task-gates.py`): a session that skips them is sent
-back once before it can finish.
-
 ## Commands
 
 Everything runs in Docker. Start with `make up`; the UI is at http://localhost:8080.
