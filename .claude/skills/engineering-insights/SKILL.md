@@ -7,7 +7,8 @@ version: 1.0.0
 
 # Engineering insights → `INSIGHTS.md`
 
-Insights are short, dated, specific lessons that change what the next session does. Each module keeps its own
+Insights are short, dated, specific lessons. They are raw material for improving the system: at each retro a
+person turns confirmed lessons into `AGENTS.md` rules, docs, skills, checks or code fixes. Each module keeps its own
 file next to its `AGENTS.md`:
 
 | Code you touched | File |
@@ -22,8 +23,9 @@ not copy it into both.
 
 ## Before writing
 
-**Read the target `INSIGHTS.md` in full.** If the lesson is already there, extend that entry; never add a second
-copy. Also check the module's `AGENTS.md`: if the rule is already there, write nothing.
+**Read the target `INSIGHTS.md` in full, only now, at write time, to avoid duplicates.** `INSIGHTS.md` is not
+working context: never read it at the start of a task. If the lesson is already there, extend that entry; never
+add a second copy. Also check the module's `AGENTS.md`: if the rule is already there, write nothing.
 
 ## Editing rules
 
@@ -54,8 +56,8 @@ The level of specificity required: [examples.md](examples.md).
 
 ## What this skill must not do
 
-- **Never promote an insight into `AGENTS.md` or `docs/`.** Promotion is a person's decision at the retro;
-  `workflow-retro` may only propose it.
+- **Never turn an insight into an improvement yourself** (an `AGENTS.md` rule, a doc, a skill, a check, a code
+  fix). That is a person's decision at the retro; `workflow-retro` only proposes it.
 - **Never write secrets, credentials, customer data or transcript excerpts.**
 - **Never let the file grow past ~300 lines.** If it is near the cap, write the entry and say in chat that the
   file needs curation at the next retro.

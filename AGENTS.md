@@ -10,7 +10,7 @@ New code follows the target, and legacy code is not copied.
 
 ## Every task: two mandatory steps
 
-1. **Before you read or change code in a module, `Read` that module's `AGENTS.md` and `INSIGHTS.md`**
+1. **Before you read or change code in a module, `Read` that module's `AGENTS.md`**
    ([Modules/Statistic/](Modules/Statistic/AGENTS.md) for `app/` and `Modules/`, [resources/js/](resources/js/AGENTS.md),
    [database/](database/AGENTS.md)). They are not loaded automatically.
 2. **Before your final answer, run the `engineering-insights` skill** if the task surfaced anything non-obvious
@@ -95,7 +95,7 @@ Skills live in `.claude/skills/`. They usually load automatically; load them exp
 | You touch who sees what | [docs/product/personas.md](docs/product/personas.md) |
 | You write or check a scenario | [docs/product/user-scenarios.md](docs/product/user-scenarios.md) |
 | You decide where code goes | [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md) |
-| You work in a module | the `AGENTS.md` and `INSIGHTS.md` in that module's folder |
+| You work in a module | the `AGENTS.md` in that module's folder |
 
 Module instructions: [Modules/Statistic/AGENTS.md](Modules/Statistic/AGENTS.md) (backend reporting),
 [resources/js/AGENTS.md](resources/js/AGENTS.md) (frontend), [database/AGENTS.md](database/AGENTS.md) (schemas and

@@ -5,7 +5,7 @@ statistics: the raw table, aggregating materialized views, and dictionaries that
 architecture this folder becomes the separate `database/` part
 ([target-architecture.md](../docs/architecture/target-architecture.md#database)).
 
-**Read [INSIGHTS.md](INSIGHTS.md) first.** Skills: `mysql-table-design`, `clickhouse-best-practices`.
+Skills: `mysql-table-design`, `clickhouse-best-practices`.
 
 ## Where things are
 

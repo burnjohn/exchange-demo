@@ -1,6 +1,8 @@
 # INSIGHTS.md
 
-Non-obvious lessons about this module, written by agents and people while working. Read before changing code here.
+Raw, non-obvious lessons about this module, written by agents while working. This is not working context: agents
+write here but don't read it before tasks. At each retro a person turns confirmed lessons into improvements
+(`AGENTS.md`, docs, skills, checks, code fixes) and removes them from this file.
 
 **Rules:**
 - **One entry per lesson.** Each entry is `### YYYY-MM-DD — title`. Name the exact `file:line`, function or

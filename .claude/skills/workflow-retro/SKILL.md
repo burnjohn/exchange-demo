@@ -98,9 +98,11 @@ bar and examples: [examples.md](examples.md).
 touched (`Modules/Statistic/`, `resources/js/`, `database/`, or the new
 parts). Propose, as recommendations with a `Target`:
 
-- **promote** an entry that has proven itself into that module's `AGENTS.md`
-  or into `docs/` (quote the entry heading);
-- **remove** an entry that is stale or now covered by `AGENTS.md`/`docs/`;
+- **convert** an entry into a system improvement: a rule in that module's
+  `AGENTS.md`, a doc in `docs/`, a skill change, a check in `checks/`, or a
+  code fix with its own spec or bugfix (quote the entry heading; the `Target`
+  is the file to change);
+- **remove** an entry that is stale or has been converted;
 - **flag** a file that is over ~300 lines.
 
 Never apply these yourself: a person decides and edits.

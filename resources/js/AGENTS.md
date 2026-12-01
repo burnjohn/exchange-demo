@@ -4,7 +4,7 @@ Vue 2.7 SPA: Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts
 target structure (`frontend/` with `design/`, `components/`, `reports/`, `api/`, `stores/`, `access/`) is
 described in [target-architecture.md](../../docs/architecture/target-architecture.md#frontend).
 
-**Read [INSIGHTS.md](INSIGHTS.md) first.** Skills: `vue2-best-practices`, `frontend-architecture`, and `security`
+Skills: `vue2-best-practices`, `frontend-architecture`, and `security`
 when you touch what a persona sees.
 
 ## Where things are

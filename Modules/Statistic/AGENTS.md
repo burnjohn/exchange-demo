@@ -4,7 +4,7 @@ The query engine behind all finance reports. Legacy code: it works and its numbe
 structure is not the target. New reporting code follows the onion layers in
 [target-architecture.md](../../docs/architecture/target-architecture.md).
 
-**Read [INSIGHTS.md](INSIGHTS.md) first.** Skills: `onion-architecture`, `laravel-best-practices`,
+Skills: `onion-architecture`, `laravel-best-practices`,
 `clickhouse-best-practices`, `security`, and `phpunit-testing` for tests.
 
 ## How a request flows
