@@ -83,7 +83,12 @@ a certainty, with the evidence cited:
 4. **Duplicated or re-derived information.** The same file read, or the same
    fact established, by two different agents in this timeline — a sign a
    handoff should have carried more context forward.
-5. **Misses.** Something a later phase had to discover for itself that an
+5. **Mandatory steps (AGENTS.md "Every task").** For each implementing agent
+   and for the orchestrator: did it record an insight or say "no new
+   insights"; did every task that changed code end with `## Decisions I made`?
+   Count misses. If the same step is missed in 3 of the last 10 runs (read the
+   ledger), recommend enforcing it with a Stop hook (`Target:` `.claude/settings.json`).
+6. **Misses.** Something a later phase had to discover for itself that an
    earlier phase should already have surfaced or handed off.
 
 ## Step 4 — recommendations
