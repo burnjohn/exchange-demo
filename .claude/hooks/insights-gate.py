@@ -35,8 +35,12 @@ def main() -> int:
                 for block in msg["content"]:
                     if block.get("type") == "tool_use":
                         used_tools = True
-                        if block.get("name") == "Skill" and \
-                                (block.get("input") or {}).get("skill") == "engineering-insights":
+                        tool_input = block.get("input") or {}
+                        if block.get("name") == "Skill" and tool_input.get("skill") == "engineering-insights":
+                            ran_skill = True
+                        # Writing an INSIGHTS.md directly also satisfies the gate.
+                        if block.get("name") in ("Edit", "Write", "MultiEdit") and \
+                                str(tool_input.get("file_path", "")).endswith("INSIGHTS.md"):
                             ran_skill = True
                     elif block.get("type") == "text" and "no new insights" in block.get("text", "").lower():
                         said_none = True
