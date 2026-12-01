@@ -40,6 +40,13 @@ Skills live in `.claude/skills/`. They usually load automatically; load them exp
 | Anything touching personas, exports or API responses | `security` |
 | Diagrams in docs and specs | `mermaid-diagram` |
 
+**Process skills** (not tied to a kind of code):
+
+| Skill | When it runs |
+|---|---|
+| `engineering-insights` | **Yourself, without being asked**, at the end of any substantive task, or the moment you find something non-obvious: a trap, a surprising behavior, code that contradicts the docs. It writes to the touched module's `INSIGHTS.md`. Writing nothing is fine if nothing qualifies |
+| `workflow-retro` | **Only when a person asks** ("run a retro", `/workflow-retro`), right after a multi-agent pipeline run. After every full pipeline run, end by offering it. It writes `docs/retros/ledger/` and `docs/retros/runs/*.json`, and it proposes `INSIGHTS.md` curation (promote, remove) without applying it |
+
 ## Rules you will not find in the code
 
 - **Numbers are the contract.** Never change a metric formula, an aggregation or a default filter as a side
@@ -87,5 +94,6 @@ seed).
 ## Before you finish
 
 - Update the docs your change makes stale. Use [docs/README.md](docs/README.md) to find where things belong.
-- If you hit something non-obvious, add a dated entry with `file:line` to the `INSIGHTS.md` of the module you
-  touched.
+- Run `engineering-insights` for anything non-obvious you hit. It writes a dated entry with `file:line` to the
+  `INSIGHTS.md` of the module you touched.
+- After a multi-agent pipeline run, offer a `workflow-retro`; don't run it unasked.

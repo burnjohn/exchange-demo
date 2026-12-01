@@ -28,7 +28,7 @@ where everything else lives and when to read it.
 | `design/design-system.md` | Tokens, components and states for the UI |
 | `tech-debt.md` | Known debt with priorities; "do not touch" and "explicitly not recommended" |
 | `runbooks/` | Add a metric, add a report, reload dictionaries, run a worktree stack |
-| `retros/` | Run records (`run.json`) and the retro ledger |
+| `retros/` | `ledger/` (retro entries) and `runs/` (`run.json` per pipeline run), written by `workflow-retro` |
 
 ## Where new knowledge goes
 
@@ -36,7 +36,7 @@ where everything else lives and when to read it.
 |---|---|
 | A command, or a rule an agent can't infer from code | Root `AGENTS.md` (keep it under ~100 lines) |
 | A rule for one part of the code | That folder's `AGENTS.md` |
-| A raw lesson from a session (`file:line`, dated) | That folder's `INSIGHTS.md` |
+| A raw lesson from a session (`file:line`, dated) | That folder's `INSIGHTS.md`, via the `engineering-insights` skill |
 | Why we chose a technical option | An ADR in `decisions/architecture/` |
 | Why the product behaves this way | A PDR in `decisions/product/` |
 | What a feature must do | A spec in `specs/` |
