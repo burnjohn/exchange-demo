@@ -26,6 +26,8 @@ when you touch what a persona sees.
 - **Permissions are not real.** `hasPermission()` always returns `true`. Hiding UI is never access control; the
   server enforces access.
 - **Don't add to the big views.** New UI goes into small components; do not grow `FinancialReportAll.vue`.
+- **New code: Composition API.** Write new components with `<script setup>` and composables, and don't mix APIs
+  inside one component. Legacy Options API components are migrated only when touched.
 - **Vue 3-friendly code.** No filters, no event bus, no reliance on `$listeners`.
 - **Report state belongs in the URL** for new features, so a report can be shared by link.
 

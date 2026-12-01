@@ -225,30 +225,29 @@ Rules:
 
 ## 9. Persona and access tests (CRITICAL, ACC-01..06, DEMO-AC-2)
 
-For buyer and seller, **no API response and no export contains exchange-only metrics**; this is checked for
-every report (DEMO-AC-2). The check must be mechanical, not a spot check:
+The product rules (what exchange-only means, scope from the Actor, switcher off outside demo) are owned by
+[security](../security/SKILL.md) R1-R3. This section is only **how to test them**, mechanically for every report
+(DEMO-AC-2), not as a spot check:
 
 ```php
 foreach (Persona::cases() as $persona) { ... }       // or a data provider over [report × persona]
 ```
 
-- Source of truth for what is forbidden: the metric registry's `exchange-only` visibility class
-  (profit, margin, share, net profit, the other side's spend). Derive the forbidden list from the registry in the
-  test so a **new** exchange-only metric is covered automatically; do not hard-code a list that goes stale.
+- Derive the forbidden list from the metric registry's `exchange-only` visibility class in the test, so a **new**
+  exchange-only metric is covered automatically; do not hard-code a list that goes stale.
 - For each report and for each of buyer, seller:
   1. Request every metric explicitly → forbidden metrics are rejected (403/422 per spec) **or** absent.
   2. Request with no metric list (default columns) → forbidden metrics are absent.
-  3. Walk the whole JSON recursively and assert no key from the forbidden list appears at any depth
-     (including `totals`, `average`, chart series, "Other" slice, error messages).
+  3. Walk the whole JSON recursively and assert no forbidden key appears at any depth (`totals`, `average`, chart
+     series, "Other" slice, error messages).
   4. Repeat for the export (CSV/XLSX header row), EXP-01.
-- Scope tests (ACC-02): as buyer of company A, passing `company_id=B` in the request or a filter returns
-  A's data (or 422), never B's. Insert rows for both A and B and assert B's numbers are absent.
+- Scope (ACC-02): as buyer of company A, send `company_id=B` in the body or a filter; insert rows for both A and B
+  and assert B's numbers are absent (A's data or 422, never B's).
 - Company on both sides (CMP-02): sees both of its own sides, still no exchange-only metrics.
-- Resolver parity (ACC-05/06): run the same access suite against both `PersonaSwitcherResolver` and
-  `SessionActorResolver`; it must give identical results.
-- Switcher disabled outside demo (ACC-05): with `demo.persona_switcher=false` the switcher header is ignored.
-- A test that sets the actor must do it through the real resolver/middleware path, not by bypassing
-  authorization (`withoutMiddleware`), or the test proves nothing.
+- Resolver parity (ACC-05/06): run the same access suite against `PersonaSwitcherResolver` and
+  `SessionActorResolver`; results must be identical.
+- Switcher off (ACC-05): with `demo.persona_switcher=false` the switcher header is ignored.
+- Set the actor through the real resolver/middleware path, never `withoutMiddleware`, or the test proves nothing.
 
 ## 10. Do and don't
 
@@ -261,12 +260,42 @@ foreach (Persona::cases() as $persona) { ... }       // or a data provider over 
 - Don't leave `dump()`/`dd()`/`var_dump` in tests.
 - Don't commit a snapshot you did not read.
 
+## 11. Test review checklist (MEDIUM)
+
+Use when reviewing a diff or an existing suite. A test can pass and still be worth nothing. Report findings;
+do not delete or rewrite tests without approval, and report suite-wide patterns once.
+
+- [ ] **Each test detects a distinct defect.** Ask "which bug would this catch that no other test catches?". Where the
+      same matrix exists at two layers, keep the full matrix in the lower layer (rule class, policy, domain unit) and
+      one case at the endpoint to prove the wiring. Never remove the last endpoint case.
+- [ ] Tests assert observable behaviour or a contract, and survive a refactor that keeps behaviour. No tests of
+      framework internals or getters.
+- [ ] The name states the result, the condition and, for an API error, the status code (plus the requirement ID, section 7).
+- [ ] Expected values are known constants worked out by hand, not computed with the implementation's own logic.
+- [ ] A write test asserts the response, the stored state and side effects. Each fake has an assertion.
+- [ ] Time, randomness, sleeps and outbound HTTP are controlled; the test passes alone and in any order.
+- [ ] **Cross-company access returns 404.** Another company's record id (detail, drill-down, export id) gets `404`, so the
+      response does not confirm the record exists. `403` is for a persona that may not use a whole report or metric
+      (a buyer asking for an exchange-only report): the report is public knowledge. Use these consistently across
+      endpoints and assert the exact status, not just "not 200". Unauthenticated is `401`.
+- [ ] **Endpoint tests assert status + shape + forbidden fields**: status first, then `assertJsonStructure`/paths for the
+      shape, then that no forbidden (exchange-only) key appears (section 9). Add the missing-auth, wrong-persona,
+      wrong-company, validation-failure and valid-request cases; the valid case also asserts persisted state.
+- [ ] The full permission matrix is asserted against `AccessPolicy` in a unit test; HTTP tests prove only that the
+      endpoint calls it (one refused persona is enough).
+- [ ] Each validation rule has a test through the endpoint that asserts the user-visible message; reject-path tests send
+      the invalid input, not "the rules array contains X".
+
+Not adopted from the external source this list is based on: its advice to use `LazilyRefreshDatabase` (conflicts with
+section 4) and to write the feature test first (domain rules are tested unit-first here).
+
 ## Quick checklist
 
 - [ ] `make test` exit code 0, test count rose, no unexpected Warnings/Risky/Skipped
 - [ ] New test seen failing before the change
 - [ ] Name carries the requirement ID, greppable
 - [ ] MySQL data created before `insertStatistics()`; `DatabaseTruncation`, not `RefreshDatabase`
+- [ ] Review pass done with section 11 (distinct defects, 404 cross-company)
 - [ ] Persona test derives the forbidden metrics from the registry and walks the whole response and the export
 - [ ] Snapshot changes come with an approved spec reference
 - [ ] `make lint` and `make stan` still green (tests are not in the PHPStan paths, Pint still applies)

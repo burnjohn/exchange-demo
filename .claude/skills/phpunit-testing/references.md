@@ -18,3 +18,14 @@ Not verified against a live page in this session (stated from general knowledge,
 "no tests executed" output wording and PHPUnit's exit code for it; the `$this->travelTo()` helper name.
 Behaviour of `DatabaseTruncation` with a non-default connection was not checked; the trait is used as-is in
 the repo's tests.
+
+## Third-party material (paraphrased)
+
+Section 11 (review checklist) paraphrases and adapts ideas from the Laravel Boost testing skill (MIT,
+Copyright (c) Taylor Otwell), `laravel/boost` at commit `7d886a5f256dae52cdbf24eaef58e1b42b1387ab`: the rule files
+`testing-best-practices/rules/review.blade.php` and `rules/endpoint-tests.blade.php`. Reworded and modified for this
+repo (404 for cross-company records, requirement IDs, hand-computed expectations). Its `LazilyRefreshDatabase` and
+"feature test first" advice is deliberately not adopted. See [../THIRD_PARTY.md](../THIRD_PARTY.md).
+
+- https://raw.githubusercontent.com/laravel/boost/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/laravel/skill/testing-best-practices/rules/review.blade.php
+- https://raw.githubusercontent.com/laravel/boost/7d886a5f256dae52cdbf24eaef58e1b42b1387ab/.ai/laravel/skill/testing-best-practices/rules/endpoint-tests.blade.php

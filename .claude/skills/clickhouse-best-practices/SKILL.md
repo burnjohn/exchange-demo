@@ -13,7 +13,7 @@ placeholders `{{host}}` etc. are filled by the `clickhouse:install` artisan comm
 ClickHouse (`workshop_test` database).
 
 This skill aligns with ClickHouse's official agent skills (`ClickHouse/agent-skills`, rule set
-`clickhouse-best-practices`, Apache 2.0). When you apply a rule, cite its name (for example
+`clickhouse-best-practices`, Apache 2.0; section 11 is adapted from it, see `THIRD_PARTY.md`). When you apply a rule, cite its name (for example
 `schema-pk-cardinality-order`) or say "general ClickHouse guidance". See `references.md`. Rules tagged
 `[repo]` are specific to this codebase.
 
@@ -154,8 +154,7 @@ Syntax (24.8 DDL): `CREATE DICTIONARY name (...) PRIMARY KEY ... SOURCE(MYSQL(..
 - Select only the columns you need; filter on the ORDER BY prefix and the date column so granules are pruned.
 - Inspect plans with `EXPLAIN indexes = 1 SELECT ...` before claiming a query is fast (NFR-02: reports over 14
   months under 2 s p95).
-- Agents exploring a database: discover the schema first (`DESCRIBE`, `system.tables`), add `LIMIT`, set
-  `max_execution_time`, and start narrow (`agent-discovery-schema`, `agent-query-safety`).
+- Agents exploring a database: discover the schema first (`DESCRIBE`, `system.tables`), then follow section 11.
 
 ## 6. Choosing the source table without changing results
 
@@ -209,27 +208,25 @@ parts (`insert-mutation-avoid-update`, `insert-mutation-avoid-delete`).
 
 ## 9. Safe SQL from PHP
 
-- Never interpolate client strings (filters, company names, sort columns, dates) into SQL. Use server-side
-  parameters: placeholders `{name:Type}` in the query, values sent as `param_name` (HTTP) - or the client's
-  native-parameter binding (`smi2/phpclickhouse` supports native query parameters).
+Client strings, identifier allowlists, operators and the access-scope rule are in
+[laravel-best-practices](../laravel-best-practices/SKILL.md) section 1 and [security](../security/SKILL.md) R1-R2.
+ClickHouse-specific syntax only:
+
+- Server-side parameters: placeholders `{name:Type}` in the query, values sent as `param_name` (HTTP) - or the
+  client's native-parameter binding (`smi2/phpclickhouse` supports native query parameters).
   Example: `WHERE dspId IN {ids:Array(UInt32)} AND YMD >= {from:Date}`.
-- Identifiers (column and table names) cannot be parameters. Map a client field to an expression through an
-  **allowlist** (`$mappedColumns` today, `MetricRegistry` target) and reject unknown fields with HTTP 422 (RPT-01).
-  Never pass a raw client string to `selectRaw()`/`orderByRaw()`.
+- Identifiers (column and table names) cannot be parameters.
 - The tinderbox builder escapes bound values but `selectRaw`, `whereRaw`, and the `$mappedColumns` strings are raw
   SQL: they must come from constants in code only.
 - Ids are `UInt32/UInt64`: cast request ids to `int` in the DTO before they reach the builder.
-- Authorization scope (a buyer sees only its company) is added by the backend `AccessPolicy` before the query is
-  built; the scope condition is a bound parameter taken from the actor, never from the request.
 
 ## 10. Testing against a real ClickHouse
 
 - Feature tests hit a real server (`tests/Concerns/InteractsWithClickHouse.php`): the trait recreates the
   `workshop_test` database once and truncates statistics before each test. Do not mock ClickHouse for SQL
   correctness; mocks cannot catch `sumMerge`, dictionary or view errors.
-- Order in a test: create reference rows with factories -> `DatabaseTruncation` (not transactions: ClickHouse reads
-  MySQL on its own connection and cannot see uncommitted rows) -> `insertStatistics([...])` (reloads dictionaries,
-  then inserts) -> call the endpoint/repository -> assert numbers.
+- Test setup order (`DatabaseTruncation` instead of transactions, `insertStatistics()` reloading dictionaries after
+  MySQL rows exist) is owned by [phpunit-testing](../phpunit-testing/SKILL.md) section 4. Do not duplicate it here.
 - Assert against hand-computed expected values from a tiny dataset (2-3 rows), not against "whatever the query
   returned". Include: a company on both sides, a renamed company, a loss-making company, a SWYM deal, and a
   zero-spend row (divisor guard).
@@ -237,6 +234,35 @@ parts (`insert-mutation-avoid-update`, `insert-mutation-avoid-delete`).
   every dictionary resolves a known id to a known name; every `dictGet` used in `$mappedColumns`/MetricRegistry
   names an existing dictionary and attribute.
 - Parity tests: the same report over the same data from raw and from each aggregate must match (section 6).
+
+## 11. Agent query safety
+
+For ad-hoc queries an agent (or a person in a console) runs against the dev ClickHouse. Adapted from the official rule
+`agent-query-safety` (see `references.md`). Setting names checked against the ClickHouse 24.8 settings list.
+
+- Every exploratory query has `LIMIT` (start at 100-1000). `LIMIT` alone does not stop a full scan: also cap the scan.
+- Bound the scan with `max_rows_to_read` or `max_bytes_to_read` (0 = unlimited by default, so set them explicitly).
+- Set `max_execution_time` (for example 30 s) together with `timeout_before_checking_execution_speed = 0`. With the
+  default grace period a query gets about 10 s before the check applies, so the time limit is not a strict wall clock.
+- `max_estimated_execution_time` rejects a query whose projected runtime is too long before it does the work.
+  `max_result_rows` with `result_overflow_mode = 'break'` caps output, but only to the next block boundary.
+- Limits are checked per block, so a query can overshoot slightly.
+- Filter on the ORDER BY prefix and the date/partition column; no `SELECT *` on `platform_statistics` without a
+  date filter, `LIMIT` and scan caps.
+- Go narrow to wide: `count()` for one day, then `LIMIT 10`, then the real aggregate. `EXPLAIN ESTIMATE` shows scan size.
+- Per-query `SETTINGS` apply only if the author remembers them. The fence is the ClickHouse user: a settings profile
+  plus `readonly` on the account used for ad-hoc queries (and for the app's report queries), and quotas for many small
+  queries.
+
+```sql
+SELECT dspId, sum(impressions) AS imps
+FROM platform_statistics
+WHERE YMD >= today() - 7
+GROUP BY dspId
+ORDER BY imps DESC
+LIMIT 100
+SETTINGS max_execution_time = 30, max_rows_to_read = 1000000000, timeout_before_checking_execution_speed = 0
+```
 
 ## Checklist before you finish a ClickHouse change
 

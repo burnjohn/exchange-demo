@@ -61,7 +61,7 @@ maps to `src/`; keep the four second-level names exactly.
 5. **Data crosses boundaries as DTOs or value objects,** never as Eloquent models, Request objects,
    ClickHouse `Statement`s or arrays shaped by a table.
 
-Check it with Deptrac, not by eye ([Enforcement](#enforcement-deptrac)).
+Check it with Deptrac, not by eye (config unverified, see [Enforcement](#enforcement-deptrac)).
 
 ## Ports and adapters
 
@@ -175,7 +175,8 @@ Resource, never in the DTO (`toArray()` for HTTP shape is a smell).
 - **Laravel Gates/Policies** may exist as a thin Presentation convenience (`can:` middleware for "is signed in
   as exchange"), but they delegate to the domain `AccessPolicy`; they are never a second source of truth
   (CON-05).
-- **Company scope comes from `Actor`**, never from a filter in the request (ACC-02).
+- Persona and exchange-only rules (R1-R3, scope from `Actor`, switcher off outside demo) are owned by
+  [security](../security/SKILL.md); this skill only says where the code lives.
 
 ## Where does this code go?
 
@@ -207,11 +208,15 @@ orchestrate (Application)? Otherwise it is a rule (Domain).
 
 ## Enforcement: Deptrac
 
+> **Unverified until the first `deptrac analyse` run.** Deptrac is not installed and `backend/src` does not exist
+> yet, so the config and the CI guard below follow the Deptrac docs but have never been executed. On the first run,
+> fix this section to match what the tool actually accepts (config keys, collector syntax, baseline format).
+
 Install: `composer require --dev deptrac/deptrac`. Config reference: <https://deptrac.github.io/deptrac/configuration>,
 collectors: <https://deptrac.github.io/deptrac/collectors>, baseline: <https://deptrac.github.io/deptrac/formatters>.
 Syntax below follows those pages (top-level `deptrac:` key, `layers`, `ruleset`, `imports`).
 
-`backend/deptrac.yaml` (run from `backend/`):
+`backend/deptrac.yaml` (run from `backend/`; **unverified example**):
 
 ```yaml
 deptrac:
@@ -279,10 +284,23 @@ Workflow:
 1. **New code never goes into the baseline.** If `analyse` fails on your change, fix the code.
 2. **Fixed a baselined violation?** Regenerate the baseline and commit it in the same PR. The diff must only
    delete lines.
-3. **Guard in CI** (fails if the baseline gained a line vs the target branch):
+3. **Guard in CI** (unverified until run once): fail if the baseline has more entries than on the target branch.
+   Count lines of the file now against the same file on the base branch; a diff of added lines would also fire on a
+   rewrite that removes more than it adds.
    ```bash
-   git diff --numstat origin/main -- backend/deptrac.baseline.yaml | awk '$1 > 0 { exit 1 }'
+   BASE="${BASE_BRANCH:-main}"                 # GitHub Actions: ${{ github.base_ref }}
+   git fetch --no-tags origin "$BASE"          # shallow clones lack the base ref
+   F=backend/deptrac.baseline.yaml
+   now=$(wc -l < "$F")
+   was=$(git show "origin/$BASE:$F" 2>/dev/null | wc -l)   # 0 if the file is new on this branch
+   [ "$now" -le "$was" ] || { echo "Deptrac baseline grew: $was -> $now lines"; exit 1; }
    ```
+   Adapt for GitLab CI: set `BASE_BRANCH="$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"` (merge request pipelines only; on
+   other pipelines use `$CI_DEFAULT_BRANCH`), keep the `git fetch` line (GitLab clones are shallow by default,
+   `GIT_DEPTH`), and run it in the same stage as `deptrac analyse`. Line count is a proxy for entry count: after the
+   first real baseline is generated, check that its format makes one violation roughly one line, or count entries instead.
+   If the file is new on the branch (first baseline), the guard fails by design; commit the first baseline in a PR that
+   skips this step.
 4. Never "refresh" the baseline to make a red build green. That is a Blocker in review.
 5. The baseline is the backlog; fix opportunistically when touching the file, do not sweep.
 

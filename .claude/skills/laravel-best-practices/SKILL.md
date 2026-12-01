@@ -15,7 +15,7 @@ do not know Laravel. Everything below is about **new code**.
 > breaks a rule below it is marked "legacy — don't copy" with file:line. These are warnings for what you write
 > next to it, not a refactor backlog. Do not "fix" legacy files as a side effect of an unrelated change.
 
-Longer before/after code: [examples.md](examples.md). Sources: [references.md](references.md).
+Longer before/after code: [examples.md](examples.md). Sources: [references.md](references.md). Product rules (persona, exchange-only): [security](../security/SKILL.md) R1-R3.
 
 ## Severity Levels
 
@@ -105,54 +105,35 @@ final readonly class ReportQuery
 - Use `$request->validated()` or `$request->safe()`; never `$request->all()` / `input()` for fields you did not validate.
 - Constrain every field: type, length, `Rule::in`, `Rule::enum`, array element rules (`columns.*`).
 - Conversion to a DTO lives in one place (`toDto()` on the request or a named constructor), not in the controller.
-- The persona and company come from the actor, **never** from a request filter (ACC-02).
+- Persona and company come from the actor, never from a request filter: [security](../security/SKILL.md) R2.
 
 Legacy — don't copy: `QueryFiltersRequest.php:11` `authorize()` returns `true` (the sandbox has no auth; the
 target does, ACC-01..06). `:17` declares `rules()` as `static`; the framework's contract is an instance method.
 `:30-35` accepts `orderDirection`, `downloadFileFormat`, `dateGroup` as bare `string` where an enum fits.
 
-## 5. Thin controllers, no logic (HIGH)
+## 5. Thin controllers (HIGH)
 
-A controller: type-hinted FormRequest in → one use-case call → Resource out. No SQL, no formulas, no `if` on
-persona, no caching, no Excel assembly.
-
-```php
-final class RunReportController
-{
-    public function __construct(private readonly RunReport $runReport) {}
-
-    public function __invoke(RunReportRequest $request): ReportResource
-    {
-        return new ReportResource($this->runReport->handle($request->toQuery(), $request->actor()));
-    }
-}
-```
-
-Legacy — don't copy: `app/Http/Controllers/Finance/FinancialReportController.php:21-60` repeats the same
-three-to-four lines (DTO → service → transformer → response) in four methods, and the by-profit pair differs only
-in `setDateGroup('history')` (`:43`, `:54`). `Excel::download` is wired straight into the controller (`:37`, `:59`).
+Request in, one use case, Resource out: see [onion-architecture](../onion-architecture/SKILL.md) "Controllers call
+use cases only". Legacy — don't copy: `FinancialReportController.php:21-60` repeats DTO → service → transformer
+four times and wires `Excel::download` into the controller (`:37`, `:59`).
 
 ## 6. API Resources for responses (MEDIUM)
 
 Return `JsonResource` / `ResourceCollection`, not raw models, paginators or arrays. A Resource is the one place
 that decides which fields leave the server, which is where persona filtering of the *shape* belongs
-(`$this->when(...)`, `whenLoaded`). Do not rely on a Resource to hide exchange-only metrics: the query must
-never fetch them (section 1, rule 6).
+(`$this->when(...)`, `whenLoaded`). A Resource is not the control for exchange-only metrics: the query must
+never fetch them ([security](../security/SKILL.md) R1).
 
 Legacy — don't copy: `UserController.php:25` returns the paginator of Eloquent models with their relations
 as-is; `StatisticController.php:22` returns `response()->json($data)` of a paginator.
 
 ## 7. Container and constructor injection (HIGH)
 
-- Depend on **interfaces (ports)** in the constructor; bind them in a service provider
-  (`$this->app->bind(StatisticsStore::class, ClickHouseStatisticsStore::class)`).
-- No `app()`, `resolve()`, `Facade::` calls and no `new` of collaborators inside domain or application code.
-  Facades are acceptable in infrastructure and presentation glue, and in artisan commands.
-- Swapping the persona switcher for sign-in is one binding (`ActorResolver`), not an `if` in business code.
-- Mark injected members `private readonly`.
+Ports, bindings and "no `new`/facades in domain or application": see
+[onion-architecture](../onion-architecture/SKILL.md) "Ports and adapters". Laravel specifics: mark injected members
+`private readonly`; facades are fine in infrastructure, presentation glue and artisan commands.
 
-Legacy — don't copy: `Builder.php:46-51` resolves `DB::connection('clickhouse')` inside its constructor, so it
-cannot be built without a booted app; `StatisticService.php:27-30` uses the `Cache` facade directly;
+Legacy — don't copy: `Builder.php:46-51` resolves `DB::connection('clickhouse')` in its constructor;
 `FinancialReportController.php:17-19` injects a concrete class as a `public` (not `private readonly`) property.
 
 ## 8. Config, not `env()` (HIGH)
@@ -164,16 +145,14 @@ variables. In this repo `app/` and `Modules/` are clean (all `env()` calls are i
 Feature flags such as the demo-only persona switcher (ACC-05) are config keys, not `env('APP_ENV') === ...`
 checks in code.
 
-## 9. Eloquent lives in infrastructure only (HIGH)
+## 9. Eloquent models (HIGH)
 
-Per the target architecture, Eloquent models and repositories are **Infrastructure/Persistence**. Domain and
-application code get plain objects through a port (`CompanyRepository`) and never see a `Model`.
+Eloquent stays in Infrastructure and repositories return domain objects: see
+[onion-architecture](../onion-architecture/SKILL.md) "Eloquent and ClickHouse stay in Infrastructure". Laravel
+specifics:
 
-- Map model → domain object inside the repository; do not leak `Builder`, `Collection` of models or `paginate()`.
 - `$fillable` (not `$guarded = []`), `casts()` with enum casts, `@property` docblocks for Larastan.
-- Eager load (`with()`) and select columns (`with('x:id,name')`), `preventLazyLoading` outside production.
-- ClickHouse is not Eloquent. Statistics go through a `StatisticsStore` port; the store compiles registry
-  metrics to SQL (section 1).
+- `with('x:id,name')` for columns, `preventLazyLoading` outside production (section 13).
 
 ## 10. Errors (MEDIUM)
 
@@ -210,9 +189,23 @@ Legacy — don't copy: `Builder.php:134` carries a `// @phpstan-ignore-line`; th
 ## 13. Performance (MEDIUM)
 
 - **N+1:** `with()` on Eloquent; check with `preventLazyLoading` in non-production.
-- **Large sets:** `chunkById()` when you update rows while iterating, `lazy()` for streaming with relations,
-  `cursor()` is one query but cannot eager load. For ClickHouse use the streaming reader
-  (`Builder::streamGenerator`, `Builder.php:300`), not `get()` + `LIMIT/OFFSET` loops.
+- **Constrained eager loads:** when you limit columns in `with(['posts' => fn ($q) => $q->select('id', 'user_id', 'title')])`
+  or `with('author:id,name')`, keep every key Eloquent matches on: the related model's primary key and the foreign
+  key (parent key for `belongsTo`, child foreign key for `hasMany`). A missing key silently returns empty relations.
+- **Counts:** `withCount('comments')` (or a constrained alias) instead of loading models to call `->count()`.
+- **Large sets:** `chunkById()` when you update or delete rows while iterating (plain `chunk()` pages by offset, so
+  positions shift as rows change), `lazy()` for streaming with relations, `lazyById()` for streaming while
+  mutating; `cursor()` is one query and hydrates one model at a time but cannot eager load (and some drivers still buffer).
+  For ClickHouse use the streaming reader (`Builder::streamGenerator`, `Builder.php:300`), not `get()` + `LIMIT/OFFSET` loops.
+- **Indexes:** add them for measured, frequent query patterns, not because a column appears in `WHERE`. Check
+  selectivity, write cost, existing indexes (a foreign key may already have one) and the query plan on production-like
+  data; confirm the column order of a composite index (for example `['status', 'created_at']` for
+  `WHERE status = ? ORDER BY created_at`).
+- **Deterministic order:** a query without `ORDER BY` has undefined row order. For pagination add a unique
+  tie-breaker (`orderByDesc('created_at')->orderByDesc('id')`), otherwise pages can repeat or skip rows.
+- **Races:** `Cache::lock($key, $seconds)->block(...)` for cross-process mutual exclusion (the store must support
+  locks; set the lease longer than the callback can run, or a second process enters while the first still works).
+  `lockForUpdate()` locks selected rows and only works inside `DB::transaction()`. They solve different problems.
 - **Pagination:** a hard cap on `perPage` in validation (`max:`); legacy `QueryFiltersDTO.php:54` defaults to
   300 000.
 - **Cache:** the key must contain **every** input that changes the result. Legacy — don't copy:
@@ -228,9 +221,7 @@ Legacy — don't copy: `Builder.php:134` carries a `// @phpstan-ignore-line`; th
 - [ ] No request string reaches `Expression`, `whereRaw`, `selectRaw`, `orderBy` unless whitelisted
 - [ ] `declare(strict_types=1);`, `final`, `readonly` where possible
 - [ ] FormRequest with element-level rules; actor/company not taken from request
-- [ ] Controller is request → use case → resource
-- [ ] Ports injected by interface; no `new`/facade in domain or application
+- [ ] Controller, injection and Eloquent placement: see onion-architecture review checklist
 - [ ] No `env()` outside `config/`
-- [ ] No Eloquent type outside Infrastructure
 - [ ] `make lint` and `make stan` green; `phpstan-baseline.neon` did not grow
 - [ ] Test added that names the requirement ID (see phpunit-testing)

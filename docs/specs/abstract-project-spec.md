@@ -44,7 +44,10 @@ This repository has two purposes:
   reflects it.
 - **CON-05. One source of truth per rule.** A formula, a permission or a company identity is defined in exactly
   one place.
-- **CON-06. Synthetic data, local only.** The seed is synthetic. The app must not be deployed to a public host.
+- **CON-06. Frontend stays on Vue 2.7.** New code uses the Composition API (`<script setup>` + composables) and
+  avoids Vue 2-only features, so that a later Vue 3 migration is mechanical. The migration itself is a separate
+  feature.
+- **CON-07. Synthetic data, local only.** The seed is synthetic. The app must not be deployed to a public host.
 
 ## Glossary
 

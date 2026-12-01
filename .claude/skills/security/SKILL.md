@@ -51,7 +51,9 @@ Resource fields, CSV/XLSX exports, error messages, cached payloads, logs shipped
 - **Caches:** the cache key must include the actor scope (persona + company). One shared key across personas is
   a Blocker.
 - **Tests:** a feature test per report and per persona that asserts exchange-only keys are absent from the JSON
-  and from the export (DEMO-AC-2, NFR-04). Walk the whole response, not just top-level keys.
+  and from the export (DEMO-AC-2, NFR-04). Walk the whole response, not just top-level keys. How to write them:
+  [phpunit-testing](../phpunit-testing/SKILL.md) section 9. Test DB setup (`DatabaseTruncation`, dictionary
+  visibility) is in phpunit-testing section 4.
 
 ### R2. Scope comes from the Actor, not from request filters
 
@@ -98,39 +100,16 @@ For buyer and seller the company is `Actor::companyScope()`, set server-side (AC
 
 ### ClickHouse query building
 
-Legacy `Modules/Statistic/Models/Builder.php` is the reference for what **not** to repeat:
+The full rule set (allowlist then map, per-element validation, operators from an enum, bound values, no second
+SQL path) and the legacy file:line list live in
+[laravel-best-practices](../laravel-best-practices/SKILL.md) section 1. Do not restate them here. Review-time summary:
 
-- `where(string $column, ...)`: if `$column` is not a key of `$mappedColumns`, the string becomes
-  `new Expression($column)`, i.e. raw SQL. `FilterDTO::$field` comes from `filters.*.field`, validated only as
-  `required|string` in `QueryFiltersRequest`. Anything the client sends as a field name that is not mapped is
-  injected into the `WHERE` clause. **HIGH** when the input path is `filters[].field`.
-- `select()`/`mapColumn()` run a regex over each `columns[]` item and substitute known words, keeping the rest
-  verbatim in an `Expression`. `columns` is validated as `array|required` with no per-item rule, and
-  `orderField`/`orderDirection` are `string|nullable`. Same class of problem.
-- `selectRaw`, `whereRaw`, `selectConditionalAggregate` string-build SQL from expressions; safe only when
-  every part is server-defined.
-
-Binding protects **values**, not identifiers or expressions. PDO-style bindings cannot bind column names
-(Laravel docs: "you should never allow user input to dictate the column names referenced by your queries,
-including order by columns"). The same holds for ClickHouse identifiers.
-
-Rules:
-
-1. **Allowlist, don't sanitize.** A report exposes a closed set of dimension, metric and filter ids from the
-   domain (`ReportDefinition` + `MetricRegistry`). Reject unknown ids with 422 (RPT-01). Do not try to strip
-   quotes or semicolons.
-2. **Map id to SQL server-side.** The client sends `dspCompanyName`; the infrastructure compiler looks it up in
-   a fixed map and emits the SQL fragment. The client never sends, and the compiler never concatenates, a
-   free-form fragment.
-3. **Values are bound** (typed query parameters or the client library's binding), never interpolated. Cast and
-   validate first (`integer`, `date_format`, `in:`). For `IN` lists bound arrays; cap their length.
-4. **Operators from an enum** (`=`, `!=`, `IN`, ...), never taken from the request as text.
-5. **Order by**: allowlisted id + `asc|desc` from an enum.
-6. **Limits:** page size max, date range max, `max_execution_time` and `readonly=1`-style ClickHouse settings
-   on the user the app connects with. The app's ClickHouse user must be read-only for report queries; writes
-   (seed, schema) use a different credential.
-7. **No second path.** One compiler builds SQL. A new "quick" endpoint that builds its own `Expression` is a
-   Blocker.
+- Binding protects **values**, not identifiers or expressions (Laravel docs: never let user input dictate column
+  names, including `order by`). Same for ClickHouse identifiers. Sinks to trace: `filters[].field`, `columns[]`,
+  `orderField` reaching `new Expression(...)`, `selectRaw`, `whereRaw`.
+- Parameterized-query syntax for ClickHouse values: [clickhouse-best-practices](../clickhouse-best-practices/SKILL.md) section 9.
+- Defense in depth: the app's ClickHouse user is read-only for report queries (seed and schema use another credential),
+  with `max_execution_time` and row caps set on its profile.
 
 ### SQL (MySQL) and Eloquent
 
@@ -161,7 +140,7 @@ Rules:
   unfiltered result is a Blocker (A10).
 - **Capabilities endpoint** (`GET /api/me`): returns what the actor may do; it must be computed from the same
   policy, not a static list per persona.
-- Test both **horizontal** (buyer A requests buyer B) and **vertical** (buyer requests exchange report) access.
+- Test both **horizontal** (buyer A requests buyer B's record: `404`) and **vertical** (buyer requests an exchange report: `403`) access; status conventions are in phpunit-testing section 11.
 
 ## A08. Mass assignment and validation
 
