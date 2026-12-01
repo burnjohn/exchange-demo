@@ -8,7 +8,7 @@ and the frontend in `resources/js/`. The target is three separate parts (`fronte
 `database/`), described in [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md).
 New code follows the target, and legacy code is not copied.
 
-## Every task: two mandatory steps
+## Every task: three mandatory steps
 
 1. **Before you read or change code in a module, `Read` that module's `AGENTS.md`**
    ([Modules/Statistic/](Modules/Statistic/AGENTS.md) for `app/` and `Modules/`, [resources/js/](resources/js/AGENTS.md),
@@ -17,6 +17,14 @@ New code follows the target, and legacy code is not copied.
    (a bug cause, a trap, code that contradicts docs). This applies to every task, including "just explain" and
    investigations. Writing `INSIGHTS.md` is allowed even when you were told not to change application code. This includes findings reported by subagents: read-only subagents can't write,
    so the orchestrating session records them. If nothing qualifies, say "no new insights" in the answer.
+3. **Decisions report.** At the end of any implementation task (you changed code, tests, schema or config),
+   add a section `## Decisions I made` listing every decision you made on your own: limits, rounding,
+   ordering, defaults, error handling, naming of anything public, behavior for edge cases the task did not
+   specify. One line each: the decision and why. If you made none, write `## Decisions I made` followed by
+   "none". Gaps an agent fills silently become invisible bugs; this list is what the reviewer checks.
+
+Steps 2 and 3 are enforced by a Stop hook (`.claude/hooks/task-gates.py`): a session that skips them is sent
+back once before it can finish.
 
 ## Commands
 
