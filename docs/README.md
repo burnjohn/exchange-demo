@@ -1,0 +1,45 @@
+# Documentation index
+
+Agents and people start here. The root [AGENTS.md](../AGENTS.md) holds the commands and the rules; this file says
+where everything else lives and when to read it.
+
+## Documents
+
+| Document | Read when |
+|---|---|
+| [specs/abstract-project-spec.md](specs/abstract-project-spec.md) | You start any feature, or you need goals, constraints, requirement IDs (RPT, CMP, ACC, EXP, UI) or the first-demo scope |
+| [product/personas.md](product/personas.md) | You touch what exchange, buyer or seller can see, or the persona switcher and sign-in |
+| [product/user-scenarios.md](product/user-scenarios.md) | You write a spec, a test or a demo script; scenarios are referenced as `UC-NN` |
+| [architecture/target-architecture.md](architecture/target-architecture.md) | You decide where code goes: the three parts, the onion layers, modules, the actor resolver, frontend and database layout |
+
+## Planned (not written yet)
+
+| Document | Purpose |
+|---|---|
+| `product/glossary.md` | Metrics with exact formulas, generated from the code |
+| `product/roadmap.md` | Business goals and order of features (from the client) |
+| `architecture/current-state.md` | How the legacy code works today: request flow, table selection, known traps |
+| `architecture/data-model.md` | MySQL and ClickHouse schemas, materialized views, dictionaries |
+| `architecture/api-contract.md` + `openapi.yaml` | The frontend–backend contract |
+| `decisions/architecture/` | ADRs (MADR 4.0, with `scope` and Confirmation `RULE → CHECK`) |
+| `decisions/product/` | PDRs and the product decision log |
+| `specs/system/` | Current behavior with stable IDs (as-is spec) |
+| `specs/` | Feature specs as deltas to the system spec; `specs/_archive/` after merge |
+| `design/design-system.md` | Tokens, components and states for the UI |
+| `tech-debt.md` | Known debt with priorities; "do not touch" and "explicitly not recommended" |
+| `runbooks/` | Add a metric, add a report, reload dictionaries, run a worktree stack |
+| `retros/` | Run records (`run.json`) and the retro ledger |
+
+## Where new knowledge goes
+
+| Kind of knowledge | Where |
+|---|---|
+| A command, or a rule an agent can't infer from code | Root `AGENTS.md` (keep it under ~100 lines) |
+| A rule for one part of the code | That folder's `AGENTS.md` |
+| A raw lesson from a session (`file:line`, dated) | That folder's `INSIGHTS.md` |
+| Why we chose a technical option | An ADR in `decisions/architecture/` |
+| Why the product behaves this way | A PDR in `decisions/product/` |
+| What a feature must do | A spec in `specs/` |
+| How to do a recurring task step by step | `runbooks/` or a skill in `.claude/skills/` |
+
+Do not put code walkthroughs, the history of how something was built, or session transcripts here.
