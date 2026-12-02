@@ -37,13 +37,21 @@ Format:
   - The frontend container had lost its network (EAI_AGAIN) at the start; `docker compose up -d --force-recreate frontend` fixed it.
 
 ### L2 data
-- [ ] T9 report client, http transport, actor + clock injection — AC-8, AC-15 — check: docker compose exec -T frontend npx vitest run src/api src/access
-- [ ] T10 exchange fixtures + invariants + cases — AC-10, AC-12 — check: docker compose exec -T frontend npx vitest run tests/fixtures
-- [ ] T11 cabinet fixtures + access test — AC-11, AC-12 — check: same
-- [ ] T12 mock transport (fixture pick, 422/403, scenarios) — AC-9, AC-14, AC-15 — check: docker compose exec -T frontend npx vitest run src/mocks
-- [ ] T13 contract test of fixtures against openapi.yaml — AC-9 — check: docker compose run --rm ui-tests contract
-- [ ] T14 store composables → view models + states — AC-8, AC-14, AC-15 — check: docker compose exec -T frontend npx vitest run src/stores
-- [ ] T15 preview.js, persona toolbar, withDataLayer decorator — AC-1, AC-15 — check: docker compose run --rm ui-tests stories
+- [x] T9 report client, http transport, actor + clock injection — AC-8, AC-15 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- [x] T10 exchange fixtures + invariants + cases — AC-10, AC-12 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- [x] T11 cabinet fixtures + access test — AC-11, AC-12 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- [x] T12 mock transport (fixture pick, 422/403, scenarios) — AC-9, AC-14, AC-15 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- [x] T13 contract test of fixtures against openapi.yaml — AC-9 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- [x] T14 store composables → view models + states — AC-8, AC-14, AC-15 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- [x] T15 preview.js, persona toolbar, withDataLayer decorator — AC-1, AC-15 — VERIFY OK scope=frontend full=0 (2026-12-03)
+- Hand-off 2026-12-03: done T9–T15 (commits "L2 T9"…"L2 T15"); next: L3; state: `scripts/verify.sh --scope frontend` → VERIFY OK (104 vitest passed, 5 stories, 40 fixtures valid against openapi.yaml); blocked: no; watch out:
+  - **For L3/L4 (how to use the data layer).** A screen calls one composable in `setup()`: `useExchangeTotals()` → `{ model, filters, reload, expand(companyId) }`; `useExchangeByPeriod()` → `{ model, filters, metric, reload }` (period defaults to `last-6-months` = Jun–Nov 2026, as on the Period canvas); `useCompanyPanel(idRef)`; `useBuyerCabinet()`, `useSellerCabinet()`, `useBothCabinet()`. `model.value` is the L0 view model; `model.value.status.state` drives the state stories. Stories set `parameters.scenario` (`loading | empty | no-data | error`) and, for forbidden, `parameters.persona` (`buyer-apex | seller-streamnest | both-brightbid`): an exchange screen opened as buyer/seller gets 422 from the mock, as both a 403 from the client → state `forbidden` with `{ persona, company, cabinetLabel }`. Story-level `globals` do not exist in Storybook 7.6, hence the parameter. Fixed today = 2026-12-02.
+  - **View model additions / gaps (L0 typedefs unchanged).** `null` skeleton fields (`hero`, `calculation`, `total`, `supporting`…) in non-ready states. `BothCabinet.hero` also has `previous` / `previousLabel` (canvas "Jun–Aug 2026: −$152,900"). `StateInfo.dataStartsLabel` is never set: no endpoint says when data starts ("Data starts in Oct 2025" copy needs `/me` or a reference list). `CompanyPanel.accounts` is a sentence from the sides only: who linked the accounts and when comes with the companies API (R7). `CompanyRow.net` is the returned `netBoughtSold` for one-sided rows too (canvas shows +$231.4K for Apex), not `null` as the typedef comment says.
+  - **Arithmetic in stores beyond Δ (review).** (1) Both cabinet: hero, previous and table "Sold − bought" subtract the seller and buyer answers — no API persona may return a company's own `netBoughtSold`. (2) Panel counterparts: rows after the 5th are summed into "Other (n)" and share = amount ÷ the side total from the same response. (3) Margin Δ in points. If the backend should return these, it is a contract change (R4).
+  - **Fixture decisions** are in `frontend/src/mocks/README.md` (company ids: buyers = `dsp_companies.id`, seller-only = 100 + `ssp_companies.id`; actor ids 1 / 4 / 2; canvas margin Δ ▼0.3 pp and Apex impressions/CPM Δ disagree with the canvas months, fixtures follow the months → ▲0.2 pp, ▲6.3 %, ▼0.2 %; BrightBid seller-side counterpart shares 25.5/18/16/10/6 %; "Other (7)" not (9)). Regenerate with `docker compose exec -T frontend npx vite-node src/mocks/generate.mjs`; requests come from `src/stores/requests.js`, so change a request there, regenerate, and the contract test checks it.
+  - **Mock `empty` scenario** empties every call but the history ones (only `dateMonth` as dimension): the 12 months and By-period totals stay, period totals and lists go empty. Week in By period → state `error` without a request (no `week` in v1).
+  - `verify.sh`: L2 added one line (contract step, `CONTRACT_REQUIRED=1` so a missing YAML fails). Seen once (T11): "frontend tests reported no passed tests" with 63 passed; a rerun was green. Likely `echo "$out" | grep -Eq` under `set -o pipefail` (SIGPIPE race when grep -q exits early); fix by `grep -E … >/dev/null` in L1's/L4's next touch of that block.
+  - `.storybook/preview.js` globs `src/design/*.css` (eager), so L3's `tokens.css` / `base.css` load without editing it; if base must load after tokens, import them explicitly then.
 ### L3 kit
 - [ ] T16 tokens + base + Design/Tokens story — RD AC-1, AC-34 — check: docker compose exec -T frontend npx vitest run src/design
 - [ ] T17 format helpers + primitives — RD AC-2, AC-10, AC-34, AC-35 — check: docker compose exec -T frontend npx vitest run src/components
