@@ -17,7 +17,7 @@ unchanged. There is no authentication, and the data is synthetic.
 | Frontend | Vue 2.7 (Options API), Vue Router 3, Pinia 2, Bootstrap 3.3 + bootstrap-vue, vue-google-charts, vue-multiselect, Vite 5, Sass |
 | Reference data | MySQL 8.0 (companies, endpoints, managers) |
 | Statistics | ClickHouse 24.8 (raw table, aggregating materialized views, dictionaries that read from MySQL) |
-| Infrastructure | Docker Compose: `php:8.4-fpm` (Xdebug installed, disabled), `nginx:1.27-alpine`, `node:20-alpine` (Vite dev server), `mysql:8.0`, `clickhouse/clickhouse-server:24.8` |
+| Infrastructure | Docker Compose: `backend` (`php:8.4-fpm`, Xdebug installed, disabled), `frontend` (`node:20-alpine`, Vite dev server, mounts only `frontend/`), `web` (`nginx:1.27-alpine` on :8080: `/api` and `/web-api` to php-fpm, the rest to the frontend), `mysql:8.0`, `clickhouse/clickhouse-server:24.8` |
 | Quality | PHPUnit 11 (feature tests against a real ClickHouse), PHPStan / Larastan level 5 with a baseline, Laravel Pint |
 | CI | GitLab CI (`.gitlab-ci.yml`): Pint, PHPStan, PHPUnit with MySQL and ClickHouse service containers |
 
@@ -69,13 +69,12 @@ Other commands:
 ```bash
 make test      # PHPUnit, separate workshop_test databases (does not touch demo data)
 make fresh     # recreate the databases and regenerate demo data
-make routes    # update resources/js/routes.json after changing API routes
 make lint      # Pint
 make stan      # PHPStan (Larastan)
 make shell     # bash in the PHP container
 ```
 
-Xdebug is installed but disabled: set `XDEBUG_MODE=debug` in `.env` and run `docker compose up -d app`.
+Xdebug is installed but disabled: set `XDEBUG_MODE=debug` in `.env` and run `docker compose up -d backend`.
 In PhpStorm, configure a server with the path mapping `<project> → /var/www/html`.
 
 ## Architecture
@@ -96,12 +95,12 @@ Vue 2 SPA ──► Laravel (web-api/*) ──► ClickHouse: platform_statistic
 
 ### Request flow
 
-1. `resources/js/views/finance/financialReport/*.vue` collects filters into `StatisticFiltersDTO`
+1. `frontend/legacy/js/views/finance/financialReport/*.vue` collects filters into `StatisticFiltersDTO`
    and sends them via `lib/services/StatisticService.js`.
-2. `app/Http/Controllers/Finance/FinancialReportController.php` → `QueryFiltersRequest` → `QueryFiltersDTO`.
-3. `Modules/Statistic/Services/StatisticService.php` → `Repositories/PlatformStatisticRepository.php`
+2. `backend/legacy/app/Http/Controllers/Finance/FinancialReportController.php` → `QueryFiltersRequest` → `QueryFiltersDTO`.
+3. `backend/legacy/Modules/Statistic/Services/StatisticService.php` → `Repositories/PlatformStatisticRepository.php`
    picks the table (`getQuery()`) and builds the SQL.
-4. `Modules/Statistic/Models/PlatformStatistics*.php`: `$mappedColumns` turn "logical" columns
+4. `backend/legacy/Modules/Statistic/Models/PlatformStatistics*.php`: `$mappedColumns` turn "logical" columns
    (`dspCompanyName`, `netProfit`, ...) into ClickHouse expressions, and `Models/Builder.php` substitutes them.
 5. `Transformers/StatisticGroupedByDateTransformer.php` pivots rows into per-period columns
    (`2026-05__profit`) and computes totals, averages and percentages.
@@ -132,4 +131,4 @@ ClickHouse reads MySQL over its own connection and cannot see uncommitted data.
 `.gitlab-ci.yml` runs on pushes to `main`/`dev` and on merge requests: `pint --test` and PHPStan first, then
 PHPUnit against MySQL and ClickHouse service containers. PHPStan runs at level 5; errors in the code ported from
 the main project are recorded in `phpstan-baseline.neon`, so only new errors fail the pipeline. After fixing one
-of them, regenerate the baseline: `docker compose exec app vendor/bin/phpstan analyse --generate-baseline`.
+of them, regenerate the baseline: `docker compose exec backend vendor/bin/phpstan analyse --generate-baseline`.

@@ -3,9 +3,9 @@
 #
 #   scripts/verify.sh [--scope backend|frontend|db] [--full] [--plan docs/plans/<plan>.md]
 #
-#   --scope backend   Pint, PHPStan, Unit + Feature tests
+#   --scope backend   Pint, PHPStan, Unit + Feature + Architecture tests
 #   --scope frontend  Vitest tests, then production build
-#   --scope db        Feature + Golden tests (they read the schema and the seed)
+#   --scope db        database/tests (schema, seed) + Golden tests (they read the schema and the seed)
 #   no scope          all of the above
 #   --full            everything + golden snapshots + owned paths (with --plan)
 #
@@ -44,7 +44,7 @@ step() {
 tests() {
   local suite="$1" out rc
   echo "▶ tests: $suite"
-  out="$("${EXEC[@]}" app php artisan test --compact --testsuite="$suite" 2>&1)"
+  out="$("${EXEC[@]}" backend php artisan test --compact --testsuite="$suite" 2>&1)"
   rc=$?
   echo "$out" | tail -n 4
   [[ $rc -eq 0 ]] || fail "tests $suite (exit $rc)"
@@ -53,21 +53,18 @@ tests() {
   return 0
 }
 
-"${EXEC[@]}" app true >/dev/null 2>&1 || fail "the Docker stack is not running; start it with make up"
+"${EXEC[@]}" backend true >/dev/null 2>&1 || fail "the Docker stack is not running; start it with make up"
 
 want() { [[ -z "$SCOPE" || "$SCOPE" == "$1" || $FULL -eq 1 ]]; }
 
 if want backend; then
-  step "pint" "${EXEC[@]}" app vendor/bin/pint --test
-  step "phpstan" "${EXEC[@]}" app vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-  tests "Unit,Feature"
+  step "pint" "${EXEC[@]}" backend vendor/bin/pint --test
+  step "phpstan" "${EXEC[@]}" backend vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+  tests "Unit,Feature,Architecture"
 fi
 
-if want db && ! want backend; then
-  tests "Feature"
-fi
-
-if want db || [[ $FULL -eq 1 ]]; then
+if want db; then
+  tests "Database"
   tests "Golden"
 fi
 
@@ -75,7 +72,7 @@ fi
 frontend_tests() {
   local out rc
   echo "▶ frontend tests"
-  out="$("${EXEC[@]}" node npm test 2>&1)"
+  out="$("${EXEC[@]}" frontend npm test 2>&1)"
   rc=$?
   echo "$out" | grep -E '^ *(Test Files|Tests) ' || echo "$out" | tail -n 15
   [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "frontend tests (exit $rc)"; }
@@ -87,7 +84,9 @@ frontend_tests() {
 if want frontend; then
   frontend_tests
   echo "▶ frontend build"
-  out="$("${EXEC[@]}" node npm run build --silent 2>&1)"
+  # The build runs in the frontend container, which mounts only frontend/ (AC5); no generated routes file may exist.
+  [[ -z "$(find frontend -path frontend/node_modules -prune -o -name routes.json -print)" ]] || fail "frontend contains a routes.json"
+  out="$("${EXEC[@]}" frontend npm run build --silent 2>&1)"
   rc=$?
   [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "frontend build (exit $rc)"; }
   echo "$out" | grep -E '✓ built' || true

@@ -14,7 +14,7 @@ COPY entrypoint.sh /usr/local/bin/workshop-entrypoint
 
 RUN chmod +x /usr/local/bin/workshop-entrypoint
 
-WORKDIR /var/www/html
+WORKDIR /var/www/backend
 
 ENTRYPOINT ["workshop-entrypoint"]
 CMD ["php-fpm"]

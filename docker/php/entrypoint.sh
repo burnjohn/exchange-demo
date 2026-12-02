@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-cd /var/www/html
+cd /var/www/backend
 
 if [ ! -f .env ]; then
     cp .env.example .env
