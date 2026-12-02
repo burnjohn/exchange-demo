@@ -1,0 +1,251 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "companyId": 2,
+            "companyName": "BrightBid",
+            "sides": [
+                "seller",
+                "buyer"
+            ],
+            "sold": 847758.38,
+            "bought": 570551.17,
+            "netProfit": 402059.88
+        },
+        {
+            "companyId": 3,
+            "companyName": "Vertex Sports",
+            "sides": [
+                "seller",
+                "buyer"
+            ],
+            "sold": 306913.44,
+            "bought": 785685.19,
+            "netProfit": 333651.51
+        },
+        {
+            "companyId": 18,
+            "companyName": "Kinetic Video Ads",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 813855.56,
+            "netProfit": 222608.31
+        },
+        {
+            "companyId": 12,
+            "companyName": "Echo Podcasts",
+            "sides": [
+                "seller"
+            ],
+            "sold": 393910.92,
+            "bought": null,
+            "netProfit": 158249.91
+        },
+        {
+            "companyId": 1,
+            "companyName": "BlueOrbit Media",
+            "sides": [
+                "seller",
+                "buyer"
+            ],
+            "sold": 93617.87,
+            "bought": 607105.81,
+            "netProfit": 152106.69
+        },
+        {
+            "companyId": 8,
+            "companyName": "Lumen Apps",
+            "sides": [
+                "seller"
+            ],
+            "sold": 366235.9,
+            "bought": null,
+            "netProfit": 147504.08
+        },
+        {
+            "companyId": 5,
+            "companyName": "Appetite Games",
+            "sides": [
+                "seller",
+                "buyer"
+            ],
+            "sold": 119051.94,
+            "bought": 317090.24,
+            "netProfit": 102266.81
+        },
+        {
+            "companyId": 7,
+            "companyName": "Granite Evergreen Group",
+            "sides": [
+                "seller",
+                "buyer"
+            ],
+            "sold": 126984.19,
+            "bought": 62679.2,
+            "netProfit": 46503.37
+        },
+        {
+            "companyId": 22,
+            "companyName": "Glide Media Buying",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 158016.46,
+            "netProfit": 38764.63
+        },
+        {
+            "companyId": 10,
+            "companyName": "CloudCast Radio",
+            "sides": [
+                "seller"
+            ],
+            "sold": 68421.59,
+            "bought": null,
+            "netProfit": 28126.06
+        },
+        {
+            "companyId": 4,
+            "companyName": "StreamNest TV",
+            "sides": [
+                "seller"
+            ],
+            "sold": 114066.86,
+            "bought": null,
+            "netProfit": 26050.71
+        },
+        {
+            "companyId": 6,
+            "companyName": "NorthPeak News",
+            "sides": [
+                "seller",
+                "buyer"
+            ],
+            "sold": 30507.77,
+            "bought": 48463.13,
+            "netProfit": 21876.43
+        },
+        {
+            "companyId": 25,
+            "companyName": "Horizon Bidder",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 59500.19,
+            "netProfit": 13683.74
+        },
+        {
+            "companyId": 21,
+            "companyName": "Ion Performance",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 71467.92,
+            "netProfit": 12816.97
+        },
+        {
+            "companyId": 24,
+            "companyName": "Jade Audience",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 59312.05,
+            "netProfit": 7719.35
+        },
+        {
+            "companyId": 13,
+            "companyName": "Sunbeam Lifestyle",
+            "sides": [
+                "seller"
+            ],
+            "sold": 10109.37,
+            "bought": null,
+            "netProfit": 4046.86
+        },
+        {
+            "companyId": 11,
+            "companyName": "Bytewise Studio",
+            "sides": [
+                "seller"
+            ],
+            "sold": 20218.24,
+            "bought": null,
+            "netProfit": 2669.37
+        },
+        {
+            "companyId": 9,
+            "companyName": "Harbor Mobile",
+            "sides": [
+                "seller"
+            ],
+            "sold": 15898.75,
+            "bought": null,
+            "netProfit": 1939.62
+        },
+        {
+            "companyId": 14,
+            "companyName": "Kiwi Local",
+            "sides": [
+                "seller"
+            ],
+            "sold": 0,
+            "bought": null,
+            "netProfit": 0
+        },
+        {
+            "companyId": 26,
+            "companyName": "Lattice Retail Media",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 0,
+            "netProfit": 0
+        },
+        {
+            "companyId": 27,
+            "companyName": "Pixel Wave Publishing",
+            "sides": [
+                "buyer"
+            ],
+            "sold": null,
+            "bought": 0,
+            "netProfit": 0
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 21,
+    "total": 21
+}

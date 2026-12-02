@@ -6,6 +6,7 @@ namespace Exchange\Domain\Reporting;
 
 use Exchange\Domain\Access\Persona;
 use Exchange\Domain\Reporting\Reports\Arpc;
+use Exchange\Domain\Reporting\Reports\ByCompany;
 use Exchange\Domain\Reporting\Reports\FinancialOverview;
 use Exchange\Domain\Reporting\Reports\PlatformStatistics;
 use Exchange\Domain\Reporting\Reports\ProfitBy;
@@ -19,7 +20,7 @@ final class ReportCatalog
     public function __construct()
     {
         $this->reports = [];
-        foreach ([FinancialOverview::definition(), ProfitBy::definition(), Arpc::definition(), PlatformStatistics::definition()] as $definition) {
+        foreach ([FinancialOverview::definition(), ProfitBy::definition(), Arpc::definition(), PlatformStatistics::definition(), ByCompany::definition()] as $definition) {
             $this->reports[$definition->name] = $definition;
         }
     }

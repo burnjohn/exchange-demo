@@ -47,6 +47,27 @@ final class GoldenCases
         return [
             ...array_map(self::toNamedReport(...), $legacy),
             ...self::actors(),
+            ...self::byCompany(),
+        ];
+    }
+
+    /**
+     * One row per company on the demo seed: the linked pairs are one row, a company on one side has null on the other.
+     *
+     * @return array<string, array{report: string, payload: array<string, mixed>, export?: bool}>
+     */
+    private static function byCompany(): array
+    {
+        $payload = [
+            'dateFrom' => '2026-01-01',
+            'dateTo' => '2026-11-30',
+            'dimensions' => ['companyId', 'companyName', 'sides'],
+            'metrics' => ['sold', 'bought', 'netProfit'],
+        ];
+
+        return [
+            'by-company-year' => ['report' => 'by-company', 'payload' => $payload],
+            'export-by-company-csv' => ['report' => 'by-company', 'payload' => $payload, 'export' => true],
         ];
     }
 

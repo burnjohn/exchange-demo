@@ -22,11 +22,11 @@ class ReportDefinitionTest extends TestCase
         $this->catalog = new ReportCatalog;
     }
 
-    public function test_the_catalog_has_the_four_named_reports(): void
+    public function test_the_catalog_has_the_named_reports(): void
     {
         $names = array_map(fn (ReportDefinition $r): string => $r->name, $this->catalog->all());
 
-        $this->assertSame(['financial-overview', 'profit-by', 'arpc', 'platform-statistics'], $names);
+        $this->assertSame(['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company'], $names);
     }
 
     public function test_an_unknown_report_is_refused(): void

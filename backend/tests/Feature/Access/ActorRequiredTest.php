@@ -57,7 +57,7 @@ class ActorRequiredTest extends TestCase
             ->assertJsonPath('persona', 'exchange')
             ->assertJsonPath('company', null)
             ->assertJsonPath('personaSwitcherEnabled', true)
-            ->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'export', 'company-links']]);
+            ->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'export', 'company-links']]);
 
         $this->getJson('/api/v1/me', $this->asBuyer($this->apex))
             ->assertOk()

@@ -7,6 +7,8 @@ namespace Exchange\Infrastructure\ClickHouse;
 use Exchange\Domain\Access\Persona;
 use Exchange\Domain\Reporting\ReportDefinition;
 use Exchange\Domain\Reporting\ReportRequest;
+use Exchange\Domain\Reporting\Reports\ByCompany;
+use Exchange\Domain\Reporting\Reports\PlatformStatistics;
 use Exchange\Domain\Reporting\StatisticsStore;
 use Modules\Statistic\DTO\QueryFiltersDTO;
 use Modules\Statistic\Services\StatisticService;
@@ -22,10 +24,17 @@ final class ClickHouseStatisticsStore implements StatisticsStore
     /** The weighted totals of the pivoted body are computed from these; RunReport strips what the actor may not see. */
     private const array PIVOT_BASE_METRICS = ['sspSpend', 'dspSpend', 'profit', 'netProfit'];
 
-    public function __construct(private readonly StatisticService $statistics) {}
+    public function __construct(
+        private readonly StatisticService $statistics,
+        private readonly ByCompanyStatistics $byCompany,
+    ) {}
 
     public function run(ReportDefinition $report, ReportRequest $request): array
     {
+        if ($report->name === ByCompany::NAME) {
+            return $this->byCompany->run($request, fn (ReportRequest $sub): array => $this->run(PlatformStatistics::definition(), $sub));
+        }
+
         $dto = $this->toQuery($report, $request);
         $page = $this->statistics->getPlatformStatistics($dto);
         if ($report->pivoted) {
