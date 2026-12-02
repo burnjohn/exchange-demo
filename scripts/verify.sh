@@ -161,6 +161,7 @@ if want frontend; then
   ui_stories
   ui_screens
   ui_trace
+  step "ui-tests contract (fixtures vs openapi.yaml)" docker compose run --rm -T -e CONTRACT_REQUIRED=1 ui-tests contract
 fi
 
 if [[ $FULL -eq 1 && -n "$PLAN" ]]; then
