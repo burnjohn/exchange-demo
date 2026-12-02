@@ -50,8 +50,8 @@ tests() {
   rc=$?
   echo "$out" | tail -n 4
   [[ $rc -eq 0 ]] || fail "tests $suite (exit $rc)"
-  echo "$out" | grep -Eq 'Tests:.*[1-9][0-9]* passed' || fail "tests $suite reported no passed tests"
-  echo "$out" | grep -Eq 'Tests:.*(failed|incomplete|risky)' && fail "tests $suite have failed, incomplete or risky tests"
+  grep -Eq 'Tests:.*[1-9][0-9]* passed' <<<"$out" || fail "tests $suite reported no passed tests"
+  grep -Eq 'Tests:.*(failed|incomplete|risky)' <<<"$out" && fail "tests $suite have failed, incomplete or risky tests"
   return 0
 }
 
@@ -94,8 +94,8 @@ frontend_tests() {
   rc=$?
   echo "$out" | grep -E '^ *(Test Files|Tests) ' || echo "$out" | tail -n 15
   [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "frontend tests (exit $rc)"; }
-  echo "$out" | grep -Eq 'Tests +.*[1-9][0-9]* passed' || fail "frontend tests reported no passed tests"
-  echo "$out" | grep -Eq 'Tests +.*failed' && fail "frontend tests have failed tests"
+  grep -Eq 'Tests +.*[1-9][0-9]* passed' <<<"$out" || fail "frontend tests reported no passed tests"
+  grep -Eq 'Tests +.*failed' <<<"$out" && fail "frontend tests have failed tests"
   return 0
 }
 
@@ -107,7 +107,7 @@ ui_stories() {
   rc=$?
   echo "$out" | grep -E '^Tests: ' || echo "$out" | tail -n 15
   [[ $rc -eq 0 ]] || { echo "$out" | grep -vE '^\s+at ' | tail -n 40; fail "ui-tests stories (exit $rc)"; }
-  echo "$out" | grep -Eq '^Tests: .*failed' && fail "ui-tests stories have failed stories"
+  grep -Eq '^Tests: .*failed' <<<"$out" && fail "ui-tests stories have failed stories"
   n="$(echo "$out" | sed -nE 's/^Tests: +([0-9]+) passed.*/\1/p' | tail -n 1)"
   [[ "${n:-0}" -gt 0 ]] || fail "ui-tests stories ran no stories"
   echo "  stories checked: $n"
@@ -135,7 +135,7 @@ ui_trace() {
   rc=$?
   echo "$out" | grep -E 'traceability: ' | sed -E 's/\x1b\[[0-9;]*m//g'
   [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "traceability (exit $rc)"; }
-  echo "$out" | grep -q 'traceability: [0-9]*/[0-9]* redesign ACs' || fail "traceability did not run"
+  grep -q 'traceability: [0-9]*/[0-9]* redesign ACs' <<<"$out" || fail "traceability did not run"
 }
 
 TRACE_STRICT="${TRACE_STRICT:-0}"

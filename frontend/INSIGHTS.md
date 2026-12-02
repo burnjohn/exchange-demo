@@ -12,3 +12,5 @@
   there rendered with no styles, so a reduced-motion check "passed". Put story CSS in the SFC `<style>` block.
 - 2026-12-03 Resource Timing lists only finished requests; the offline check must also listen to requests as they
   start, or a fetch still pending at story end is missed.
+- 2026-12-03 `echo "$out" | grep -q …` under `set -o pipefail` fails at random on long output: grep -q exits on the
+  first match, echo gets SIGPIPE (141) and the pipeline is red. Use `grep -q … <<<"$out"`.

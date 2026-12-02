@@ -19,6 +19,13 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 L1 (implementer): smoke story tagged `screen` so the screenshot step has a real baseline until L4 — why: an empty screenshot run must not count as passed — by: orchestrator (accepted; L4 drops it)
 - 2026-12-03 run: pre-R1 untracked leftovers at the repo root (.vite, bootstrap, public, storage, vendor) added to .git/info/exclude, not deleted — why: they made check-owned-paths fail; deleting 170 MB of someone's local files is not this run's call — by: orchestrator
 
+- 2026-12-03 L2 (implementer): Both cabinet computes sold − bought in the store, since no API persona may return a company's own `netBoughtSold` — why: A2 needs the number; R4 must add it to the both-sided actor's allowed metrics, then the store reads it — by: orchestrator (accepted as a mock-phase exception; follow-up in backlog)
+- 2026-12-03 L2 (implementer): company panel folds counterparts after the 5th into "Other (n)" and computes share from the response; margin Δ in points — why: the response has the volumes; presentation only — by: orchestrator (accepted)
+- 2026-12-03 L2 (implementer): where the canvas contradicts its own monthly series (margin ▼0.3 pp; Apex impressions/CPM Δ), fixtures follow the months (▲0.2 pp, ▲6.3 %, ▼0.2 %) — why: invariants must hold; screenshots will differ from the canvas on these three figures — by: orchestrator (accepted; flag in the PR for design review)
+- 2026-12-03 L2 (implementer): company ids — buyers `dsp_companies.id`, seller-only 100 + `ssp_companies.id`; actors Apex 1, StreamNest 4, BrightBid 2 — why: no company table until R7 — by: orchestrator (accepted; R7 replaces them)
+- 2026-12-03 L2 (implementer): Both actor runs each call `{as: buyer|seller}`; a forbidden story sets `parameters.persona` (no story-level globals in SB 7.6) — by: orchestrator (accepted)
+- 2026-12-03 run: verify.sh `echo "$out" | grep -q` replaced by here-strings — why: grep -q exits early, echo gets SIGPIPE, pipefail turned a pass into "no passed tests" — by: orchestrator
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
