@@ -3,13 +3,18 @@
 #
 #   scripts/check-owned-paths.sh docs/plans/<plan>.md [base-ref]
 #
+# The base is the commit the run started from: the argument, else the plan's `base:` field (run-plan writes
+# it when execution starts), else main. Comparing with main would flag everything else on the branch.
+#
 # Owned paths are the backticked entries on the plan's "Owned paths:" lines. `dir/**` and `*` globs work.
 # A PreToolUse hook on Edit|Write does not see edits made through Bash, so this diff check is the real gate.
 set -uo pipefail
 
 PLAN="${1:-}"
-BASE="${2:-main}"
 [[ -f "$PLAN" ]] || { echo "usage: $0 docs/plans/<plan>.md [base-ref]" >&2; exit 2; }
+BASE="${2:-$(grep -m1 -E '^base:' "$PLAN" | sed -E 's/^base:[[:space:]]*//; s/[[:space:]]*#.*$//')}"
+BASE="${BASE:-main}"
+git rev-parse --verify -q "$BASE^{commit}" >/dev/null || { echo "base $BASE is not a commit" >&2; exit 2; }
 
 cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 2
 

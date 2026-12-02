@@ -3,6 +3,7 @@ spec: ../specs/YYYY-MM-DD-<slug>.md
 status: draft            # draft → approved; the plan is deleted after merge
 date: YYYY-MM-DD
 mode: quick | small | big
+base: <commit>           # run-plan writes the commit execution starts from; owned paths are checked against it
 ---
 
 # Plan: <feature>

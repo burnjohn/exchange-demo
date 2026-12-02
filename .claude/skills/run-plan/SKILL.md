@@ -10,7 +10,8 @@ You own the run. Subagents do one lane or one review and return a short report. 
 
 ## Start
 
-1. Check the plan has `status: approved`.
+1. Check the plan has `status: approved`. Commit the spec and the plan, then write that commit into the plan's
+   frontmatter as `base: <sha>`: owned paths and the reviewer's diff are measured from it.
 2. Set the goal. The `/goal` evaluator sees only the conversation, so the condition asks for shown output,
    and the prompt carries a budget, because the Stop hook cannot tell an exhausted limit from unfinished
    work:
