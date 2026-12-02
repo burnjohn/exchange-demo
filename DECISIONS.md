@@ -13,6 +13,12 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 plan report-ui-storybook: browser checks and the OpenAPI contract test run in a test-only `ui-tests` compose service (Playwright image) — why: alpine cannot run Chromium, and LayoutTest forbids extra mounts on the frontend service — by: orchestrator
 - 2026-12-03 plan report-ui-storybook: import boundary (spec AC-8) checked by a Vitest test scanning imports, not ESLint — why: the frontend has no ESLint setup; one test covers .js and .vue — by: orchestrator
 
+- 2026-12-03 L1 (implementer): ui-tests mounts ./docs/specs read-only too; traceability runs there (`ui-tests trace`) and skips in plain `npm test` — why: the frontend container cannot see the spec — by: orchestrator (accepted)
+- 2026-12-03 L1 (implementer): frontend/ read-only in ui-tests except tests/ui/; vitest there uses a config copy in the node_modules volume — why: Vite writes a temp file next to the config — by: orchestrator (accepted)
+- 2026-12-03 L1 (implementer): playwright-core pinned to 1.49.1 through npm overrides, image playwright:v1.49.1-jammy — why: jest-playwright-preset pulled 1.65, browsers must match the image — by: orchestrator (accepted)
+- 2026-12-03 L1 (implementer): smoke story tagged `screen` so the screenshot step has a real baseline until L4 — why: an empty screenshot run must not count as passed — by: orchestrator (accepted; L4 drops it)
+- 2026-12-03 run: pre-R1 untracked leftovers at the repo root (.vite, bootstrap, public, storage, vendor) added to .git/info/exclude, not deleted — why: they made check-owned-paths fail; deleting 170 MB of someone's local files is not this run's call — by: orchestrator
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person

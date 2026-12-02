@@ -1,0 +1,10 @@
+# Frontend insights
+
+- 2026-12-03 `scripts/verify.sh` only checks that the backend container exists; on a cold `make up` it ran before
+  `composer install` finished and pint failed with exit 127. L1 added a readiness wait.
+- 2026-12-03 `make up` after R1 failed on port 5173: the pre-R1 containers `app` and `node` of the same compose
+  project still held it. `docker compose up -d --remove-orphans` clears them (volumes stay).
+- 2026-12-03 The frontend container can lose its network (npm `EAI_AGAIN`); `docker compose up -d --force-recreate
+  frontend` fixes it.
+- 2026-12-03 Browser checks cannot run in `node:20-alpine` (Playwright needs glibc); they run in the `ui-tests`
+  service, whose Playwright version must equal the `playwright-core` pin in package.json.
