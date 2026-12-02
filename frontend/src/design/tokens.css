@@ -1,0 +1,110 @@
+/*
+ * Design tokens (redesign spec AC-1), copied from the canvas (docs/design/canvas/*.dc.html).
+ * Same values as tokens.js; tokens.test.js keeps them equal. Components use only these variables: no raw colour.
+ */
+:root {
+    /* color */
+    --color-ground: #EEF0F4;
+    --color-surface: #FFFFFF;
+    --color-ink: #16182A;
+    --color-secondary: #555B6E;
+    --color-bought: #3B2FE3;
+    --color-bought-tint: #C9C5F8;
+    --color-sold: #E8970C;
+    --color-sold-tint: #F6D9A3;
+    --color-loss: #B3261E;
+    --color-ink-soft: #454B5F;
+    --color-link-hover: #251BA8;
+    --color-line: #E1E4EB;
+    --color-line-strong: #C5CAD6;
+    --color-line-header: #D5D9E2;
+    --color-line-grid: #DADDE5;
+    --color-line-axis: #B4B9C6;
+    --color-line-soft: #E6E8EE;
+    --color-line-hover: #8F96A8;
+    --color-line-seg: #CDD2DC;
+    --color-surface-hover: #F6F7FA;
+    --color-surface-muted: #F3F4F8;
+    --color-surface-sub: #F7F8FB;
+    --color-surface-sub-hover: #F1F2F7;
+    --color-surface-selected: #ECEAFF;
+    --color-surface-seg: #E1E4EB;
+    --color-bought-pill: #E3E0FF;
+    --color-bought-pill-ink: #2A20B8;
+    --color-sold-pill: #FCE6BC;
+    --color-sold-pill-ink: #6E4300;
+    --color-loss-pill: #FBE0DA;
+    --color-loss-pill-ink: #9E2410;
+    --color-chart-muted: #9AA0B4;
+    /* font */
+    --font-family: 'Archivo', system-ui, sans-serif;
+    --font-width-normal: 'wdth' 100;
+    --font-width-wide: 'wdth' 125;
+    --font-numeric: tabular-nums lining-nums;
+    /* size */
+    --size-2xs: 11px;
+    --size-xs: 11.5px;
+    --size-sm: 12px;
+    --size-sm-plus: 12.5px;
+    --size-md: 13px;
+    --size-md-plus: 13.5px;
+    --size-base: 14px;
+    --size-base-plus: 14.5px;
+    --size-lg: 15px;
+    --size-xl: 16px;
+    --size-2xl: 17px;
+    --size-3xl: 18px;
+    --size-4xl: 20px;
+    --size-5xl: 24px;
+    --size-6xl: 26px;
+    --size-7xl: 30px;
+    --size-hero: clamp(56px, 5.8vw, 92px);
+    --size-hero-cabinet: clamp(52px, 5.4vw, 84px);
+    /* weight */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --weight-heavy: 800;
+    /* space */
+    --space-1: 2px;
+    --space-2: 4px;
+    --space-3: 6px;
+    --space-4: 8px;
+    --space-5: 10px;
+    --space-6: 12px;
+    --space-7: 14px;
+    --space-8: 16px;
+    --space-9: 20px;
+    --space-10: 24px;
+    --space-11: 28px;
+    --space-12: 32px;
+    --space-13: 44px;
+    --space-14: 64px;
+    /* radius */
+    --radius-xs: 2px;
+    --radius-sm: 3px;
+    --radius-md: 4px;
+    --radius-seg: 5px;
+    --radius-control: 6px;
+    --radius-track: 7px;
+    --radius-card: 10px;
+    --radius-pill: 999px;
+    /* focus */
+    --focus-color: #3B2FE3;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    /* layout */
+    --layout-max-exchange: 1392px;
+    --layout-max-cabinet: 1240px;
+    --layout-gutter: 24px;
+    --layout-control-height: 40px;
+    --layout-seg-height: 38px;
+    --layout-header-height: 64px;
+    /* motion */
+    --motion-fast: .18s ease-out;
+}
+(node:1) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///w/src/design/tokens.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /w/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
