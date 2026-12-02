@@ -100,7 +100,7 @@ describe('profit-by request', () => {
 describe('arpc', () => {
     it('asks for priorities and managers with the two fixed filters and no profit filter', () => {
         const body = request(arpc, exchange, { from: '2026-09', to: '2026-10', manager: '2' });
-        expect(body).toMatchObject({ dateFrom: '2026-09-01', dateTo: '2026-10-31', metrics: ['dspSpend', 'uniqueCompaniesCount', 'arpc'], perPage: 100000 });
+        expect(body).toMatchObject({ dateFrom: '2026-09-01', dateTo: '2026-10-31', metrics: ['dspSpend', 'uniqueCompaniesCount'], perPage: 100000 });
         expect(body.dimensions).toEqual(['dateMonth', 'potential', 'dspAccountManager', 'dspAccountManagerId']);
         expect(body.filters).toEqual([
             { name: 'potential', operator: '!=', value: 'null' }, { name: 'dspSpend', operator: '>', value: 0 }, { name: 'dspAccountManagerId', operator: '=', value: 2 },
@@ -123,7 +123,7 @@ describe('arpc', () => {
 
     it('shows every manager, zero where there is no data, and marks values at or above the general ARPC', () => {
         const state = { ...arpc.defaults(), from: '2026-10', to: '2026-10' };
-        const rows = [{ dateMonth: '2026-10', potential: 'high', dspSpend: 100, uniqueCompaniesCount: '2', arpc: 50, dspAccountManagerId: '2' }];
+        const rows = [{ dateMonth: '2026-10', potential: 'high', dspSpend: 100, uniqueCompaniesCount: '2', dspAccountManagerId: '2' }];
         const view = arpc.present(state, exchange, [], rows, { general: { '2026-10_high': 40 }, managers: [{ id: 2, name: 'Liam' }, { id: 3, name: 'Ava' }] });
         expect(view.items.map((item) => [item.manager, item['2026-10_high'], item['2026-10_low']])).toEqual([['Liam', 50, 0], ['Ava', 0, 0]]);
         expect(view.cellClass(50, '2026-10_high')).toBe('text-success');

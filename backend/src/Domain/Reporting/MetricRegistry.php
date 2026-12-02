@@ -52,7 +52,6 @@ final class MetricRegistry
             new Metric('ecpmSsp', 'floor(sspSpend / impressions * 1000, 2)', MetricUnit::Cpm, MetricAggregation::Ratio, MetricTotal::FromSums, MetricVisibility::SellerSide),
             new Metric('ecpm', 'floor(dspSpend / impressions * 1000, 2)', MetricUnit::Cpm, MetricAggregation::Ratio, MetricTotal::FromSums, MetricVisibility::BuyerSide, aliases: ['ecpmDsp']),
             new Metric('uniqueCompaniesCount', 'uniqueCompanies', MetricUnit::Count, MetricAggregation::DistinctCount, MetricTotal::Distinct, MetricVisibility::ExchangeOnly),
-            new Metric('arpc', 'round(dspSpend / nullIf(uniqueCompanies, 0), 2)', MetricUnit::Money, MetricAggregation::Ratio, MetricTotal::FromSums, MetricVisibility::ExchangeOnly),
             new Metric('swymRevshare', 'swymWeightedMargin / nullIf(swymSpend, 0)', MetricUnit::Percent, MetricAggregation::Ratio, MetricTotal::FromSums, MetricVisibility::ExchangeOnly),
             new Metric('swymMediaCost', 'round(swymMediaCost, 4)', MetricUnit::Money, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::ExchangeOnly),
             new Metric(

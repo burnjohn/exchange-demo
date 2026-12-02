@@ -46,7 +46,6 @@ class PlatformStatisticRepository
             'conversions',
             'margin',
             'uniqueCompaniesCount',
-            'arpc',
             'swymMediaCost',
             'viewability',
             'nmRate',

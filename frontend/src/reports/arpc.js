@@ -29,7 +29,7 @@ export const monthsBetween = (from, to) => {
 const base = (type, dateFrom, dateTo, extraFilters = []) => ({
     dateFrom, dateTo,
     dimensions: ['dateMonth', 'potential', type.column, `${type.column}Id`],
-    metrics: ['dspSpend', 'uniqueCompaniesCount', 'arpc'],
+    metrics: ['dspSpend', 'uniqueCompaniesCount'],
     filters: [{ name: 'potential', operator: '!=', value: 'null' }, { name: 'dspSpend', operator: '>', value: 0 }, ...extraFilters],
     dateGroup: null,
     orderField: 'dateMonth',
@@ -113,7 +113,7 @@ export default {
 
         rows.forEach((row) => {
             const id = String(Number(row[`${type.column}Id`]));
-            if (byId[id]) byId[id][`${row.dateMonth}_${row.potential}`] = Number(row.arpc ?? 0);
+            if (byId[id]) byId[id][`${row.dateMonth}_${row.potential}`] = Number((row.dspSpend / Number(row.uniqueCompaniesCount)).toFixed(2));
         });
 
         const general = extras.general ?? null;
