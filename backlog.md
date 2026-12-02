@@ -24,3 +24,5 @@ Format:
 - [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
 
 ## Follow-ups
+- [ ] `.claude/skills/vue2-best-practices/SKILL.md:206` still describes the pie "other" bug fixed in 98a94cb; update the row at the next skill cleanup (a person edits skills)
+- [ ] `lineChartData` sorts `tableItems` in place in both report views (resources/js/INSIGHTS.md); fix with a copy when the views are next touched
