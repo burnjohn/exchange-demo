@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
     test: {
         environment: 'node',
-        include: ['resources/js/**/*.test.js'],
+        include: ['legacy/js/**/*.test.js', 'src/**/*.test.js', 'tests/**/*.test.js'],
         reporters: ['dot'],
     },
 });

@@ -3,6 +3,8 @@
  * No authentication, no websockets, only the Financial Report pages.
  */
 import './ext';
+import '@/sass/app.scss';
+import '@/sass/custom.scss';
 
 import Vue from "vue";
 import "@/js/plugins/notifications";
