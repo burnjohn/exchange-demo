@@ -104,7 +104,7 @@ final class MetricCompiler
             Measure::swymSpend => 'SUMIf(dspSpend, '.self::SWYM_HAS.')',
             Measure::swymWeightedMargin => 'SUM(IF('.self::SWYM_HAS.', dspSpend * '.self::SWYM_MARGIN.', 0))',
             Measure::swymMediaCost => "SUM(dspSpend - (dspSpend * dictGetOrDefault('sa_swym_deals', 'margin', dspDealId, 15) / 100))",
-            Measure::uniqueCompanies => "uniqCombined(dictGetString('sa_dsp', 'company_name', toUInt64(dspId)))",
+            Measure::uniqueCompanies => "uniqCombined(dictGetString('sa_dsp_account', 'name', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))))",
         };
     }
 }

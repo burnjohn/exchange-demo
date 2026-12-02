@@ -63,7 +63,10 @@ class SeedCasesTest extends TestCase
 
     public function test_the_seed_adds_no_endpoints_for_the_new_account(): void
     {
-        $this->assertSame(0, DB::table('dsp_settings')->where('company_name', CompanySeeder::SPELLING_VARIANT_DEMAND)->count());
+        $variant = DB::table('dsp_companies')->where('name', CompanySeeder::SPELLING_VARIANT_DEMAND)->first();
+
+        $this->assertNotNull($variant);
+        $this->assertSame(0, DB::table('dsp_settings')->where('account_id', $variant->id)->count());
     }
 
     private function normalized(string $name): string

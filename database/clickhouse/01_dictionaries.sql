@@ -12,7 +12,7 @@ CREATE DICTIONARY IF NOT EXISTS sa_ssp
     nimbus           Int8   DEFAULT 0,
     getpublica       Int8   DEFAULT 0,
     region           String DEFAULT 'US_EAST',
-    company_name     String DEFAULT 'company_name',
+    account_id       UInt64 DEFAULT 0,
     scanned_by_human Int8   DEFAULT 0
 )
 PRIMARY KEY id
@@ -27,7 +27,7 @@ CREATE DICTIONARY IF NOT EXISTS sa_dsp
     use_vast                 Int8   DEFAULT 0,
     use_prebid               Int8   DEFAULT 0,
     region                   String DEFAULT 'US_EAST',
-    company_name             String DEFAULT 'Not set',
+    account_id               UInt64 DEFAULT 0,
     revenue_share            Int8   DEFAULT 0,
     traffic_quality_settings String DEFAULT ''
 )
@@ -36,43 +36,8 @@ SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}
 LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
 LAYOUT(FLAT());
 
-CREATE DICTIONARY IF NOT EXISTS sa_ssp_company
-(
-    name               String,
-    id                 UInt64 DEFAULT 0,
-    account_manager_id UInt64 DEFAULT 0,
-    manager_id         UInt64 DEFAULT 0,
-    potential          String DEFAULT '',
-    status             String DEFAULT '',
-    country            String DEFAULT '',
-    integration_date   Nullable(DateTime),
-    date_lost          Nullable(DateTime)
-)
-PRIMARY KEY name
-SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'ssp_companies'))
-LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
-LAYOUT(COMPLEX_KEY_HASHED());
-
-CREATE DICTIONARY IF NOT EXISTS sa_dsp_company
-(
-    name               String,
-    id                 UInt32 DEFAULT 0,
-    account_manager_id UInt64 DEFAULT 0,
-    manager_id         UInt64 DEFAULT 0,
-    potential          String DEFAULT '',
-    status             String DEFAULT '',
-    country            String DEFAULT '',
-    integration_date   Nullable(DateTime),
-    date_lost          Nullable(DateTime)
-)
-PRIMARY KEY name
-SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'dsp_companies'))
-LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
-LAYOUT(COMPLEX_KEY_HASHED());
-
--- Company identity, keyed by id (R7). The name-keyed sa_ssp_company / sa_dsp_company above stay because the settings
--- tables reference their account by name: an account name is not changed by renaming a company, only the label in sa_company is.
--- account id -> company id -> label
+-- Company identity, keyed by id. endpoint id (sa_ssp / sa_dsp) -> account id -> account attributes (managers, status,
+-- potential, ...) and company id -> label. Nothing is looked up by a name, so renaming changes a label and no number.
 
 CREATE DICTIONARY IF NOT EXISTS sa_company
 (
@@ -88,7 +53,14 @@ CREATE DICTIONARY IF NOT EXISTS sa_ssp_account
 (
     id         UInt64,
     company_id UInt64 DEFAULT 0,
-    name       String DEFAULT ''
+    name       String DEFAULT '',
+    account_manager_id UInt64 DEFAULT 0,
+    manager_id         UInt64 DEFAULT 0,
+    potential          String DEFAULT '',
+    status             String DEFAULT '',
+    country            String DEFAULT '',
+    integration_date   Nullable(DateTime),
+    date_lost          Nullable(DateTime)
 )
 PRIMARY KEY id
 SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'ssp_companies'))
@@ -99,7 +71,14 @@ CREATE DICTIONARY IF NOT EXISTS sa_dsp_account
 (
     id         UInt64,
     company_id UInt64 DEFAULT 0,
-    name       String DEFAULT ''
+    name       String DEFAULT '',
+    account_manager_id UInt64 DEFAULT 0,
+    manager_id         UInt64 DEFAULT 0,
+    potential          String DEFAULT '',
+    status             String DEFAULT '',
+    country            String DEFAULT '',
+    integration_date   Nullable(DateTime),
+    date_lost          Nullable(DateTime)
 )
 PRIMARY KEY id
 SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'dsp_companies'))

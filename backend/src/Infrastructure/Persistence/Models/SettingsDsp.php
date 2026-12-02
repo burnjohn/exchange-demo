@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property string $keyname
- * @property string $company_name
+ * @property int $account_id
  * @property string $region
  * @property int $revenue_share
  * @property bool $use_vast
@@ -36,7 +36,7 @@ class SettingsDsp extends Model
      */
     protected $fillable = [
         'keyname',
-        'company_name',
+        'account_id',
         'region',
         'revenue_share',
         'use_vast',
@@ -61,6 +61,6 @@ class SettingsDsp extends Model
      */
     public function company(): BelongsTo
     {
-        return $this->belongsTo(DspCompany::class, 'company_name', 'name');
+        return $this->belongsTo(DspCompany::class, 'account_id');
     }
 }

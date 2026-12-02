@@ -37,15 +37,15 @@ class PlatformStatisticsEndpointHourly extends ClickHouseBaseModel
         'dsp' => "dictGetString('sa_dsp', 'keyname', toUInt64(dspId))",
         'dspId' => 'dspId',
         'sspId' => 'sspId',
-        'sspCompanyName' => "dictGetString('sa_ssp', 'company_name', toUInt64(sspId))",
-        'dspCompanyName' => "dictGetString('sa_dsp', 'company_name', toUInt64(dspId))",
+        'sspCompanyName' => "dictGetString('sa_ssp_account', 'name', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
+        'dspCompanyName' => "dictGetString('sa_dsp_account', 'name', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
         'scannedByHuman' => "dictGetInt8('sa_ssp', 'scanned_by_human', toUInt64(sspId))",
         'format' => '',
         'typeTraf' => '',
         'appbundle_lower' => '',
         'appbundle' => '',
         'appOrSite' => '',
-        'region' => "if(dictGetString('sa_ssp', 'company_name', toUInt64(sspId)) != 'smartyads', dictGetString('sa_ssp', 'region', toUInt64(sspId)),
+        'region' => "if(dictGetString('sa_ssp_account', 'name', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))) != 'smartyads', dictGetString('sa_ssp', 'region', toUInt64(sspId)),
                                         dictGetString('sa_dsp', 'region', toUInt64(dspId)))",
 
         'isPrebid' => "dictGetInt8('sa_ssp', 'prebid',  toUInt64(sspId))",
@@ -77,73 +77,55 @@ class PlatformStatisticsEndpointHourly extends ClickHouseBaseModel
         'tmpColumn' => '0',
         'device' => '',
         'revshare' => "dictGetInt8('sa_dsp', 'revenue_share',  toUInt64(dspId))",
-        'sspAccountManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_ssp_company', 'account_manager_id', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId)))))",
-        'sspAccountManagerId' => "dictGetUInt64('sa_ssp_company', 'account_manager_id', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
-        'dspAccountManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_company', 'account_manager_id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId)))))",
-        'dspAccountManagerId' => "dictGetUInt64('sa_dsp_company', 'account_manager_id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'dspManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_company', 'manager_id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId)))))",
-        'dspManagerId' => "dictGetUInt64('sa_dsp_company', 'manager_id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
+        'sspAccountManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_ssp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))))",
+        'sspAccountManagerId' => "dictGetUInt64('sa_ssp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
+        'dspAccountManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))))",
+        'dspAccountManagerId' => "dictGetUInt64('sa_dsp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
+        'dspManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_account', 'manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))))",
+        'dspManagerId' => "dictGetUInt64('sa_dsp_account', 'manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
         'nopay' => 'nopay',
-        'sspCompanyId' => "dictGetUInt64('sa_ssp_company', 'id', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
-        'dspCompanyId' => "dictGetUInt32('sa_dsp_company', 'id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
+        'sspCompanyId' => "toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))",
+        'dspCompanyId' => "toUInt32(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))",
         'hour' => 'toHour(YMDH)',
         'humanSafeSources' => "JSONExtractBool(dictGetString('sa_dsp', 'traffic_quality_settings', toUInt64(dspId)),'Human')",
-        'potential' => "dictGetString('sa_dsp_company', 'potential', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'potentialSsp' => "dictGetString('sa_ssp_company', 'potential', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
-        'potentialDsp' => "dictGetString('sa_dsp_company', 'potential', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'sspSalesManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_ssp_company', 'manager_id', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId)))))",
-        'sspSalesManagerId' => "dictGetUInt64('sa_ssp_company', 'manager_id', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
-        'dspSalesManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_company', 'manager_id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId)))))",
-        'dspSalesManagerId' => "dictGetUInt64('sa_dsp_company', 'manager_id', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'dspIntegrationDate' => "dictGetDateTime('sa_dsp_company', 'integration_date', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'sspIntegrationDate' => "dictGetDateTime('sa_ssp_company', 'integration_date', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
+        'potential' => "dictGetString('sa_dsp_account', 'potential', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
+        'potentialSsp' => "dictGetString('sa_ssp_account', 'potential', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
+        'potentialDsp' => "dictGetString('sa_dsp_account', 'potential', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
+        'sspSalesManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_ssp_account', 'manager_id', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))))",
+        'sspSalesManagerId' => "dictGetUInt64('sa_ssp_account', 'manager_id', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
+        'dspSalesManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_account', 'manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))))",
+        'dspSalesManagerId' => "dictGetUInt64('sa_dsp_account', 'manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
+        'dspIntegrationDate' => "dictGetDateTime('sa_dsp_account', 'integration_date', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
+        'sspIntegrationDate' => "dictGetDateTime('sa_ssp_account', 'integration_date', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
         'requestFormat' => '',
         'trafficFormat' => '',
         'dspIntegrationDateYMD' => "toDate(
                 dictGet(
-                    'sa_dsp_company',
+                    'sa_dsp_account',
                     'integration_date',
-                    tuple(
-                        dictGetString(
-                            'sa_dsp',
-                            'company_name',
-                            toUInt64(dspId)
-                        )
-                    )
+                    toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))
                 )
             )",
         'sspIntegrationDateYMD' => "toDate(
                 dictGet(
-                    'sa_ssp_company',
+                    'sa_ssp_account',
                     'integration_date',
-                    tuple(
-                        dictGetString(
-                            'sa_ssp',
-                            'company_name',
-                            toUInt64(sspId)
-                        )
-                    )
+                    toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))
                 )
             )",
         'swymDealName' => "dictGetString('sa_swym_integration', 'name', dspDealId)",
         'swymDealId' => "dictGetUInt32('sa_swym_integration', 'id', dspDealId)",
 
-        'sspCompanyStatus' => "dictGetString('sa_ssp_company', 'status', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
-        'dspCompanyStatus' => "dictGetString('sa_dsp_company', 'status', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'sspCompanyCountry' => "dictGetString('sa_ssp_company', 'country', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
-        'dspCompanyCountry' => "dictGetString('sa_dsp_company', 'country', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
+        'sspCompanyStatus' => "dictGetString('sa_ssp_account', 'status', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
+        'dspCompanyStatus' => "dictGetString('sa_dsp_account', 'status', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
+        'sspCompanyCountry' => "dictGetString('sa_ssp_account', 'country', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
+        'dspCompanyCountry' => "dictGetString('sa_dsp_account', 'country', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
         'dspCompanyDateLost' => "
             toDate(
                 dictGet(
-                    'sa_dsp_company',
+                    'sa_dsp_account',
                     'date_lost',
-                    tuple(
-                        dictGetString(
-                            'sa_dsp',
-                            'company_name',
-                            toUInt64(dspId)
-                        )
-                    )
+                    toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))
                 )
             )
         ",
@@ -151,15 +133,9 @@ class PlatformStatisticsEndpointHourly extends ClickHouseBaseModel
         'sspCompanyDateLost' => "
             toDate(
                 dictGet(
-                    'sa_ssp_company',
+                    'sa_ssp_account',
                     'date_lost',
-                    tuple(
-                        dictGetString(
-                            'sa_ssp',
-                            'company_name',
-                            toUInt64(sspId)
-                        )
-                    )
+                    toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))
                 )
             )
         ",

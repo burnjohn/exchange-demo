@@ -96,7 +96,7 @@ class StatisticsSeeder extends Seeder
         foreach ($dspEndpoints as $dspEndpoint) {
             /** @var DspCompany $dspCompany */
             $dspCompany = $dspEndpoint->company;
-            $endpointsInCompany = $dspEndpoints->where('company_name', $dspCompany->name)->count();
+            $endpointsInCompany = $dspEndpoints->where('account_id', $dspCompany->id)->count();
             // Collection::shuffle() has no seed since Laravel 11, a seeded Randomizer keeps the data reproducible.
             $randomizer = new Randomizer(new Mt19937(mt_rand()));
             $sellers = collect($randomizer->shuffleArray($sspEndpoints->all()))->take(mt_rand(3, 6));

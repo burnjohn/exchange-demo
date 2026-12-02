@@ -193,6 +193,6 @@ class ByCompanyReconciliationTest extends TestCase
 
     private function endpointOf(DspCompany $company): int
     {
-        return (int) DB::table('dsp_settings')->where('company_name', $company->name)->value('id');
+        return (int) DB::table('dsp_settings')->where('account_id', $company->id)->value('id');
     }
 }

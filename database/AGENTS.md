@@ -20,10 +20,10 @@ Skills: `mysql-table-design`, `clickhouse-best-practices`.
 
 ## Rules
 
-- **Ids, not names.** New tables, dictionaries and joins use ids (`sa_company`, `sa_*_account`). The name-keyed
-  `sa_ssp_company` / `sa_dsp_company` remain only because `ssp_settings` / `dsp_settings` reference their account by
-  `company_name`, and the materialized views read them; dropping them needs an account id on the settings tables
-  and a migration of the views (not done yet).
+- **Ids, not names.** New tables, dictionaries and joins use ids. `ssp_settings` / `dsp_settings` carry `account_id`;
+  `sa_ssp` / `sa_dsp` expose it and the views and engine expressions go endpoint id -> `account_id` ->
+  `sa_ssp_account` / `sa_dsp_account` (managers, status, potential, name) and `sa_company` (label). There are no
+  name-keyed dictionaries: renaming an account or a company changes a label and no number.
 - **Materialized views read the raw table.** `yearly_platform_statistics` reads `platform_statistics` directly
   because a view on top of another view did not fire here. The official docs say cascades work, so the likely
   cause is `sumState` vs `sumMergeState` over `AggregateFunction` columns. This is unverified: see the cascade

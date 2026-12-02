@@ -18,7 +18,7 @@ class SettingsDspFactory extends Factory
     {
         return [
             'keyname' => fake()->unique()->slug(2),
-            'company_name' => fn (): string => DspCompany::factory()->create()->name,
+            'account_id' => fn (): int => DspCompany::factory()->create()->id,
             'region' => fake()->randomElement(['US_EAST', 'US_WEST', 'EU', 'APAC']),
             'revenue_share' => 0,
             'use_vast' => false,
@@ -29,7 +29,7 @@ class SettingsDspFactory extends Factory
 
     public function forCompany(DspCompany $company): static
     {
-        return $this->state(fn (): array => ['company_name' => $company->name]);
+        return $this->state(fn (): array => ['account_id' => $company->id]);
     }
 
     public function revenueShare(int $percent): static

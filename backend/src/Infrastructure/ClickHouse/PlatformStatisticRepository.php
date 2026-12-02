@@ -514,7 +514,7 @@ class PlatformStatisticRepository
         if ($filter) {
             $operator = in_array($filter->getOperator(), [Operator::NOT_EQUALS, Operator::NOT_IN]) ? Operator::NOT_IN : Operator::IN;
             $values = is_array($filter->getValue()) ? $filter->getValue() : [$filter->getValue()];
-            $sspIds = SettingsSsp::whereIn('company_name', $values)->pluck('id')->toArray();
+            $sspIds = SettingsSsp::whereHas('company', fn ($q) => $q->whereIn('name', $values))->pluck('id')->toArray();
             $filter->setField('sspId');
             $filter->setValue($sspIds);
             $filter->setOperator($operator);
@@ -533,7 +533,7 @@ class PlatformStatisticRepository
         if ($filter) {
             $operator = in_array($filter->getOperator(), [Operator::NOT_EQUALS, Operator::NOT_IN]) ? Operator::NOT_IN : Operator::IN;
             $values = is_array($filter->getValue()) ? $filter->getValue() : [$filter->getValue()];
-            $sspIds = SettingsDsp::whereIn('company_name', $values)->pluck('id')->toArray();
+            $sspIds = SettingsDsp::whereHas('company', fn ($q) => $q->whereIn('name', $values))->pluck('id')->toArray();
             $filter->setField('dspId');
             $filter->setValue($sspIds);
             $filter->setOperator($operator);

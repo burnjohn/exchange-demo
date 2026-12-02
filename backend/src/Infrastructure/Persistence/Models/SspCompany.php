@@ -90,6 +90,6 @@ class SspCompany extends Model
      */
     public function endpoints(): HasMany
     {
-        return $this->hasMany(SettingsSsp::class, 'company_name', 'name');
+        return $this->hasMany(SettingsSsp::class, 'account_id');
     }
 }

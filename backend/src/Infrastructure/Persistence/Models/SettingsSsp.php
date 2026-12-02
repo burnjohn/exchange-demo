@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property string $statname
- * @property string $company_name
+ * @property int $account_id
  * @property string $region
  * @property bool $vast
  * @property bool $prebid
@@ -44,7 +44,7 @@ class SettingsSsp extends Model
      */
     protected $fillable = [
         'statname',
-        'company_name',
+        'account_id',
         'region',
         'vast',
         'prebid',
@@ -74,6 +74,6 @@ class SettingsSsp extends Model
      */
     public function company(): BelongsTo
     {
-        return $this->belongsTo(SspCompany::class, 'company_name', 'name');
+        return $this->belongsTo(SspCompany::class, 'account_id');
     }
 }

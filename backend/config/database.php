@@ -46,7 +46,7 @@ return [
 
         /*
          * The driver is registered in AppServiceProvider (Exchange\Infrastructure\ClickHouse\ClickHouseConnection).
-         * "dictionary_source" is how ClickHouse itself reaches MySQL to load dictionaries (sa_ssp, sa_dsp_company, ...),
+         * "dictionary_source" is how ClickHouse itself reaches MySQL to load dictionaries (sa_ssp, sa_dsp_account, ...),
          * so the host is the docker service name, not the address the PHP application uses.
          */
         'clickhouse' => [

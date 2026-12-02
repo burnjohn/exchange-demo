@@ -90,6 +90,6 @@ class DspCompany extends Model
      */
     public function endpoints(): HasMany
     {
-        return $this->hasMany(SettingsDsp::class, 'company_name', 'name');
+        return $this->hasMany(SettingsDsp::class, 'account_id');
     }
 }
