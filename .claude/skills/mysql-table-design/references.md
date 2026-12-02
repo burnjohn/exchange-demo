@@ -15,7 +15,7 @@ ClickHouse (dictionary side):
 - MySQL source: https://clickhouse.com/docs/sql-reference/statements/create/dictionary/sources/mysql
 - FLAT layout: https://clickhouse.com/docs/sql-reference/statements/create/dictionary/layouts/flat
 
-Repo: database/migrations/2026_10_27_00000*.php, database/seeders/ReferenceDataSeeder.php, database/clickhouse/01_dictionaries.sql,
+Repo: database/mysql/2026_10_27_00000*.php, database/seed/ReferenceDataSeeder.php, database/clickhouse/01_dictionaries.sql,
 config/database.php (dictionary lifetime), docs/architecture/target-architecture.md ("Database"),
 docs/specs/abstract-project-spec.md (CMP-01..04, DEMO-AC-3, CON-06, NFR-01).
 

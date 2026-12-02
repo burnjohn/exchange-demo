@@ -1,9 +1,10 @@
 # AGENTS.md — database (schemas and seed)
 
-MySQL 8 holds reference data that people edit: companies, endpoints and managers. ClickHouse 24.8 holds
-statistics: the raw table, aggregating materialized views, and dictionaries that read MySQL. In the target
-architecture this folder becomes the separate `database/` part
-([target-architecture.md](../docs/architecture/target-architecture.md#database)).
+MySQL 8 holds reference data that people edit: companies, their supply and demand accounts, endpoints and
+managers. ClickHouse 24.8 holds statistics: the raw table, aggregating materialized views, and dictionaries that read
+MySQL. This is the `database/` part of the repository
+([target-architecture.md](../docs/architecture/target-architecture.md#database)); the backend loads the migrations
+and seeders from here.
 
 Skills: `mysql-table-design`, `clickhouse-best-practices`.
 
@@ -11,16 +12,18 @@ Skills: `mysql-table-design`, `clickhouse-best-practices`.
 
 | Path | What |
 |---|---|
-| `migrations/` | MySQL schema: users, `ssp_companies`, `dsp_companies`, `ssp_settings` and `dsp_settings` (endpoints), SWYM deals |
-| `clickhouse/01_dictionaries.sql` | ClickHouse dictionaries that read MySQL (LIFETIME about 1 min) |
+| `mysql/` | MySQL migrations: users, `ssp_companies` and `dsp_companies` (the accounts, with `company_id`), `ssp_settings` and `dsp_settings` (endpoints), SWYM deals, `companies`, `company_links` |
+| `clickhouse/01_dictionaries.sql` | ClickHouse dictionaries that read MySQL (LIFETIME about 1 min); id-keyed `sa_company`, `sa_ssp_account`, `sa_dsp_account` |
 | `clickhouse/02_platform_statistics.sql` | Raw statistics table and materialized views (monthly, yearly, hourly, profit history) |
-| `seeders/` | Synthetic demo data: 14 SSP and 12 DSP companies, about 14 months of statistics |
-| `factories/` | Factories for tests |
+| `seed/` | Seeders and factories (namespace `Database\Seeders`, `Database\Factories`): 14 SSP and 12 DSP accounts, companies with 6 linked pairs, one rename, one spelling variant, about 14 months of statistics |
+| `tests/` | The `Database` suite: `SchemaTest` (views populated, dictionaries resolve) and `SeedCasesTest` (the cases the rules need) |
 
 ## Rules
 
-- **Ids, not names.** Company dictionaries are keyed by name today (legacy). New tables, dictionaries and joins
-  use ids.
+- **Ids, not names.** New tables, dictionaries and joins use ids (`sa_company`, `sa_*_account`). The name-keyed
+  `sa_ssp_company` / `sa_dsp_company` remain only because `ssp_settings` / `dsp_settings` reference their account by
+  `company_name`, and the materialized views read them; dropping them needs an account id on the settings tables
+  and a migration of the views (not done yet).
 - **Materialized views read the raw table.** `yearly_platform_statistics` reads `platform_statistics` directly
   because a view on top of another view did not fire here. The official docs say cascades work, so the likely
   cause is `sumState` vs `sumMergeState` over `AggregateFunction` columns. This is unverified: see the cascade
@@ -33,4 +36,4 @@ Skills: `mysql-table-design`, `clickhouse-best-practices`.
 ## Commands
 
 `make fresh` recreates both databases and regenerates the demo data. Tests use separate `workshop_test`
-databases and never touch the demo data.
+databases and never touch the demo data. `scripts/verify.sh --scope db` runs the `Database` and `Golden` suites.

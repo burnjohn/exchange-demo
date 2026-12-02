@@ -70,8 +70,8 @@ SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}
 LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
 LAYOUT(COMPLEX_KEY_HASHED());
 
--- Company identity, keyed by id (R7). The name-keyed sa_ssp_company / sa_dsp_company above stay for the legacy
--- dimensions: an account name is not changed by renaming a company, only the label in sa_company is.
+-- Company identity, keyed by id (R7). The name-keyed sa_ssp_company / sa_dsp_company above stay because the settings
+-- tables reference their account by name: an account name is not changed by renaming a company, only the label in sa_company is.
 -- account id -> company id -> label
 
 CREATE DICTIONARY IF NOT EXISTS sa_company

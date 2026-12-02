@@ -1,13 +1,14 @@
 ---
-status: draft
-date: 2026-12-01
+status: current
+date: 2026-12-02
 spec: ../specs/abstract-project-spec.md
 ---
 
 # Target Architecture
 
-> **Draft for discussion.** This document describes the architecture we are aiming for. It does not describe the
-> path to get there: each step will be its own feature spec.
+> This document describes the architecture the repository has after the migration (steps R1–R8 of
+> [the migration spec](../specs/2026-12-02-migration-to-target-architecture.md)). The legacy code is removed;
+> `backend/tests/Architecture/NoLegacyTest.php` and Deptrac keep it that way.
 
 ## Three separate parts
 

@@ -10,8 +10,8 @@ version: 1.0.0
 The source of truth for the target is `docs/architecture/target-architecture.md`. This skill turns it into
 rules you can apply while writing code. If the two disagree, the architecture document wins; fix this skill.
 
-Applies to `backend/src` (target). The current repo is still legacy (`app/`, `Modules/Statistic/`); see
-[Legacy code](#legacy-code-dont-copy).
+Applies to `backend/src`. The legacy code (`app/`, `Modules/Statistic/`) has been removed (R8); the table
+[Legacy code](#legacy-code-dont-copy) records what it did, to recognise the smell.
 
 Companions: [laravel-best-practices](../laravel-best-practices/SKILL.md) (framework idioms),
 [clickhouse-best-practices](../clickhouse-best-practices/SKILL.md) (SQL, schema),
@@ -317,8 +317,8 @@ Workflow:
 
 ## Legacy code: don't copy
 
-The repo today is the original workshop sandbox. It works, but it does not follow these rules. Read it to
-understand behavior; do not copy its structure into `backend/src`.
+The repo started as the original workshop sandbox, which did not follow these rules and has been removed or moved
+into the layers. The table is history: where each old file went, and the smell not to bring back.
 
 | Legacy | What it does | Where the ring says it belongs | Don't copy |
 |---|---|---|---|

@@ -161,14 +161,14 @@ SQL path) and the legacy file:line list live in
 ## A07. Sign-in, session and CSRF (future, ACC-06)
 
 Sign-in with three seeded accounts (exchange, buyer, seller) is planned. Today `bootstrap/app.php` mounts
-`web-api` as stateless JSON with no CSRF and no authentication (workshop). When sign-in arrives:
+`/api/v1` as stateless JSON with no CSRF and no authentication (workshop). When sign-in arrives:
 
 - **First-party SPA: cookie session via Sanctum SPA auth**, not tokens in `localStorage`. Needs same top-level
   domain, `statefulApi()`, `supports_credentials`, `withCredentials`/`withXSRFToken` on the HTTP client,
   `GET /sanctum/csrf-cookie` before login (see references).
 - **CSRF:** state-changing routes (`POST/PUT/PATCH/DELETE`) need `ValidateCsrfToken` (in the `web` group). In an
   SPA the `XSRF-TOKEN` cookie is echoed in `X-XSRF-TOKEN`. Do not exclude routes from CSRF to "make the SPA
-  work". The `POST` report endpoints (`/web-api/.../financial-report`) are state-free reads but still need
+  work". The `POST` report endpoints (`/api/v1/reports/{name}`) are state-free reads but still need
   CSRF once they carry a cookie session, or must use a `GET`/non-cookie scheme deliberately.
 - **Session:** regenerate the id on login, invalidate on logout, `SESSION_SECURE_COOKIE=true`,
   `SESSION_SAME_SITE=lax` (or `strict`), `http_only` on, short idle lifetime, `SESSION_DRIVER=database|redis`
@@ -204,7 +204,7 @@ review new packages (maintainer, activity, what they touch: network, fs, env). P
 
 - Log: login success/failure, persona switches (demo), exports (actor, report, row count), 403s, 5xx.
 - Never log: passwords, session ids, `Authorization`, full request bodies, result rows of a buyer/seller.
-- Production error responses are generic JSON (`shouldRenderJsonWhen` is set for `web-api/*`); no SQL, no
+- Production error responses are generic JSON (`shouldRenderJsonWhen` is set for `api/*`); no SQL, no
   stack, no ClickHouse error text to the client. Map `ClickHouseException` to a generic 500/422.
 - Exceptions inside policy/resolver code deny, never allow.
 

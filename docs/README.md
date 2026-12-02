@@ -10,6 +10,7 @@ where everything else lives and when to read it.
 | [specs/abstract-project-spec.md](specs/abstract-project-spec.md) | You start any feature, or you need goals, constraints, requirement IDs (RPT, CMP, ACC, EXP, UI) or the first-demo scope |
 | [product/personas.md](product/personas.md) | You touch what exchange, buyer or seller can see, or the persona switcher and sign-in |
 | [product/user-scenarios.md](product/user-scenarios.md) | You write a spec, a test or a demo script; scenarios are referenced as `UC-NN` |
+| [architecture/api-contract.md](architecture/api-contract.md) | You change an endpoint: the `/api/v1` contract in words, persona headers, error shapes; the machine-readable form is [`backend/api/openapi.yaml`](../backend/api/openapi.yaml) |
 | [architecture/target-architecture.md](architecture/target-architecture.md) | You decide where code goes: the three parts, the onion layers, modules, the actor resolver, frontend and database layout |
 | [specs/2026-12-02-migration-to-target-architecture.md](specs/2026-12-02-migration-to-target-architecture.md) | You work on the refactoring: steps R0–R8, their order, acceptance criteria and which numbers may change |
 | [specs/2026-12-02-financial-report-redesign.md](specs/2026-12-02-financial-report-redesign.md) | You build the redesigned financial report and cabinets (after R6): slices S1–S5, acceptance criteria, report shapes, assumptions A1–A8 |
@@ -23,9 +24,7 @@ where everything else lives and when to read it.
 |---|---|
 | `product/glossary.md` | Metrics with exact formulas, generated from the code |
 | `product/roadmap.md` | Business goals and order of features (from the client) |
-| `architecture/current-state.md` | How the legacy code works today: request flow, table selection, known traps |
 | `architecture/data-model.md` | MySQL and ClickHouse schemas, materialized views, dictionaries |
-| `architecture/api-contract.md` + `openapi.yaml` | The frontend–backend contract |
 | `decisions/architecture/` | ADRs (MADR 4.0, with `scope` and Confirmation `RULE → CHECK`) |
 | `decisions/product/` | PDRs and the product decision log |
 | `specs/system/` | Current behavior with stable IDs (as-is spec) |

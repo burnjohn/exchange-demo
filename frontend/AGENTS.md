@@ -1,7 +1,7 @@
-# AGENTS.md — frontend/src
+# AGENTS.md — frontend (Vue 2.7 SPA)
 
 Vue 2.7 SPA: Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts, Vite 5. It talks to the backend only
-through `/api/v1` ([contract](../../backend/api/openapi.yaml), [explained](../../docs/architecture/api-contract.md)).
+through `/api/v1` ([contract](../backend/api/openapi.yaml), [explained](../docs/architecture/api-contract.md)).
 
 Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you touch what a persona sees.
 
@@ -9,13 +9,13 @@ Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you 
 
 | Path | What |
 |---|---|
-| `api/` | The only place that imports axios or knows the base path: `client.js` (typed calls), `http.js`, `actor.js` (persona headers) |
-| `access/` | `store.js` (who is acting, capabilities from `/me`), `PersonaSwitcher.vue` |
-| `reports/` | One config per report page (`financialOverview.js`, `profitBy.js`, `arpc.js`, `byCompany.js`), `index.js` registry, pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`) |
-| `components/` | Shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and the older widgets kept as they were (`Multiselect`, `DateSelect`, `ChartPanel`, ...) |
-| `stores/` | Pinia: `report.js` (open report, params, rows), `reference.js` (filter lists); no persistence |
-| `design/` | Sass (`reports.scss` scopes the per-report styles by `.report-<name>`) and vendored widgets |
-| `../tests/` | Vitest, env `node`: import boundary, API client, URL state, report configs, access |
+| `src/api/` | The only place that imports axios or knows the base path: `client.js` (typed calls), `http.js`, `actor.js` (persona headers) |
+| `src/access/` | `store.js` (who is acting, capabilities from `/me`), `PersonaSwitcher.vue` |
+| `src/reports/` | One config per report page (`financialOverview.js`, `profitBy.js`, `arpc.js`, `byCompany.js`), `index.js` registry, pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`) |
+| `src/components/` | Shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and the older widgets kept as they were (`Multiselect`, `DateSelect`, `ChartPanel`, ...) |
+| `src/stores/` | Pinia: `report.js` (open report, params, rows), `reference.js` (filter lists); no persistence |
+| `src/design/` | Sass (`reports.scss` scopes the per-report styles by `.report-<name>`) and vendored widgets |
+| `tests/` | Vitest, env `node`: import boundary, API client, URL state, report configs, access |
 
 ## Rules
 
