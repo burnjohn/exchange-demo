@@ -45,6 +45,9 @@ const FIELDS = {
 };
 
 /** Which dimension carries each toggle, per side. */
+/** Companies are filtered by id; names are only labels. Anything that is not an id (an old link) is dropped. */
+const companyIds = (values) => (values ?? []).map(Number).filter((id) => Number.isInteger(id) && id > 0);
+
 const SIDE_COLUMNS = {
     dsp: { name: 'dspCompanyName', status: 'dspCompanyStatus', country: 'dspCompanyCountry', integration: 'dspIntegrationDateYMD', lost: 'dspCompanyDateLost', priority: 'potentialDsp', account: 'dspAccountManager', bizdev: 'dspSalesManager' },
     ssp: { name: 'sspCompanyName', status: 'sspCompanyStatus', country: 'sspCompanyCountry', integration: 'sspIntegrationDateYMD', lost: 'sspCompanyDateLost', priority: 'potentialSsp', account: 'sspAccountManager', bizdev: 'sspSalesManager' },
@@ -136,7 +139,7 @@ export default {
         { type: 'select', key: 'groupBy', label: 'Group by', cls: 'input-small', options: () => groupByOptions().slice(0, 3) },
         { type: 'multi', key: 'company', label: 'Company', cls: 'input-medium', needs: (s) => [s.type === 'ssp' ? 'ssp-companies' : 'dsp-companies'],
             show: (s, ctx) => ctx.persona === 'exchange' && ['ssp', 'dsp'].includes(s.type),
-            options: (ref, ctx, s) => ref.list(s.type === 'ssp' ? 'ssp-companies' : 'dsp-companies').map((c) => ({ code: c.name, label: c.name })) },
+            options: (ref, ctx, s) => ref.list(s.type === 'ssp' ? 'ssp-companies' : 'dsp-companies').map((c) => ({ code: String(c.id), label: c.name })) },
         { type: 'manager', key: 'accountManager', label: 'Account Manager', kind: 'account', show: (s, ctx) => isExchangeSide(s, ctx), side: (s) => s.type },
         { type: 'manager', key: 'salesManager', label: 'Bizdev', kind: 'sales', show: (s, ctx) => isExchangeSide(s, ctx), side: (s) => s.type },
         { type: 'monthrange', label: 'Integration Date', keyFrom: 'intFrom', keyTo: 'intTo', show: (s) => s.type !== 'region' },
@@ -167,7 +170,7 @@ export default {
         if (side !== 'region') {
             filters.push(...monthRangeFilters(columns.integration, state.intFrom, state.intTo), ...monthRangeFilters(columns.lost, state.lostFrom, state.lostTo),
                 ...inFilter(columns.status, state.status), ...inFilter(columns.country, state.country));
-            if (ctx.persona === 'exchange') filters.push(...inFilter(columns.name, state.company));
+            if (ctx.persona === 'exchange') filters.push(...inFilter(`${side}CompanyId`, companyIds(state.company)));
         }
 
         return {

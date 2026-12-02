@@ -26,6 +26,8 @@ final class PlatformStatistics
             ],
             metrics: ['sspSpend', 'dspSpend', 'profit', 'netProfit', 'requests', 'clicks', 'impressions', 'bids', 'conversions', 'backfills', 'ctr', 'ecpm', 'ecpmSsp', 'margin'],
             filters: [
+                'dspCompanyId' => V::BuyerSide,
+                'sspCompanyId' => V::SellerSide,
                 'dspCompanyName' => V::BuyerSide,
                 'sspCompanyName' => V::SellerSide,
                 'profit' => V::ExchangeOnly,

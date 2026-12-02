@@ -521,9 +521,9 @@ class PlatformStatisticRepository
         }
 
         $filter = $dto->getFilter('sspCompanyId');
-        if ($filter && is_array($filter->getValue())) {
+        if ($filter && ! in_array($filter->getOperator(), [Operator::EQUALS, Operator::NOT_EQUALS])) {
             $operator = in_array($filter->getOperator(), [Operator::NOT_EQUALS, Operator::NOT_IN]) ? Operator::NOT_IN : Operator::IN;
-            $sspIds = SettingsSsp::whereHas('company', fn ($q) => $q->whereIn('id', $filter->getValue()))->pluck('id')->toArray();
+            $sspIds = SettingsSsp::whereHas('company', fn ($q) => $q->whereIn('id', (array) $filter->getValue()))->pluck('id')->toArray();
             $filter->setField('sspId');
             $filter->setValue($sspIds);
             $filter->setOperator($operator);
@@ -540,9 +540,9 @@ class PlatformStatisticRepository
         }
 
         $filter = $dto->getFilter('dspCompanyId');
-        if ($filter && is_array($filter->getValue())) {
+        if ($filter && ! in_array($filter->getOperator(), [Operator::EQUALS, Operator::NOT_EQUALS])) {
             $operator = in_array($filter->getOperator(), [Operator::NOT_EQUALS, Operator::NOT_IN]) ? Operator::NOT_IN : Operator::IN;
-            $sspIds = SettingsDsp::whereHas('company', fn ($q) => $q->whereIn('id', $filter->getValue()))->pluck('id')->toArray();
+            $sspIds = SettingsDsp::whereHas('company', fn ($q) => $q->whereIn('id', (array) $filter->getValue()))->pluck('id')->toArray();
             $filter->setField('dspId');
             $filter->setValue($sspIds);
             $filter->setOperator($operator);

@@ -45,7 +45,7 @@ describe('financial-overview request (same as the old screen, on the new API)', 
 
     it('turns the controls into allow-listed filters with bound values', () => {
         const body = request(financialOverview, exchange, {
-            type: 'ssp', groupBy: 'week', company: ['Acme, Inc.'], accountManager: '2', salesManager: '6', priority: ['high'], status: ['active'], country: ['USA'],
+            type: 'ssp', groupBy: 'week', company: ['17', '23'], accountManager: '2', salesManager: '6', priority: ['high'], status: ['active'], country: ['USA'],
             intFrom: '2025-01', intTo: '2025-03',
         });
         expect(body.dimensions[0]).toBe('dateWeek');
@@ -58,7 +58,7 @@ describe('financial-overview request (same as the old screen, on the new API)', 
             { name: 'sspIntegrationDateYMD', operator: '<=', value: '2025-03-31' },
             { name: 'sspCompanyStatus', operator: 'IN', value: ['active'] },
             { name: 'sspCompanyCountry', operator: 'IN', value: ['USA'] },
-            { name: 'sspCompanyName', operator: 'IN', value: ['Acme, Inc.'] },
+            { name: 'sspCompanyId', operator: 'IN', value: [17, 23] },
         ]);
     });
 

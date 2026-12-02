@@ -53,6 +53,39 @@ class RenameTest extends TestCase
         $this->assertSame($company, (int) DB::table('dsp_companies')->value('company_id'));
     }
 
+    public function test_a_renamed_account_still_matches_a_saved_id_filter(): void
+    {
+        $this->setUpClickHouse();
+        $supply = SspCompany::factory()->create(['name' => 'Sky Supply']);
+        $demand = DspCompany::factory()->create(['name' => 'Apex Demand']);
+        $other = DspCompany::factory()->create(['name' => 'Beta Demand']);
+        $ssp = SettingsSsp::factory()->forCompany($supply)->create();
+        $dsp = SettingsDsp::factory()->forCompany($demand)->revenueShare(10)->create();
+        $dspOther = SettingsDsp::factory()->forCompany($other)->revenueShare(10)->create();
+        $this->insertStatistics([
+            ['YMD' => '2026-01-15', 'sspId' => $ssp->id, 'dspId' => $dsp->id, 'dspSpend' => 100, 'sspSpend' => 70],
+            ['YMD' => '2026-01-15', 'sspId' => $ssp->id, 'dspId' => $dspOther->id, 'dspSpend' => 40, 'sspSpend' => 30],
+        ]);
+
+        $payload = fn ($value) => [
+            'dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', 'dimensions' => ['dateMonth'],
+            'metrics' => ['dspSpend'],
+            'filters' => [['name' => 'dspCompanyId', 'operator' => 'IN', 'value' => $value]],
+        ];
+        $before = $this->postJson('/api/v1/reports/financial-overview', $payload([$demand->id]), ['X-Persona' => 'exchange'])->assertOk()->json();
+
+        $demand->update(['name' => 'Apex Renamed']);
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+
+        $after = $this->postJson('/api/v1/reports/financial-overview', $payload([$demand->id]), ['X-Persona' => 'exchange'])->assertOk()->json();
+        $this->assertSame($before, $after);
+        $this->assertStringContainsString('100', json_encode($after));
+        $this->assertStringNotContainsString('140', json_encode($after));
+
+        $scalar = $this->postJson('/api/v1/reports/financial-overview', $payload($demand->id), ['X-Persona' => 'exchange'])->assertOk()->json();
+        $this->assertSame($before, $scalar);
+    }
+
     public function test_only_the_exchange_renames(): void
     {
         $this->expectException(CompanyAccessDenied::class);

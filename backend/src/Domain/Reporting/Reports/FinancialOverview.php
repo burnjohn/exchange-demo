@@ -27,8 +27,8 @@ final class FinancialOverview
             ],
             metrics: ['sspSpend', 'dspSpend', 'profit', 'netProfit'],
             filters: [
-                ...array_fill_keys(['dspCompanyName', 'dspCompanyStatus', 'dspCompanyCountry', 'dspIntegrationDateYMD', 'dspCompanyDateLost'], V::BuyerSide),
-                ...array_fill_keys(['sspCompanyName', 'sspCompanyStatus', 'sspCompanyCountry', 'sspIntegrationDateYMD', 'sspCompanyDateLost'], V::SellerSide),
+                ...array_fill_keys(['dspCompanyId', 'dspCompanyName', 'dspCompanyStatus', 'dspCompanyCountry', 'dspIntegrationDateYMD', 'dspCompanyDateLost'], V::BuyerSide),
+                ...array_fill_keys(['sspCompanyId', 'sspCompanyName', 'sspCompanyStatus', 'sspCompanyCountry', 'sspIntegrationDateYMD', 'sspCompanyDateLost'], V::SellerSide),
                 ...array_fill_keys([
                     'profit', 'potentialDsp', 'potentialSsp', 'dspAccountManagerId', 'sspAccountManagerId', 'dspSalesManagerId', 'sspSalesManagerId',
                 ], V::ExchangeOnly),
