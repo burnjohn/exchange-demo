@@ -40,9 +40,9 @@
 </template>
 
 <script>
-    import VMdDateRangePicker from "@/js/vendor/v-md-date-range-picker/components/Picker.vue";
+    import VMdDateRangePicker from "@/design/vendor/v-md-date-range-picker/components/Picker.vue";
     import moment from "moment";
-    import CustomActivator from "@/js/components/DatePicker/CustomActivator.vue";
+    import CustomActivator from "@/components/DatePicker/CustomActivator.vue";
 
     export default {
         name: 'DateSelect',

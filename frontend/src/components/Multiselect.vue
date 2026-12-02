@@ -69,7 +69,7 @@
 
 <script>
 import Multiselect from "vue-multiselect";
-import { confirm } from '@/js/services/confirm-service';
+import { confirm } from './confirm-service';
 // import 'vue-multiselect/dist/vue-multiselect.min.css';
 
 export default {

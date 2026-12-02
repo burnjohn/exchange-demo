@@ -46,8 +46,7 @@
 </template>
 
 <script>
-import CustomDropdownMenu from "@/js/components/CustomDropdownMenu.vue";
-import { hasPermission } from '@/js/services/auth-service';
+import CustomDropdownMenu from "./CustomDropdownMenu.vue";
 
 export default {
     name: "TableFieldsSettings",
@@ -101,18 +100,6 @@ export default {
             deep: true
         },
     },
-    computed: {
-        fieldsToDelete() {
-            let fieldsToDelete = [];
-            this.tableFields.forEach(field => {
-                if (field?.permission && !hasPermission(field?.permission)) {
-                    fieldsToDelete.push(field.key);
-                }
-            });
-
-            return fieldsToDelete;
-        }
-    },
     beforeDestroy() {
         window.removeEventListener('scroll', this.close);
     },
@@ -130,7 +117,7 @@ export default {
             this.$emit('closed', true);
         },
         checkFieldPermissions() {
-            this.$emit('update:table-fields', this.tableFields.filter(field => !this.fieldsToDelete.includes(field.key)));
+            this.$emit('update:table-fields', this.tableFields);
         },
         updateFields() {
             this.tableFields.forEach(field => {
@@ -138,7 +125,7 @@ export default {
                 field.class = (field.hasOwnProperty("class") ? field.class : '') + (!field?.visible ? ' d-none' : '');
             });
 
-            this.$emit('update:table-fields', this.tableFields.filter(field => !this.fieldsToDelete.includes(field.key)));
+            this.$emit('update:table-fields', this.tableFields);
         },
         handleCheckboxChange(key) {
             let checked = this.tableFieldsChecked.includes(key);

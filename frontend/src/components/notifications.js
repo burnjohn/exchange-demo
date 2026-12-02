@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import Notifications from 'vue-notification';
 import velocity from 'velocity-animate';
-import notificationService, { setNotifyHandler } from '@/js/services/notification-service';
+import notificationService, { setNotifyHandler } from './notification-service';
 
 Vue.use(Notifications, {name: 'notifyOrig', velocity});
 
