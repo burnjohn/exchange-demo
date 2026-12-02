@@ -3,7 +3,7 @@ import path from 'node:path';
 import vue from '@vitejs/plugin-vue2';
 
 // The frontend is a plain Vite SPA (index.html + dist/). In development it sits behind the "web" nginx service,
-// which also sends /web-api and /api to the backend.
+// which also sends /api to the backend.
 export default defineConfig({
     plugins: [
         vue({
