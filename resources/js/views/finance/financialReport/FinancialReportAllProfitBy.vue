@@ -277,6 +277,7 @@ import TableFieldsSettings from "@/js/components/TableFieldsSettings.vue";
 const statisticService = new StatisticService();
 import ChartPanel from "@/js/components/Graphs/ChartPanel.vue";
 import RouteTabs from "@/js/components/RouteTabs.vue";
+import { buildShareChartRows } from "@/js/lib/finance/shareChart";
 
 export default {
     name: 'financialReportProfitBy',
@@ -475,32 +476,7 @@ export default {
             return data;
         },
         pieChartData() {
-            let column = this.tableDefaultColumn;
-
-            let data = [];
-            let names = this.tableItems
-                .map(i => i[column])
-                .filter((value, index, self) => self.indexOf(value) === index)
-                .sort();
-
-            names.forEach(name => {
-                let val = this.tableItems
-                    .filter(i => i[column] === name)
-                    .map(i => i.profitTotal)
-                    .reduce((accumulator, currentValue) => {return accumulator + currentValue},0);
-                data.push([name, val]);
-            });
-            data.sort((a, b) => b[1] - a[1]);
-            data = data.slice(0, 20);
-
-            let otherVal = this.tableItems
-                .filter(i => !names.includes(i[column]))
-                .map(i => i.profitTotal)
-                .reduce((accumulator, currentValue) => {return accumulator + currentValue},0);
-            data.push(['other', otherVal]);
-
-            data.unshift(["Name", "Profit"]);
-            return data;
+            return buildShareChartRows(this.tableItems, this.tableDefaultColumn, 'profitTotal', 'Profit');
         }
     },
     watch: {

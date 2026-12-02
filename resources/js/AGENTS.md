@@ -33,5 +33,13 @@ when you touch what a persona sees.
 
 ## Checks
 
-No frontend tests yet. Verify with `make build` and a manual check in the UI at http://localhost:8080. The Vite
-dev server (HMR) runs at :5173.
+Tests are Vitest, files named `*.test.js` next to the code (today: pure helpers in `lib/`; business-free
+helpers only, views are not unit-tested yet).
+
+| Command | What it does |
+|---|---|
+| `docker compose exec -T node npm test` | All frontend tests |
+| `docker compose exec -T node npx vitest run resources/js/lib/finance` | One folder or file |
+| `scripts/verify.sh --scope frontend` | Tests, then the production build |
+
+For UI changes also check manually at http://localhost:8080. The Vite dev server (HMR) runs at :5173.

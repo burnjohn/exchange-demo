@@ -4,7 +4,7 @@
 #   scripts/verify.sh [--scope backend|frontend|db] [--full] [--plan docs/plans/<plan>.md]
 #
 #   --scope backend   Pint, PHPStan, Unit + Feature tests
-#   --scope frontend  production build
+#   --scope frontend  Vitest tests, then production build
 #   --scope db        Feature + Golden tests (they read the schema and the seed)
 #   no scope          all of the above
 #   --full            everything + golden snapshots + owned paths (with --plan)
@@ -71,7 +71,21 @@ if want db || [[ $FULL -eq 1 ]]; then
   tests "Golden"
 fi
 
+# Vitest: a zero exit is not enough, at least one test must have passed and none failed.
+frontend_tests() {
+  local out rc
+  echo "▶ frontend tests"
+  out="$("${EXEC[@]}" node npm test 2>&1)"
+  rc=$?
+  echo "$out" | grep -E '^ *(Test Files|Tests) ' || echo "$out" | tail -n 15
+  [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "frontend tests (exit $rc)"; }
+  echo "$out" | grep -Eq 'Tests +.*[1-9][0-9]* passed' || fail "frontend tests reported no passed tests"
+  echo "$out" | grep -Eq 'Tests +.*failed' && fail "frontend tests have failed tests"
+  return 0
+}
+
 if want frontend; then
+  frontend_tests
   echo "▶ frontend build"
   out="$("${EXEC[@]}" node npm run build --silent 2>&1)"
   rc=$?

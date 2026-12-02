@@ -3,6 +3,7 @@ spec: ../specs/2026-12-02-pie-chart-other-slice.md
 status: approved
 date: 2026-12-02
 mode: small
+base: 10fbccf
 ---
 
 # Plan: "Other" slice in the share pie charts

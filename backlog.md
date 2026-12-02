@@ -18,9 +18,9 @@ Format:
 
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
-- [ ] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test
-- [ ] T2 shareChart helper + tests — AC-1..AC-4 — check: docker compose exec -T node npx vitest run resources/js/lib/finance
-- [ ] T3 both views use the helper — AC-5 — check: scripts/verify.sh --scope frontend
-- [ ] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope frontend
+- [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0
+- [x] T2 shareChart helper + tests — AC-1..AC-4 — check: docker compose exec -T node npx vitest run resources/js/lib/finance — VERIFY OK scope=frontend full=0
+- [x] T3 both views use the helper — AC-5 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
+- [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
 
 ## Follow-ups

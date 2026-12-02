@@ -326,6 +326,7 @@ import TableGeneralArpc from "@/js/views/finance/financialReport/TableGeneralArp
 import {reportTypes} from "@/js/lib/finance/arpc";
 import SelectCountry from "@/js/components/Selects/SelectCountry.vue";
 import SelectCompanyStatuses from "@/js/components/Selects/SelectCompanyStatuses.vue";
+import { buildShareChartRows } from "@/js/lib/finance/shareChart";
 
 export default {
     name: 'financialReportAll',
@@ -665,32 +666,7 @@ export default {
             return data;
         },
         pieChartData() {
-            let column = this.tableDefaultColumn;
-
-            let data = [];
-            let names = this.tableItems
-                .map(i => i[column])
-                .filter((value, index, self) => self.indexOf(value) === index)
-                .sort();
-
-            names.forEach(name => {
-                let val = this.tableItems
-                    .filter(i => i[column] === name)
-                    .map(i => i.netProfitTotal)
-                    .reduce((accumulator, currentValue) => {return accumulator + currentValue},0);
-                data.push([name, val]);
-            });
-            data.sort((a, b) => b[1] - a[1]);
-            data = data.slice(0, 20);
-
-            let otherVal = this.tableItems
-                .filter(i => !names.includes(i[column]))
-                .map(i => i.netProfitTotal)
-                .reduce((accumulator, currentValue) => {return accumulator + currentValue},0);
-            data.push(['other', otherVal]);
-
-            data.unshift(["Name", "Net Profit"]);
-            return data;
+            return buildShareChartRows(this.tableItems, this.tableDefaultColumn, 'netProfitTotal', 'Net Profit');
         }
     },
     watch: {
