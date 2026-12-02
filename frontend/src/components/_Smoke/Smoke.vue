@@ -5,13 +5,10 @@
     </section>
 </template>
 
-<script>
-export default {
-    name: 'Smoke',
-    props: {
-        label: { type: String, required: true },
-    },
-};
+<script setup>
+defineProps({
+    label: { type: String, required: true },
+});
 </script>
 
 <style scoped>

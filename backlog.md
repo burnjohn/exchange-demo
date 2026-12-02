@@ -26,7 +26,16 @@ Format:
 - [x] T5 reduced-motion pass — AC-6 — check: docker compose run --rm ui-tests stories
 - [x] T6 screenshot test at 1440/1280/390 + no horizontal scroll — AC-5 — check: docker compose run --rm ui-tests screens
 - [x] T7 traceability + import-boundary tests — AC-7, AC-8 — check: docker compose exec -T frontend npx vitest run tests
-- [ ] T8 verify.sh frontend scope, GitLab storybook artifact, docs — AC-1, AC-2, AC-3 — check: scripts/verify.sh --scope frontend
+- [x] T8 verify.sh frontend scope, GitLab storybook artifact, docs — AC-1, AC-2, AC-3 — check: scripts/verify.sh --scope frontend
+- Hand-off 2026-12-03: done T3–T8 (commits "L1 T3"…"L1 T8"); next: L2; state: `scripts/verify.sh --scope frontend` → VERIFY OK (1 story, 3 screenshots, traceability 0/32 in report mode), `--scope backend` → VERIFY OK; blocked: no; watch out:
+  - Versions: storybook / @storybook/* 7.6.24, @storybook/test-runner 0.16.0, @playwright/test + playwright 1.49.1 with `overrides.playwright-core = 1.49.1` (jest-playwright-preset pulled 1.65), image `mcr.microsoft.com/playwright:v1.49.1-jammy`; upgrade all three together.
+  - `ui-tests` mounts `frontend/` read-only (only `tests/ui/` writable), plus `backend/api/openapi.yaml` and `docs/specs` (ro; the traceability test needs the spec, the frontend container cannot see it). Vitest in ui-tests runs through `vitest_run` in `docker/ui-tests/entrypoint.sh` (copies the config into the node_modules volume: Vite 5 writes a temp file next to the config). L2's `contract` command already exists; L2 adds the verify step.
+  - Traceability runs in `ui-tests trace`, not in the frontend container (there it skips with a message). L4 T30: set `TRACE_STRICT` default to 1 in `verify.sh` (`TRACE_STRICT="${TRACE_STRICT:-0}"`).
+  - The smoke story `Tooling/Smoke` is tagged `screen` so the screenshot pipeline has a baseline now; L4 may drop the tag and its 3 PNGs once real screens exist.
+  - Vue 2 templates drop `<style>`; story CSS must come from a component or an imported `.css`.
+  - Root `AGENTS.md` is still pre-R1 elsewhere (`resources/js`, `app/`, `Modules/`, `make routes`): I changed only the commands table and the frontend module links. Untracked `.vite/ bootstrap/ public/ storage/ vendor/` at the repo root are not L1's and were left alone.
+  - The frontend container had lost its network (EAI_AGAIN) at the start; `docker compose up -d --force-recreate frontend` fixed it.
+
 ### L2 data
 - [ ] T9 report client, http transport, actor + clock injection — AC-8, AC-15 — check: docker compose exec -T frontend npx vitest run src/api src/access
 - [ ] T10 exchange fixtures + invariants + cases — AC-10, AC-12 — check: docker compose exec -T frontend npx vitest run tests/fixtures

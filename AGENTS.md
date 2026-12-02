@@ -11,7 +11,7 @@ New code follows the target, and legacy code is not copied.
 ## Every task: three mandatory steps
 
 1. **Before you read or change code in a module, `Read` that module's `AGENTS.md`**
-   ([Modules/Statistic/](Modules/Statistic/AGENTS.md) for `app/` and `Modules/`, [resources/js/](resources/js/AGENTS.md),
+   ([Modules/Statistic/](Modules/Statistic/AGENTS.md) for `app/` and `Modules/`, [frontend/](frontend/AGENTS.md),
    [database/](database/AGENTS.md)). They are not loaded automatically.
 2. **Before your final answer, run the `engineering-insights` skill** if the task surfaced anything non-obvious
    (a bug cause, a trap, code that contradicts docs). This applies to every task, including "just explain" and
@@ -46,7 +46,10 @@ Everything runs in Docker. Start with `make up`; the UI is at http://localhost:8
 | `make fresh` | Recreate both databases and regenerate demo data |
 | `make routes` | Regenerate `resources/js/routes.json` after changing API routes |
 | `make build` | Production frontend build |
-| `scripts/verify.sh [--scope backend\|frontend\|db] [--full]` | The one check for agents, pre-push and CI; ends with `VERIFY OK` |
+| `make storybook` | Storybook of the report UI at http://localhost:6006, on mock data (no backend, database or network) |
+| `make ui-tests` | Static Storybook build, then in the `ui-tests` container: every story (render, play, axe, reduced motion, offline) and the screen screenshots |
+| `make screens-update` | Rewrite the screenshot baselines in `frontend/tests/ui/__screenshots__/` (review the PNGs in the PR) |
+| `scripts/verify.sh [--scope backend\|frontend\|db] [--full]` | The one check for agents, pre-push and CI; ends with `VERIFY OK` (frontend: Vitest, build, Storybook build, story checks, screenshots, traceability) |
 | `scripts/ship.sh --plan docs/plans/<plan>.md` | Verify, push, open the PR from the spec/plan/verify report, watch CI |
 
 Before saying "done", run `scripts/verify.sh` (`--full` before shipping) and show its last line. Only
@@ -115,7 +118,7 @@ pipeline (it writes `docs/retros/` and proposes `INSIGHTS.md` curation without a
 | You work in a module | the `AGENTS.md` in that module's folder |
 
 Module instructions: [Modules/Statistic/AGENTS.md](Modules/Statistic/AGENTS.md) (backend reporting),
-[resources/js/AGENTS.md](resources/js/AGENTS.md) (frontend), [database/AGENTS.md](database/AGENTS.md) (schemas and
+[frontend/AGENTS.md](frontend/AGENTS.md) (frontend; legacy code: [frontend/legacy/js/AGENTS.md](frontend/legacy/js/AGENTS.md)), [database/AGENTS.md](database/AGENTS.md) (schemas and
 seed).
 
 ## Before you finish

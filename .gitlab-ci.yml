@@ -1,4 +1,4 @@
-# Code style (Pint), static analysis (PHPStan) and PHPUnit.
+# Code style (Pint), static analysis (PHPStan), PHPUnit, and the static Storybook of the report UI.
 # Runs on pushes to main/dev and on merge requests.
 
 workflow:
@@ -9,6 +9,7 @@ workflow:
 stages:
   - lint
   - test
+  - build
 
 default:
   interruptible: true
@@ -73,3 +74,27 @@ phpunit:
     when: always
     reports:
       junit: junit.xml
+
+# Static Storybook of the report UI (Storybook spec AC-3): open frontend/storybook-static/index.html from the
+# job's artifacts in a browser, no dev environment needed. Same Node as the frontend compose service.
+# The browser checks (axe, reduced motion, screenshots) run in scripts/verify.sh through the ui-tests service.
+storybook:
+  stage: build
+  image: node:20-alpine
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - .cache/npm
+  script:
+    - cd frontend
+    - npm ci --cache ../.cache/npm --prefer-offline --no-audit --no-fund
+    - npm run build-storybook -- --quiet
+    - test -s storybook-static/index.json
+  artifacts:
+    name: storybook-$CI_COMMIT_SHORT_SHA
+    expose_as: Storybook
+    paths:
+      - frontend/storybook-static/
+    expire_in: 30 days
