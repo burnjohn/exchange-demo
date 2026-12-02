@@ -20,11 +20,11 @@ final class Arpc
             dimensions: array_fill_keys([
                 'dateMonth', 'potential', 'dspAccountManager', 'dspAccountManagerId', 'dspSalesManager', 'dspSalesManagerId',
             ], V::ExchangeOnly),
-            metrics: ['dspSpend', 'uniqueCompaniesCount'],
+            metrics: ['dspSpend', 'uniqueCompaniesCount', 'arpc'],
             filters: array_fill_keys(['potential', 'dspSpend', 'dspAccountManagerId', 'dspSalesManagerId'], V::ExchangeOnly),
             dateGroups: [null],
             personas: [Persona::Exchange],
-            columnOrder: ['dateMonth', 'potential', 'dspSpend', 'uniqueCompaniesCount', 'dspAccountManager', 'dspAccountManagerId', 'dspSalesManager', 'dspSalesManagerId'],
+            columnOrder: ['dateMonth', 'potential', 'dspSpend', 'uniqueCompaniesCount', 'arpc', 'dspAccountManager', 'dspAccountManagerId', 'dspSalesManager', 'dspSalesManagerId'],
         );
     }
 }

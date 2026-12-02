@@ -4,6 +4,7 @@ namespace Tests\Unit\Domain\Reporting;
 
 use Exchange\Domain\Reporting\Measure;
 use Exchange\Domain\Reporting\Metric;
+use Exchange\Domain\Reporting\MetricAggregation;
 use Exchange\Domain\Reporting\MetricNotAvailable;
 use Exchange\Domain\Reporting\MetricRegistry;
 use Exchange\Domain\Reporting\MetricVisibility;
@@ -71,7 +72,7 @@ class MetricRegistryTest extends TestCase
 
     public function test_availability_matches_what_the_legacy_models_could_answer(): void
     {
-        $history = ['dspSpend', 'dspspend', 'sspSpend', 'impspend', 'profit', 'netProfit', 'margin', 'impressions', 'ecpmSsp', 'ecpm', 'ecpmDsp', 'uniqueCompaniesCount'];
+        $history = ['dspSpend', 'dspspend', 'sspSpend', 'impspend', 'profit', 'netProfit', 'margin', 'impressions', 'ecpmSsp', 'ecpm', 'ecpmDsp', 'uniqueCompaniesCount', 'arpc'];
         $aggregated = [...$history, 'clicks', 'bids', 'conversions', 'backfills', 'requests', 'ctr'];
 
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::ProfitHistory));
@@ -104,10 +105,18 @@ class MetricRegistryTest extends TestCase
 
     public function test_exchange_only_metrics(): void
     {
-        foreach (['profit', 'netProfit', 'margin', 'swymRevshare', 'swymMediaCost', 'uniqueCompaniesCount'] as $name) {
+        foreach (['profit', 'netProfit', 'margin', 'swymRevshare', 'swymMediaCost', 'uniqueCompaniesCount', 'arpc'] as $name) {
             $this->assertSame(MetricVisibility::ExchangeOnly, $this->registry->get($name)->visibility, $name);
         }
         $this->assertSame(MetricVisibility::Everyone, $this->registry->get('impressions')->visibility);
+    }
+
+    public function test_arpc_is_spend_per_unique_company(): void
+    {
+        $arpc = $this->registry->get('arpc');
+
+        $this->assertSame('round(dspSpend / nullIf(uniqueCompanies, 0), 2)', $arpc->formula);
+        $this->assertSame(MetricAggregation::Ratio, $arpc->aggregation);
     }
 
     public function test_pass_through_ids_are_carried_unchanged(): void
