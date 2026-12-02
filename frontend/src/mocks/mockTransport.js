@@ -1,0 +1,118 @@
+// Mock Transport: answers a report call from the contract fixtures, as the real API would (spec AC-9, AC-15).
+// Used only by the Storybook decorators and tests. Screen states come from a scenario given to the transport
+// (spec AC-14), never from screen props:
+//   'ready' (default)  the fixture of the call
+//   'loading'          never resolves
+//   'empty'            `data: []` for every call without a date dimension (filters match nothing; history stays)
+//   'no-data'          `data: []` for every call (no statistics at all for the period)
+//   'error'            rejects with 500
+// Persona rules of the server (redesign spec *Contracts*): buyer and seller get 403 for an exchange-only report
+// and 422 for a dimension, metric or filter outside their allowed set; an unknown actor is 401.
+import { DIMENSIONS, METRICS, PERSONA_ALLOWED } from '../api/contract.js';
+import { FIXTURES } from './fixtures/index.js';
+
+export const SCENARIOS = Object.freeze(['ready', 'loading', 'empty', 'no-data', 'error']);
+
+/** Reports of the OpenAPI `ReportName` enum that only the exchange may run. */
+export const EXCHANGE_ONLY_REPORTS = Object.freeze(['financial-overview', 'profit-by', 'arpc', 'platform-statistics']);
+
+const API_PERSONAS = ['exchange', 'buyer', 'seller'];
+const METRIC_NAMES = Object.values(METRICS);
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+/** Request without empty values, keys sorted: two requests asking the same thing compare equal. */
+function canonical(value) {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === 'object') {
+        return Object.keys(value).sort().reduce((out, key) => {
+            const v = value[key];
+            if (v === undefined || v === null || (key === 'filters' && Array.isArray(v) && v.length === 0)) return out;
+            out[key] = canonical(v);
+            return out;
+        }, {});
+    }
+    return value;
+}
+const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+function sameActor(fixtureActor, actor) {
+    const persona = actor.cabinet || actor.persona;
+    const id = (a) => (a.company ? a.company.id : null);
+    return fixtureActor.persona === persona && id(fixtureActor) === id(actor);
+}
+
+const COMPARE = {
+    '=': (a, b) => a === b, '!=': (a, b) => a !== b, '<': (a, b) => a < b, '<=': (a, b) => a <= b,
+    '>': (a, b) => a > b, '>=': (a, b) => a >= b,
+};
+
+/** 422 body for names the persona may not ask for, or null. */
+function personaViolations(persona, request) {
+    const allowed = PERSONA_ALLOWED[persona];
+    const errors = {};
+    (request.dimensions || []).forEach((d, i) => {
+        if (!allowed.dimensions.includes(d)) errors[`dimensions.${i}`] = [`The dimension ${d} is not available for ${persona}.`];
+    });
+    (request.metrics || []).forEach((m, i) => {
+        if (!allowed.metrics.includes(m)) errors[`metrics.${i}`] = [`The metric ${m} is not available for ${persona}.`];
+    });
+    (request.filters || []).forEach((f, i) => {
+        if (!allowed.metrics.includes(f.name) && !allowed.dimensions.includes(f.name)) {
+            errors[`filters.${i}.name`] = [`The filter ${f.name} is not available for ${persona}.`];
+        }
+    });
+    return Object.keys(errors).length ? { message: 'The given data was invalid.', errors } : null;
+}
+
+function find(fixtures, name, request, actor) {
+    const candidates = fixtures.filter((f) => f.report === name && sameActor(f.actor, actor));
+    const exact = candidates.find((f) => same(f.request, request));
+    if (exact) return clone(exact.response);
+    // A metric filter (e.g. "Show loss-making" off → netProfit > 0) is applied to the unfiltered fixture.
+    const metricFilters = (request.filters || []).filter((f) => METRIC_NAMES.includes(f.name) && COMPARE[f.operator]);
+    if (!metricFilters.length) return null;
+    const rest = (request.filters || []).filter((f) => !metricFilters.includes(f));
+    const base = candidates.find((f) => same(f.request, { ...request, filters: rest }));
+    if (!base) return null;
+    const response = clone(base.response);
+    response.data = response.data.filter((row) => metricFilters.every((f) => COMPARE[f.operator](Number(row[f.name]), Number(f.value))));
+    return withRows(response, response.data);
+}
+
+function withRows(response, data) {
+    return { ...response, data, from: data.length ? 1 : null, to: data.length || null, total: data.length };
+}
+
+/**
+ * @param {{ scenario?: string, fixtures?: ReadonlyArray<object> }} [options]
+ * @returns {import('../api/contract.js').Transport}
+ */
+export function createMockTransport({ scenario = 'ready', fixtures = FIXTURES } = {}) {
+    if (!SCENARIOS.includes(scenario)) throw new Error(`Unknown scenario: ${scenario} (${SCENARIOS.join(', ')})`);
+    return Object.freeze({
+        scenario,
+        run(name, request, actor) {
+            if (scenario === 'loading') return new Promise(() => {});
+            if (scenario === 'error') return Promise.reject({ status: 500, body: { message: 'Server Error' } });
+            if (!actor || !API_PERSONAS.includes(actor.persona) || (actor.persona !== 'exchange' && !actor.company)) {
+                return Promise.reject({ status: 401, body: { message: 'Unauthenticated.' } });
+            }
+            if (actor.persona !== 'exchange') {
+                if (EXCHANGE_ONLY_REPORTS.includes(name)) {
+                    return Promise.reject({ status: 403, body: { message: `The report ${name} is not available for ${actor.persona}.` } });
+                }
+                const invalid = personaViolations(actor.persona, request);
+                if (invalid) return Promise.reject({ status: 422, body: invalid });
+            }
+            const response = find(fixtures, name, request, actor);
+            if (!response) {
+                return Promise.reject({ status: 404, body: { message: `No fixture for ${name} as ${actor.cabinet || actor.persona}${actor.company ? ` ${actor.company.id}` : ''}: ${JSON.stringify(canonical(request))}` } });
+            }
+            if (scenario === 'no-data') return Promise.resolve(withRows(response, []));
+            if (scenario === 'empty' && !(request.dimensions || []).includes(DIMENSIONS.DATE_MONTH)) {
+                return Promise.resolve(withRows(response, []));
+            }
+            return Promise.resolve(response);
+        },
+    });
+}
