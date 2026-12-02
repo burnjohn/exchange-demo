@@ -16,16 +16,18 @@ default:
 variables:
   COMPOSER_CACHE_DIR: $CI_PROJECT_DIR/.cache/composer
 
+# The backend part lives in backend/ (R1); every job runs from there.
 # Same PHP version and extensions as docker/php/Dockerfile, without Xdebug.
 .php:
   image: php:8.4-cli
   cache:
     key:
       files:
-        - composer.lock
+        - backend/composer.lock
     paths:
       - .cache/composer
   before_script:
+    - cd backend
     - curl -sSLf -o /usr/local/bin/install-php-extensions https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
     - chmod +x /usr/local/bin/install-php-extensions
     - install-php-extensions bcmath gd intl pdo_mysql zip @composer
@@ -62,7 +64,7 @@ phpunit:
     CLICKHOUSE_PASSWORD: secret
     CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
   script:
-    - cp .env.example .env
+    - cp .env.example .env  # backend/.env.example (before_script cd'ed into backend/)
     - php artisan key:generate
     - timeout 120 sh -c 'until php -r "new PDO(\"mysql:host=mysql;dbname=workshop_test\", \"workshop\", \"secret\");" 2>/dev/null; do sleep 2; done'
     - timeout 120 sh -c 'until curl -sf http://clickhouse:8123/ping; do sleep 2; done'
