@@ -22,6 +22,8 @@ services:
             CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-workshop}
             CLICKHOUSE_USERNAME: ${CLICKHOUSE_USERNAME:-workshop}
             CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-secret}
+            # The demo stack has no sign-in yet: the header persona switcher (X-Persona, X-Company-Id) is on.
+            DEMO_PERSONA_SWITCHER: ${DEMO_PERSONA_SWITCHER:-true}
         extra_hosts:
             - "host.docker.internal:host-gateway"
         depends_on:
