@@ -66,6 +66,7 @@ Skills live in `.claude/skills/`. They usually load automatically; load them exp
 | Vue components, stores, router | `vue2-best-practices`, `frontend-architecture` |
 | Anything touching personas, exports or API responses | `security` |
 | Diagrams in docs and specs | `mermaid-diagram` |
+| What a screen, report or chart shows, to whom, and how (before styling or code) | `product-designer`, then `ui-ux-pro-max` for the look |
 
 **Process skills:** `engineering-insights` runs **without being asked** whenever you find something non-obvious
 (it writes the touched module's `INSIGHTS.md`); `workflow-retro` runs **only when a person asks**, outside the
