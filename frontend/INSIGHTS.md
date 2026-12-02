@@ -8,3 +8,7 @@
   frontend` fixes it.
 - 2026-12-03 Browser checks cannot run in `node:20-alpine` (Playwright needs glibc); they run in the `ui-tests`
   service, whose Playwright version must equal the `playwright-core` pin in package.json.
+- 2026-12-03 Vue 2's template compiler silently drops a `<style>` tag inside a template: a story that put its CSS
+  there rendered with no styles, so a reduced-motion check "passed". Put story CSS in the SFC `<style>` block.
+- 2026-12-03 Resource Timing lists only finished requests; the offline check must also listen to requests as they
+  start, or a fetch still pending at story end is missed.
