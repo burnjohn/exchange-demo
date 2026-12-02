@@ -16,6 +16,43 @@ Format:
 
 ## Open
 
+## docs/plans/2026-12-02-report-ui-storybook.md
+### L0 contract
+- [ ] T1 contract.js: types, report/dimension/metric names, persona metric sets — AC-8, AC-9, AC-11 — check: docker compose exec -T frontend npx vitest run src/api
+- [ ] T2 viewModels.js + mocks/catalog.js — AC-8, AC-12, AC-14, AC-15 — check: same
+### L1 tooling
+- [ ] T3 Storybook 7.6 + bundled Archivo + smoke story + deps for later lanes — AC-1 — check: docker compose exec -T frontend npm run build-storybook -- --quiet
+- [ ] T4 ui-tests service, test runner with smoke + axe — AC-1, AC-2, AC-4 — check: docker compose run --rm ui-tests stories
+- [ ] T5 reduced-motion pass — AC-6 — check: docker compose run --rm ui-tests stories
+- [ ] T6 screenshot test at 1440/1280/390 + no horizontal scroll — AC-5 — check: docker compose run --rm ui-tests screens
+- [ ] T7 traceability + import-boundary tests — AC-7, AC-8 — check: docker compose exec -T frontend npx vitest run tests
+- [ ] T8 verify.sh frontend scope, GitLab storybook artifact, docs — AC-1, AC-2, AC-3 — check: scripts/verify.sh --scope frontend
+### L2 data
+- [ ] T9 report client, http transport, actor + clock injection — AC-8, AC-15 — check: docker compose exec -T frontend npx vitest run src/api src/access
+- [ ] T10 exchange fixtures + invariants + cases — AC-10, AC-12 — check: docker compose exec -T frontend npx vitest run tests/fixtures
+- [ ] T11 cabinet fixtures + access test — AC-11, AC-12 — check: same
+- [ ] T12 mock transport (fixture pick, 422/403, scenarios) — AC-9, AC-14, AC-15 — check: docker compose exec -T frontend npx vitest run src/mocks
+- [ ] T13 contract test of fixtures against openapi.yaml — AC-9 — check: docker compose run --rm ui-tests contract
+- [ ] T14 store composables → view models + states — AC-8, AC-14, AC-15 — check: docker compose exec -T frontend npx vitest run src/stores
+- [ ] T15 preview.js, persona toolbar, withDataLayer decorator — AC-1, AC-15 — check: docker compose run --rm ui-tests stories
+### L3 kit
+- [ ] T16 tokens + base + Design/Tokens story — RD AC-1, AC-34 — check: docker compose exec -T frontend npx vitest run src/design
+- [ ] T17 format helpers + primitives — RD AC-2, AC-10, AC-34, AC-35 — check: docker compose exec -T frontend npx vitest run src/components
+- [ ] T18 AppHeader + FilterBar — RD AC-26, AC-35 — check: same
+- [ ] T19 ReportState (all states, §4 copy) — RD AC-3, AC-32 — check: same
+- [ ] T20 HeroFigure, CalculationLine, KpiTile — RD AC-4, AC-5, AC-20–AC-22, AC-25 — check: same
+- [ ] T21 MirroredBarChart, SideBarChart, Sparkline — RD AC-6, AC-7, AC-22–AC-24, AC-36 — check: same
+- [ ] T22 CompanyTable — RD AC-8–AC-12, AC-27, AC-29, AC-35 — check: same
+- [ ] T23 PeriodGrid — RD AC-16–AC-19 — check: same
+- [ ] T24 CompanyPanel — RD AC-14, AC-15, AC-30 — check: same
+### L4 screens
+- [ ] T25 Exchange Totals screen + interactions — RD AC-2, AC-4–AC-15, AC-27, AC-29, AC-30 — check: docker compose run --rm ui-tests stories
+- [ ] T26 Exchange By period — RD AC-16–AC-19 — check: same
+- [ ] T27 Buyer, Seller, Both cabinets — RD AC-20–AC-26 — check: same
+- [ ] T28 state stories for all screens — AC-14, RD AC-3, AC-32 — check: same
+- [ ] T29 screenshot baselines — AC-5, RD AC-12 — check: docker compose run --rm ui-tests screens
+- [ ] T30 traceability strict + docs — AC-7, AC-13 — check: scripts/verify.sh --scope frontend
+
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0

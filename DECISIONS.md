@@ -8,6 +8,12 @@ Lasting architecture choices become ADRs, product behavior becomes PDRs (see
 Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <orchestrator | person>`
 
 ## Current run
+- 2026-12-03 plan report-ui-storybook: big mode, lanes L0→L4 strictly in order, no worktrees — why: compose has a fixed project name, so a worktree's docker compose would take over the shared stack — by: orchestrator
+- 2026-12-03 plan report-ui-storybook: plan approved together with the request to start — why: the person asked to "write the plan and start implementing" — by: person
+- 2026-12-03 plan report-ui-storybook: browser checks and the OpenAPI contract test run in a test-only `ui-tests` compose service (Playwright image) — why: alpine cannot run Chromium, and LayoutTest forbids extra mounts on the frontend service — by: orchestrator
+- 2026-12-03 plan report-ui-storybook: import boundary (spec AC-8) checked by a Vitest test scanning imports, not ESLint — why: the frontend has no ESLint setup; one test covers .js and .vue — by: orchestrator
+
+## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
 - 2026-12-02 plan pie-chart-other-slice: small mode, but the lane goes to an implementer — why: trial run of the lane workflow — by: orchestrator
