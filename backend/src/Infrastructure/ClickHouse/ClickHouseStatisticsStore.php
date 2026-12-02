@@ -19,14 +19,14 @@ use Modules\Statistic\Transformers\StatisticGroupedByDateTransformer;
  */
 final class ClickHouseStatisticsStore implements StatisticsStore
 {
-    /** The weighted totals of the pivoted body are computed from these; a buyer or seller gets them stripped. */
+    /** The weighted totals of the pivoted body are computed from these; RunReport strips what the actor may not see. */
     private const array PIVOT_BASE_METRICS = ['sspSpend', 'dspSpend', 'profit', 'netProfit'];
 
     public function __construct(private readonly StatisticService $statistics) {}
 
-    public function run(ReportDefinition $report, ReportRequest $request, bool $complete = false): array
+    public function run(ReportDefinition $report, ReportRequest $request): array
     {
-        $dto = $this->toQuery($report, $request, $complete);
+        $dto = $this->toQuery($report, $request);
         $page = $this->statistics->getPlatformStatistics($dto);
         if ($report->pivoted) {
             $page = StatisticGroupedByDateTransformer::transform($page, $dto);
@@ -35,10 +35,10 @@ final class ClickHouseStatisticsStore implements StatisticsStore
         return $page->toArray();
     }
 
-    private function toQuery(ReportDefinition $report, ReportRequest $request, bool $complete): QueryFiltersDTO
+    private function toQuery(ReportDefinition $report, ReportRequest $request): QueryFiltersDTO
     {
         $columns = [...$request->dimensions, ...$request->metrics];
-        if ($complete && $report->pivoted) {
+        if ($report->pivoted) {
             $columns = [...$columns, ...array_diff(self::PIVOT_BASE_METRICS, $columns)];
         }
         if ($report->columnOrder !== []) {

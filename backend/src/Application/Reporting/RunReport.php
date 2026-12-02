@@ -31,6 +31,9 @@ final class RunReport
     public function handle(Actor $actor, string $reportName, ReportRequest $request): ReportResult
     {
         $report = $this->catalog->get($reportName);
+        if (! $report->allowsPersona($actor->persona)) {
+            throw UnknownReport::named($reportName);
+        }
 
         $errors = $report->violations($request);
         if ($errors !== []) {
@@ -42,7 +45,7 @@ final class RunReport
             $scoped = $scoped->withDateGroup($report->forcedDateGroup);
         }
 
-        $page = $this->store->run($report, $scoped, complete: ! $actor->isExchange());
+        $page = $this->store->run($report, $scoped);
 
         return new ReportResult($report, $scoped, $this->policy->strip($actor, $scoped, $page));
     }
