@@ -24,17 +24,118 @@ final class GoldenCases
         'potentialSsp', 'sspAccountManager', 'sspSalesManager',
     ];
 
+    /** Names that are metrics; every other column of a legacy payload is a dimension. */
+    private const array METRIC_NAMES = ['sspSpend', 'dspSpend', 'profit', 'netProfit', 'requests', 'clicks', 'uniqueCompaniesCount'];
+
     /**
-     * @return array<string, array{route: string, payload: array<string, mixed>, export?: bool}>
+     * Every case as a request to the named report API (POST /api/v1/reports/{report}) from the exchange actor,
+     * plus the buyer and seller cases that are new. The legacy payload builders below stay as they were, so the
+     * old snapshots are pinned by the same parameters.
+     *
+     * @return array<string, array{report: string, payload: array<string, mixed>, export?: bool, actor?: array{persona: string, company: string}}>
      */
     public static function all(): array
     {
-        return [
+        $legacy = [
             ...self::financialReport(),
             ...self::profitBy(),
             ...self::arpc(),
             ...self::tables(),
             ...self::exports(),
+        ];
+
+        return [
+            ...array_map(self::toNamedReport(...), $legacy),
+            ...self::actors(),
+        ];
+    }
+
+    /**
+     * Buyer and seller views of the same demo data: only their own company, only their side (new snapshots).
+     *
+     * @return array<string, array{report: string, payload: array<string, mixed>, export?: bool, actor: array{persona: string, company: string}}>
+     */
+    private static function actors(): array
+    {
+        $buyer = ['persona' => 'buyer', 'company' => 'Falcon Programmatic'];
+        $seller = ['persona' => 'seller', 'company' => 'BlueOrbit Media'];
+        $period = ['2026-09-01', '2026-11-30'];
+
+        $case = fn (string $report, array $dimensions, array $metrics, array $actor, ?string $dateGroup = null, array $filters = []): array => [
+            'report' => $report,
+            'actor' => $actor,
+            'payload' => self::v1($period, $dimensions, $metrics, $filters, $dateGroup, $dimensions[0]),
+        ];
+
+        return [
+            'buyer-fr-month' => $case('financial-overview', ['dateMonth', 'dspCompanyName'], ['dspSpend'], $buyer),
+            'seller-fr-month' => $case('financial-overview', ['dateMonth', 'sspCompanyName'], ['sspSpend'], $seller),
+            'buyer-statistics-month' => $case('platform-statistics', ['dateMonth', 'dspCompanyName'], ['dspSpend', 'impressions'], $buyer, 'month'),
+            'seller-statistics-month' => $case('platform-statistics', ['dateMonth', 'sspCompanyName'], ['sspSpend', 'impressions'], $seller, 'month'),
+            'buyer-fr-other-company-filter' => $case('financial-overview', ['dateMonth', 'dspCompanyName'], ['dspSpend'], $buyer, null, [
+                ['name' => 'dspCompanyName', 'operator' => 'IN', 'value' => ['Apex Demand']],
+            ]),
+            'export-buyer-fr-month-csv' => [...$case('financial-overview', ['dateMonth', 'dspCompanyName'], ['dspSpend'], $buyer), 'export' => true],
+        ];
+    }
+
+    /**
+     * @param  array{route: string, payload: array<string, mixed>, export?: bool}  $case
+     * @return array{report: string, payload: array<string, mixed>, export?: bool}
+     */
+    private static function toNamedReport(array $case): array
+    {
+        $payload = $case['payload'];
+        $report = match ($case['route']) {
+            'finance.financial-report', 'finance.financial-report.download' => 'financial-overview',
+            'finance.financial-report-by-profit', 'finance.financial-report-by-profit.download' => 'profit-by',
+            default => in_array('uniqueCompaniesCount', $payload['columns'], true) ? 'arpc' : 'platform-statistics',
+        };
+        $columns = $payload['columns'];
+        $v1 = [
+            'dateFrom' => $payload['dateFrom'],
+            'dateTo' => $payload['dateTo'],
+            'dateFromComparison' => null,
+            'dateToComparison' => null,
+            'comparison' => false,
+            'dimensions' => array_values(array_diff($columns, self::METRIC_NAMES)),
+            'metrics' => array_values(array_intersect($columns, self::METRIC_NAMES)),
+            'filters' => array_map(
+                fn (array $f): array => ['name' => $f['field'], 'operator' => $f['operator'], 'value' => $f['value']],
+                $payload['filters'],
+            ),
+            'dateGroup' => $payload['dateGroup'],
+            'orderField' => $payload['orderField'],
+            'orderDirection' => $payload['orderDirection'],
+            'page' => $payload['page'],
+            'perPage' => $payload['perPage'],
+            'cacheMinutes' => $payload['cacheMinutes'],
+        ];
+        if (! empty($case['export'])) {
+            $v1['format'] = 'csv';
+        }
+
+        return ['report' => $report, 'payload' => $v1, ...(isset($case['export']) ? ['export' => $case['export']] : [])];
+    }
+
+    /**
+     * @param  array{0: string, 1: string}  $period
+     * @param  array<int, string>  $dimensions
+     * @param  array<int, string>  $metrics
+     * @param  array<int, array<string, mixed>>  $filters
+     * @return array<string, mixed>
+     */
+    private static function v1(array $period, array $dimensions, array $metrics, array $filters, ?string $dateGroup, ?string $orderField): array
+    {
+        return [
+            'dateFrom' => $period[0],
+            'dateTo' => $period[1],
+            'dimensions' => $dimensions,
+            'metrics' => $metrics,
+            'filters' => $filters,
+            'dateGroup' => $dateGroup,
+            'orderField' => $orderField,
+            'orderDirection' => 'asc',
         ];
     }
 
