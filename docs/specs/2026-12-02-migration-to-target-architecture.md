@@ -194,8 +194,9 @@ see only their own company and never exchange-only metrics, in responses and exp
 
 - [NEEDS CLARIFICATION: do Laravel migrations stay PHP files under `database/` that the backend runs, or does
   `database/` own plain SQL? Default: PHP migrations that the backend loads from `database/mysql/`. Owner: Ivan. Blocks R1.]
-- Resolved 2026-12-02: the redesign runs after R6, on the new frontend; see
-  [2026-12-02-financial-report-redesign.md](2026-12-02-financial-report-redesign.md).
+- Resolved 2026-12-02: the redesign is built in Storybook on contract mocks from R1 on
+  ([2026-12-02-report-ui-storybook.md](2026-12-02-report-ui-storybook.md)) and connected to the API after R4–R6
+  ([2026-12-02-financial-report-redesign.md](2026-12-02-financial-report-redesign.md)).
 - [NEEDS CLARIFICATION: is a report definition PHP code or configuration? Default: PHP classes in
   `Domain/Reporting`. Owner: Ivan. Blocks R4.]
 - [NEEDS CLARIFICATION: which `netProfit` formula is correct (it differs in Profit History)? Owner: the

@@ -4,7 +4,7 @@ status: draft
 date: 2026-12-02
 requirements: [RPT-03, RPT-04, RPT-05, RPT-06, CMP-03, ACC-02, ACC-03, EXP-01, UI-01, UI-02, UI-03, UI-04, NFR-01, NFR-06]
 supersedes: none
-depends-on: SPEC-2026-12-02-migration-to-target-architecture (R4 named reports, R5 actor and access, R6 frontend on the API, R7 company identity)
+depends-on: SPEC-2026-12-02-report-ui-storybook (phase A); SPEC-2026-12-02-migration-to-target-architecture R4, R5, R6, R7 (phase B)
 ---
 
 # Spec: Financial report redesign ("the spread")
@@ -21,8 +21,10 @@ own numbers and a small dynamics chart. The content was decided in
 Seller, Both sides); its source is in the repo at [docs/design/canvas/](../design/canvas/) (`Main`, `Period`,
 `Buyer`, `Seller`, `Both`; numbers in it are mock). This spec turns them into behavior and the report data the screens need.
 
-It runs **after R6** of the migration: screens are built on the new frontend and named reports, never on the
-legacy views.
+**Delivery in two phases.** Phase A, now (after R1): the UI kit and all five screens are built in Storybook on
+mocks in the API contract's shape, by [2026-12-02-report-ui-storybook.md](2026-12-02-report-ui-storybook.md).
+Phase B, after R4 (named reports), R5 (access) and R6 (frontend on the API): the same screens are connected to
+the real reports and every AC of this spec is verified on real data. Never on the legacy views.
 
 The both-sided screens and ACs (AC-8, AC-25) need a company on both sides in the seed; today's seed has none
 (`database/INSIGHTS.md`, 2026-12-02). R7 adds it; this spec does not change the seed.
@@ -230,21 +232,30 @@ grouping only.
 
 ## Contracts
 
-Named reports the screens read (shapes, not code; all money in USD, periods as ISO months):
+All data comes from `POST /api/v1/reports/{name}` of OpenAPI v1 (`backend/api/openapi.yaml`); no new endpoint is
+needed. The response is the paginator envelope with rows keyed by dimension and metric names; with several
+periods the metrics are pivoted as `<period>__<metric>`. What this spec adds is **report definitions**: the
+dimensions and metrics each report allows. Names below are indicative; R4 fixes them in the definitions and the
+Storybook fixtures follow.
 
-- **Exchange company totals** (params: period, group by, manager, show loss-making) → totals for the period and
-  the previous one (bought, sold, gross, deduction, net profit, margin); 12 months of bought, sold, net
-  profit; rows of {company id, name, sides, sold?, bought?, net, net profit, net profit previous, 12 monthly
-  net profit values}; total row.
-- **Exchange company detail** (params: company id, period) → linked accounts {side, account id, name, linked
-  by, linked at}; profit by side; 12 months of sold, bought, net profit; endpoints {id, side, region,
-  protocol, the row metrics}; counterparts per side {top 5 + other count, volume, share}.
-- **Exchange by period** (params: metric, period, group by, manager, show loss-making) → rows × at most 13
-  periods of one metric, total column, total row, previous-period total per row.
-- **My numbers** (params: period, group by; company from the actor) → own side(s) only: totals for the
-  period and the previous one, first active month, 12 months, month-to-date value, rows by period.
+| Screen block | Report | Dimensions | Metrics | Other parameters |
+|---|---|---|---|---|
+| Exchange hero and calculation | `by-company` | none (totals) | `dspSpend`, `sspSpend`, `profit`, `netProfit`, `netProfitDeduction`, `margin` | `comparison` with the previous period of equal length |
+| Exchange 12-month chart | `by-company` | `dateMonth` | `dspSpend`, `sspSpend`, `profit`, `netProfit` | last 12 full months |
+| Company table | `by-company` | `companyId`, `companyName`, `companySides` | `sspSpend`, `dspSpend`, `netProfit` | `comparison`; loss-making filter as today |
+| Row sparklines | `by-company` | `companyId`, `dateMonth` | `netProfit` | last 12 full months |
+| By period grid | `by-company` | `companyId`, `companyName`, `companySides` | one of `netProfit`, `dspSpend`, `sspSpend`, `netBoughtSold` | `dateGroup` month/week/day, at most 13 periods |
+| Panel: accounts | `GET /companies/links` | | | existing |
+| Panel: profit split, monthly, month table | `by-company` | `companyId`, `side`, `dateMonth` | `sspSpend`, `dspSpend`, `netProfit` | filter `companyId` |
+| Drill-down: endpoints | `by-company` | `companyId`, `endpointId`, `endpointSide`, `endpointRegion`, `endpointProtocol` | as the company table | filter `companyId`, `comparison` |
+| Drill-down: counterparts | `by-company` | `counterpartCompanyId`, `counterpartCompanyName`, `side` | `dspSpend` or `sspSpend` | filter `companyId`, ordered by volume, top 5; "Other" = side total − top 5 |
+| Cabinets (buyer, seller, both) | `by-company`, run as the actor | none, then `dateMonth` | own side: `dspSpend`, `impressions`, `ecpmDsp` or `sspSpend`, `impressions`, `ecpmSsp` | `comparison`; company from the actor (ACC-02); first active month from the monthly series |
 
-Exports reuse the same reports (EXP-01).
+- `netProfitDeduction` (= `profit` − `netProfit`) and `netBoughtSold` (= `dspSpend` − `sspSpend`) are registry
+  entries composed of existing metrics, not new formulas.
+- For buyer and seller, `by-company` allows only the own-side metrics above; any other metric, dimension or
+  filter gives **422** (contract rule), which is how AC-31 is enforced.
+- Exports call `/reports/{name}/export` with the same request (EXP-01).
 
 ## Assumptions (design defaults, to confirm with SmartyAds as PDR drafts)
 
