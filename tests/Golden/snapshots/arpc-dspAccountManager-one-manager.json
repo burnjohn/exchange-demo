@@ -1,0 +1,107 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dateMonth": "2026-08",
+            "potential": "medium",
+            "dspSpend": 20261.1958,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "medium",
+            "dspSpend": 22947.9893,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "medium",
+            "dspSpend": 21567.9357,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "medium",
+            "dspSpend": 21440.7096,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "medium",
+            "dspSpend": 20089.1665,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "medium",
+            "dspSpend": 20135.2143,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "medium",
+            "dspSpend": 16218.8441,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "medium",
+            "dspSpend": 15355.4025,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "medium",
+            "dspSpend": 11718.1735,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 100000,
+    "prev_page_url": null,
+    "to": 9,
+    "total": 9
+}

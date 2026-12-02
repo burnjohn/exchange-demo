@@ -1,0 +1,123 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 277561.9419,
+            "dspSpend": 387148.0809,
+            "profit": 109586.14,
+            "requests": "2520245619",
+            "clicks": "457876"
+        },
+        {
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 205155.1194,
+            "dspSpend": 296111.2875,
+            "profit": 90956.17,
+            "requests": "1711574524",
+            "clicks": "309674"
+        },
+        {
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 119790.5196,
+            "dspSpend": 162564.733,
+            "profit": 42774.21,
+            "requests": "1554768813",
+            "clicks": "275111"
+        },
+        {
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 34742.0062,
+            "dspSpend": 48463.1308,
+            "profit": 13721.12,
+            "requests": "335965683",
+            "clicks": "60307"
+        },
+        {
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 28510.2013,
+            "dspSpend": 38919.4799,
+            "profit": 10409.28,
+            "requests": "223127734",
+            "clicks": "40135"
+        },
+        {
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 419597.7759,
+            "dspSpend": 607927.9764,
+            "profit": 188330.2,
+            "requests": "4571863777",
+            "clicks": "830342"
+        },
+        {
+            "dspCompanyName": "Glide Media Buying",
+            "sspSpend": 47426.202,
+            "dspSpend": 64777.1208,
+            "profit": 17350.92,
+            "requests": "315713346",
+            "clicks": "55551"
+        },
+        {
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 21779.2117,
+            "dspSpend": 30433.0522,
+            "profit": 8653.84,
+            "requests": "123418384",
+            "clicks": "22232"
+        },
+        {
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 51504.1638,
+            "dspSpend": 71467.9242,
+            "profit": 19963.76,
+            "requests": "614619102",
+            "clicks": "106466"
+        },
+        {
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 28815.656,
+            "dspSpend": 40319.7112,
+            "profit": 11504.06,
+            "requests": "333397796",
+            "clicks": "61256"
+        },
+        {
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 348068.6809,
+            "dspSpend": 479587.8627,
+            "profit": 131519.18,
+            "requests": "4056972484",
+            "clicks": "715997"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 11,
+    "total": 11
+}

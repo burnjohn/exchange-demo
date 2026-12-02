@@ -1,0 +1,215 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 70703.7896,
+            "dspSpend": 101557.3794,
+            "profit": 30853.59,
+            "requests": "724918730",
+            "clicks": "125783",
+            "netProfit": 20697.85
+        },
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 90599.2686,
+            "dspSpend": 134857.9589,
+            "profit": 44258.69,
+            "requests": "406366109",
+            "clicks": "75442",
+            "netProfit": 36451.02
+        },
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 34324.0441,
+            "dspSpend": 46338.036,
+            "profit": 12013.99,
+            "requests": "441260639",
+            "clicks": "76113",
+            "netProfit": 9697.09
+        },
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 131.0426,
+            "dspSpend": 191.6255,
+            "profit": 60.58,
+            "requests": "915434",
+            "clicks": "171",
+            "netProfit": 55.49
+        },
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "Glide Media Buying",
+            "sspSpend": 22572.2611,
+            "dspSpend": 30267.0237,
+            "profit": 7694.76,
+            "requests": "125369744",
+            "clicks": "22481",
+            "netProfit": 6848.07
+        },
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 3522.1395,
+            "dspSpend": 4930.3174,
+            "profit": 1408.18,
+            "requests": "19291157",
+            "clicks": "3408",
+            "netProfit": 1161.66
+        },
+        {
+            "dateYear": 2025,
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 38153.912,
+            "dspSpend": 53524.0262,
+            "profit": 15370.11,
+            "requests": "556838011",
+            "clicks": "98037",
+            "netProfit": 15370.11
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 432654.5577,
+            "dspSpend": 609797.1745,
+            "profit": 177142.62,
+            "requests": "4091789131",
+            "clicks": "736536",
+            "netProfit": 116162.9
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 390803.2046,
+            "dspSpend": 572508.2821,
+            "profit": 181705.08,
+            "requests": "2863303137",
+            "clicks": "521660",
+            "netProfit": 143498.95
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 231039.4429,
+            "dspSpend": 317961.2772,
+            "profit": 86921.83,
+            "requests": "3212795720",
+            "clicks": "572500",
+            "netProfit": 71023.77
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 35246.7974,
+            "dspSpend": 49171.3504,
+            "profit": 13924.55,
+            "requests": "341103571",
+            "clicks": "61304",
+            "netProfit": 13924.55
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 45237.7958,
+            "dspSpend": 63016.9277,
+            "profit": 17779.13,
+            "requests": "360999615",
+            "clicks": "65092",
+            "netProfit": 15922.21
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 543291.7638,
+            "dspSpend": 790361.4199,
+            "profit": 247069.66,
+            "requests": "5773418362",
+            "clicks": "1042062",
+            "netProfit": 207551.59
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Glide Media Buying",
+            "sspSpend": 115253.7892,
+            "dspSpend": 158016.4577,
+            "profit": 42762.67,
+            "requests": "718309573",
+            "clicks": "129465",
+            "netProfit": 38764.63
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 42976.2294,
+            "dspSpend": 59690.9608,
+            "profit": 16714.73,
+            "requests": "245805471",
+            "clicks": "44050",
+            "netProfit": 13730.18
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 52389.164,
+            "dspSpend": 72696.2187,
+            "profit": 20307.05,
+            "requests": "624575855",
+            "clicks": "108510",
+            "netProfit": 13037.43
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 42873.7876,
+            "dspSpend": 59580.5175,
+            "profit": 16706.73,
+            "requests": "510971362",
+            "clicks": "91887",
+            "netProfit": 7769.65
+        },
+        {
+            "dateYear": 2026,
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 593602.4282,
+            "dspSpend": 817054.0305,
+            "profit": 223451.6,
+            "requests": "7579173916",
+            "clicks": "1351165",
+            "netProfit": 223451.6
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 18,
+    "total": 18
+}

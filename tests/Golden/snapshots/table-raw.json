@@ -1,0 +1,1135 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2090.1124,
+            "dspSpend": 2864.552,
+            "profit": 774.44,
+            "requests": "19652819",
+            "clicks": "3362",
+            "netProfit": 487.98
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1359.6972,
+            "dspSpend": 1878.2929,
+            "profit": 518.6,
+            "requests": "11719011",
+            "clicks": "3731",
+            "netProfit": 327.14
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 673.6257,
+            "dspSpend": 895.3268,
+            "profit": 221.7,
+            "requests": "8285786",
+            "clicks": "1016",
+            "netProfit": 176.93
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 457.4178,
+            "dspSpend": 633.4704,
+            "profit": 176.05,
+            "requests": "5259450",
+            "clicks": "782",
+            "netProfit": 176.05
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 238.7903,
+            "dspSpend": 328.0175,
+            "profit": 89.23,
+            "requests": "1768659",
+            "clicks": "363",
+            "netProfit": 79.67
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 3080.1265,
+            "dspSpend": 4345.5497,
+            "profit": 1265.42,
+            "requests": "43907431",
+            "clicks": "7652",
+            "netProfit": 1048.15
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 123.5453,
+            "dspSpend": 174.6667,
+            "profit": 51.12,
+            "requests": "754386",
+            "clicks": "159",
+            "netProfit": 42.39
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 884.9337,
+            "dspSpend": 1232.3354,
+            "profit": 347.4,
+            "requests": "11575964",
+            "clicks": "1208",
+            "netProfit": 224.17
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 135.8503,
+            "dspSpend": 204.0365,
+            "profit": 68.19,
+            "requests": "1444322",
+            "clicks": "265",
+            "netProfit": 37.58
+        },
+        {
+            "date": "2026-11-10",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2308.5209,
+            "dspSpend": 3151.9737,
+            "profit": 843.45,
+            "requests": "25183392",
+            "clicks": "3825",
+            "netProfit": 843.45
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2017.4919,
+            "dspSpend": 2769.7825,
+            "profit": 752.29,
+            "requests": "16356049",
+            "clicks": "3707",
+            "netProfit": 475.31
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1412.8841,
+            "dspSpend": 1940.2529,
+            "profit": 527.37,
+            "requests": "18439703",
+            "clicks": "2719",
+            "netProfit": 323.77
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 575.6171,
+            "dspSpend": 767.8077,
+            "profit": 192.19,
+            "requests": "7564328",
+            "clicks": "1594",
+            "netProfit": 153.8
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 459.5456,
+            "dspSpend": 648.0049,
+            "profit": 188.46,
+            "requests": "3208218",
+            "clicks": "992",
+            "netProfit": 188.46
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 240.0394,
+            "dspSpend": 327.9842,
+            "profit": 87.94,
+            "requests": "1660159",
+            "clicks": "370",
+            "netProfit": 77.82
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2868.7219,
+            "dspSpend": 4061.0696,
+            "profit": 1192.35,
+            "requests": "36829347",
+            "clicks": "6376",
+            "netProfit": 989.29
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 127.3143,
+            "dspSpend": 180.9544,
+            "profit": 53.64,
+            "requests": "856554",
+            "clicks": "158",
+            "netProfit": 44.59
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 882.8234,
+            "dspSpend": 1221.8095,
+            "profit": 338.99,
+            "requests": "11013233",
+            "clicks": "2070",
+            "netProfit": 216.81
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 159.6946,
+            "dspSpend": 234.0062,
+            "profit": 74.31,
+            "requests": "1463384",
+            "clicks": "196",
+            "netProfit": 39.21
+        },
+        {
+            "date": "2026-11-11",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2199.8441,
+            "dspSpend": 2986.031,
+            "profit": 786.19,
+            "requests": "15302268",
+            "clicks": "2911",
+            "netProfit": 786.19
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2077.764,
+            "dspSpend": 2849.2996,
+            "profit": 771.54,
+            "requests": "17963249",
+            "clicks": "3433",
+            "netProfit": 486.61
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1353.1858,
+            "dspSpend": 1872.6406,
+            "profit": 519.45,
+            "requests": "20436832",
+            "clicks": "2832",
+            "netProfit": 323.23
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 640.0733,
+            "dspSpend": 854.7984,
+            "profit": 214.73,
+            "requests": "5275682",
+            "clicks": "779",
+            "netProfit": 171.99
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 447.3129,
+            "dspSpend": 618.3437,
+            "profit": 171.03,
+            "requests": "3997339",
+            "clicks": "881",
+            "netProfit": 171.03
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 238.9891,
+            "dspSpend": 329.0341,
+            "profit": 90.04,
+            "requests": "1519092",
+            "clicks": "293",
+            "netProfit": 80.34
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2979.4539,
+            "dspSpend": 4269.6279,
+            "profit": 1290.17,
+            "requests": "30471617",
+            "clicks": "7032",
+            "netProfit": 1076.69
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 129.8274,
+            "dspSpend": 187.2855,
+            "profit": 57.46,
+            "requests": "781170",
+            "clicks": "136",
+            "netProfit": 48.09
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 914.5393,
+            "dspSpend": 1265.0126,
+            "profit": 350.47,
+            "requests": "10584101",
+            "clicks": "2323",
+            "netProfit": 223.97
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 142.7023,
+            "dspSpend": 213.2863,
+            "profit": 70.58,
+            "requests": "1636640",
+            "clicks": "282",
+            "netProfit": 38.59
+        },
+        {
+            "date": "2026-11-12",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2175.6212,
+            "dspSpend": 2941.0053,
+            "profit": 765.38,
+            "requests": "14938964",
+            "clicks": "2411",
+            "netProfit": 765.38
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2040.8956,
+            "dspSpend": 2779.1001,
+            "profit": 738.2,
+            "requests": "14571645",
+            "clicks": "2603",
+            "netProfit": 460.29
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1360.2632,
+            "dspSpend": 1849.453,
+            "profit": 489.19,
+            "requests": "16194097",
+            "clicks": "3406",
+            "netProfit": 293.09
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 633.3829,
+            "dspSpend": 838.3734,
+            "profit": 204.99,
+            "requests": "5568851",
+            "clicks": "1469",
+            "netProfit": 163.07
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 472.3366,
+            "dspSpend": 659.8277,
+            "profit": 187.49,
+            "requests": "3170083",
+            "clicks": "999",
+            "netProfit": 187.49
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 229.323,
+            "dspSpend": 316.4572,
+            "profit": 87.13,
+            "requests": "1616693",
+            "clicks": "271",
+            "netProfit": 78.42
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 3125.9477,
+            "dspSpend": 4451.8764,
+            "profit": 1325.93,
+            "requests": "28547204",
+            "clicks": "8263",
+            "netProfit": 1103.33
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 126.8083,
+            "dspSpend": 180.5085,
+            "profit": 53.7,
+            "requests": "669105",
+            "clicks": "160",
+            "netProfit": 44.67
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 816.2519,
+            "dspSpend": 1130.4632,
+            "profit": 314.21,
+            "requests": "12172484",
+            "clicks": "1446",
+            "netProfit": 201.17
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 155.7962,
+            "dspSpend": 231.4261,
+            "profit": 75.63,
+            "requests": "1554860",
+            "clicks": "167",
+            "netProfit": 40.92
+        },
+        {
+            "date": "2026-11-13",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2497.9337,
+            "dspSpend": 3402.8378,
+            "profit": 904.9,
+            "requests": "31696096",
+            "clicks": "4050",
+            "netProfit": 904.9
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 1671.985,
+            "dspSpend": 2278.3771,
+            "profit": 606.39,
+            "requests": "15172531",
+            "clicks": "2087",
+            "netProfit": 378.55
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1098.9091,
+            "dspSpend": 1524.2983,
+            "profit": 425.39,
+            "requests": "12693062",
+            "clicks": "3157",
+            "netProfit": 269.84
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 476.607,
+            "dspSpend": 645.3502,
+            "profit": 168.74,
+            "requests": "4629626",
+            "clicks": "821",
+            "netProfit": 136.48
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 359.4451,
+            "dspSpend": 508.2485,
+            "profit": 148.8,
+            "requests": "3007645",
+            "clicks": "652",
+            "netProfit": 148.8
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 196.1766,
+            "dspSpend": 268.486,
+            "profit": 72.31,
+            "requests": "1395730",
+            "clicks": "207",
+            "netProfit": 64.8
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2400.9131,
+            "dspSpend": 3430.9338,
+            "profit": 1030.02,
+            "requests": "30168972",
+            "clicks": "6282",
+            "netProfit": 858.47
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 102.9062,
+            "dspSpend": 145.3433,
+            "profit": 42.44,
+            "requests": "529424",
+            "clicks": "96",
+            "netProfit": 35.17
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 759.1891,
+            "dspSpend": 1049.4137,
+            "profit": 290.22,
+            "requests": "6606249",
+            "clicks": "2166",
+            "netProfit": 185.28
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 120.2026,
+            "dspSpend": 181.1749,
+            "profit": 60.97,
+            "requests": "1459983",
+            "clicks": "224",
+            "netProfit": 33.8
+        },
+        {
+            "date": "2026-11-14",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 1976.4666,
+            "dspSpend": 2719.3287,
+            "profit": 742.86,
+            "requests": "17419333",
+            "clicks": "3384",
+            "netProfit": 742.86
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 1508.8462,
+            "dspSpend": 2082.9041,
+            "profit": 574.06,
+            "requests": "10714161",
+            "clicks": "2201",
+            "netProfit": 365.77
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1193.8032,
+            "dspSpend": 1640.2892,
+            "profit": 446.49,
+            "requests": "14294757",
+            "clicks": "3014",
+            "netProfit": 273.53
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 568.4655,
+            "dspSpend": 747.329,
+            "profit": 178.86,
+            "requests": "7334506",
+            "clicks": "1478",
+            "netProfit": 141.5
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 391.2885,
+            "dspSpend": 537.4529,
+            "profit": 146.16,
+            "requests": "4319767",
+            "clicks": "742",
+            "netProfit": 146.16
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 203.7837,
+            "dspSpend": 280.2293,
+            "profit": 76.45,
+            "requests": "1508262",
+            "clicks": "211",
+            "netProfit": 68.57
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2555.9758,
+            "dspSpend": 3609.5217,
+            "profit": 1053.55,
+            "requests": "28653078",
+            "clicks": "3228",
+            "netProfit": 873.07
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 100.426,
+            "dspSpend": 142.7345,
+            "profit": 42.31,
+            "requests": "476958",
+            "clicks": "116",
+            "netProfit": 35.17
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 715.0157,
+            "dspSpend": 979.0018,
+            "profit": 263.99,
+            "requests": "10115335",
+            "clicks": "1534",
+            "netProfit": 166.09
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 133.8783,
+            "dspSpend": 196.481,
+            "profit": 62.6,
+            "requests": "1660008",
+            "clicks": "194",
+            "netProfit": 33.13
+        },
+        {
+            "date": "2026-11-15",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 1832.7153,
+            "dspSpend": 2510.3628,
+            "profit": 677.65,
+            "requests": "18145190",
+            "clicks": "2995",
+            "netProfit": 677.65
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 1913.2647,
+            "dspSpend": 2636.316,
+            "profit": 723.05,
+            "requests": "16559963",
+            "clicks": "3006",
+            "netProfit": 459.42
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1367.1651,
+            "dspSpend": 1867.2854,
+            "profit": 500.12,
+            "requests": "17363142",
+            "clicks": "3974",
+            "netProfit": 303.54
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 688.8104,
+            "dspSpend": 924.3544,
+            "profit": 235.54,
+            "requests": "8276044",
+            "clicks": "1616",
+            "netProfit": 189.33
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 438.5109,
+            "dspSpend": 607.1795,
+            "profit": 168.67,
+            "requests": "4453796",
+            "clicks": "651",
+            "netProfit": 168.67
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 222.9329,
+            "dspSpend": 306.5907,
+            "profit": 83.66,
+            "requests": "1410064",
+            "clicks": "314",
+            "netProfit": 75.16
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2907.5649,
+            "dspSpend": 4149.9711,
+            "profit": 1242.41,
+            "requests": "32312172",
+            "clicks": "8893",
+            "netProfit": 1034.91
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 130.8251,
+            "dspSpend": 184.3408,
+            "profit": 53.52,
+            "requests": "978693",
+            "clicks": "97",
+            "netProfit": 44.3
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 886.0458,
+            "dspSpend": 1227.3677,
+            "profit": 341.32,
+            "requests": "9817354",
+            "clicks": "2062",
+            "netProfit": 218.59
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 150.7919,
+            "dspSpend": 228.7714,
+            "profit": 77.98,
+            "requests": "1418449",
+            "clicks": "325",
+            "netProfit": 43.66
+        },
+        {
+            "date": "2026-11-16",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2194.1057,
+            "dspSpend": 3014.0869,
+            "profit": 819.98,
+            "requests": "20425941",
+            "clicks": "4140",
+            "netProfit": 819.98
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2106.9878,
+            "dspSpend": 2846.7038,
+            "profit": 739.72,
+            "requests": "15041232",
+            "clicks": "3131",
+            "netProfit": 455.05
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1434.3756,
+            "dspSpend": 1960.1711,
+            "profit": 525.8,
+            "requests": "18368049",
+            "clicks": "3568",
+            "netProfit": 312.34
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 723.9135,
+            "dspSpend": 961.3712,
+            "profit": 237.46,
+            "requests": "8267792",
+            "clicks": "1245",
+            "netProfit": 189.39
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 524.2657,
+            "dspSpend": 733.3821,
+            "profit": 209.12,
+            "requests": "5529813",
+            "clicks": "968",
+            "netProfit": 209.12
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 262.2369,
+            "dspSpend": 356.8505,
+            "profit": 94.61,
+            "requests": "2034344",
+            "clicks": "361",
+            "netProfit": 83.94
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2955.4239,
+            "dspSpend": 4228.1184,
+            "profit": 1272.69,
+            "requests": "43098809",
+            "clicks": "4400",
+            "netProfit": 1061.29
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 128.2334,
+            "dspSpend": 181.683,
+            "profit": 53.45,
+            "requests": "853873",
+            "clicks": "201",
+            "netProfit": 44.37
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 939.0071,
+            "dspSpend": 1302.7663,
+            "profit": 363.76,
+            "requests": "9148524",
+            "clicks": "1432",
+            "netProfit": 233.48
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 160.4626,
+            "dspSpend": 240.2367,
+            "profit": 79.77,
+            "requests": "1381686",
+            "clicks": "332",
+            "netProfit": 43.74
+        },
+        {
+            "date": "2026-11-17",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2230.5334,
+            "dspSpend": 3048.3306,
+            "profit": 817.8,
+            "requests": "20734314",
+            "clicks": "4271",
+            "netProfit": 817.8
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 1923.8027,
+            "dspSpend": 2642.4498,
+            "profit": 718.65,
+            "requests": "15503549",
+            "clicks": "3765",
+            "netProfit": 454.4
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1449.0868,
+            "dspSpend": 1978.7329,
+            "profit": 529.65,
+            "requests": "22049465",
+            "clicks": "2818",
+            "netProfit": 318.85
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 698.6454,
+            "dspSpend": 914.8102,
+            "profit": 216.16,
+            "requests": "7168009",
+            "clicks": "1256",
+            "netProfit": 170.42
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 464.6244,
+            "dspSpend": 651.8932,
+            "profit": 187.27,
+            "requests": "5574766",
+            "clicks": "434",
+            "netProfit": 187.27
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 256.3554,
+            "dspSpend": 350.1387,
+            "profit": 93.78,
+            "requests": "1721833",
+            "clicks": "365",
+            "netProfit": 84.17
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2854.0717,
+            "dspSpend": 4061.5026,
+            "profit": 1207.43,
+            "requests": "42609582",
+            "clicks": "4842",
+            "netProfit": 1004.36
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 129.414,
+            "dspSpend": 185.5581,
+            "profit": 56.14,
+            "requests": "872365",
+            "clicks": "139",
+            "netProfit": 46.87
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 961.0402,
+            "dspSpend": 1328.6336,
+            "profit": 367.59,
+            "requests": "12138334",
+            "clicks": "1754",
+            "netProfit": 234.73
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 159.3645,
+            "dspSpend": 243.4739,
+            "profit": 84.11,
+            "requests": "1704040",
+            "clicks": "416",
+            "netProfit": 47.59
+        },
+        {
+            "date": "2026-11-18",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2624.6505,
+            "dspSpend": 3560.003,
+            "profit": 935.35,
+            "requests": "26547016",
+            "clicks": "2811",
+            "netProfit": 935.35
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2010.0161,
+            "dspSpend": 2739.2906,
+            "profit": 729.27,
+            "requests": "16664113",
+            "clicks": "3976",
+            "netProfit": 455.35
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1372.8601,
+            "dspSpend": 1873.8485,
+            "profit": 500.99,
+            "requests": "21331065",
+            "clicks": "1858",
+            "netProfit": 303.68
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 621.4385,
+            "dspSpend": 839.1345,
+            "profit": 217.7,
+            "requests": "7996876",
+            "clicks": "1394",
+            "netProfit": 175.74
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 492.765,
+            "dspSpend": 677.7246,
+            "profit": 184.96,
+            "requests": "4002704",
+            "clicks": "1225",
+            "netProfit": 184.96
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 236.296,
+            "dspSpend": 326.5975,
+            "profit": 90.3,
+            "requests": "1860642",
+            "clicks": "296",
+            "netProfit": 81.28
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2879.5396,
+            "dspSpend": 4034.3569,
+            "profit": 1154.82,
+            "requests": "26508870",
+            "clicks": "6889",
+            "netProfit": 953.1
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 144.0936,
+            "dspSpend": 204.068,
+            "profit": 59.97,
+            "requests": "865619",
+            "clicks": "158",
+            "netProfit": 49.77
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 871.9234,
+            "dspSpend": 1206.5919,
+            "profit": 334.67,
+            "requests": "13443271",
+            "clicks": "1674",
+            "netProfit": 214.01
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 184.7351,
+            "dspSpend": 276.3711,
+            "profit": 91.64,
+            "requests": "2451817",
+            "clicks": "360",
+            "netProfit": 50.18
+        },
+        {
+            "date": "2026-11-19",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2363.283,
+            "dspSpend": 3225.9251,
+            "profit": 862.64,
+            "requests": "26648468",
+            "clicks": "5055",
+            "netProfit": 862.64
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 2001.3816,
+            "dspSpend": 2735.8951,
+            "profit": 734.51,
+            "requests": "17015348",
+            "clicks": "2905",
+            "netProfit": 460.92
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 1447.256,
+            "dspSpend": 2002.571,
+            "profit": 555.31,
+            "requests": "22818187",
+            "clicks": "4191",
+            "netProfit": 342.02
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 605.0498,
+            "dspSpend": 814.0485,
+            "profit": 209,
+            "requests": "9805710",
+            "clicks": "1197",
+            "netProfit": 168.3
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Delta Reach",
+            "sspSpend": 469.1845,
+            "dspSpend": 660.9069,
+            "profit": 191.72,
+            "requests": "4441623",
+            "clicks": "880",
+            "netProfit": 191.72
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 252.6522,
+            "dspSpend": 346.5689,
+            "profit": 93.92,
+            "requests": "1870200",
+            "clicks": "248",
+            "netProfit": 83.8
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Falcon Programmatic",
+            "sspSpend": 2986.2713,
+            "dspSpend": 4232.4452,
+            "profit": 1246.17,
+            "requests": "33688599",
+            "clicks": "5801",
+            "netProfit": 1034.55
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 130.3994,
+            "dspSpend": 185.2013,
+            "profit": 54.8,
+            "requests": "678427",
+            "clicks": "114",
+            "netProfit": 45.54
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Ion Performance",
+            "sspSpend": 920.3143,
+            "dspSpend": 1274.7281,
+            "profit": 354.41,
+            "requests": "10905131",
+            "clicks": "1839",
+            "netProfit": 226.94
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Jade Audience",
+            "sspSpend": 169.9028,
+            "dspSpend": 259.5071,
+            "profit": 89.6,
+            "requests": "1661735",
+            "clicks": "279",
+            "netProfit": 50.68
+        },
+        {
+            "date": "2026-11-20",
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 2571.1956,
+            "dspSpend": 3532.2966,
+            "profit": 961.1,
+            "requests": "21241446",
+            "clicks": "4520",
+            "netProfit": 961.1
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 110,
+    "total": 110
+}

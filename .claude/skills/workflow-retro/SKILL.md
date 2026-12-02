@@ -1,7 +1,7 @@
 ---
 name: workflow-retro
 description: "Produces an agent-orchestration retrospective for a multi-agent workflow run — total tokens, agent order, per-phase breakdown, handoff efficiency, and concrete recommendations. Distinct from engineering-insights, which logs code/engineering lessons to a module's INSIGHTS.md, not orchestration performance. Also proposes (never applies) INSIGHTS.md curation."
-when_to_use: "The user says 'run a retro', 'how did that workflow go', 'retro this run', or invokes /workflow-retro, right after a multi-agent run (e.g. a run-plan pipeline run, or a spec-creator → implementation-planner back-and-forth), or when the user asks to curate INSIGHTS.md. NOT for logging a code/engineering lesson — that's engineering-insights. NOT for reviewing code quality, architecture, or security — that's the reviewer agent / /security-review / /code-review. Never runs automatically."
+when_to_use: "The user says 'run a retro', 'how did that workflow go', 'retro this run', or invokes /workflow-retro, right after a multi-agent run (e.g. a spec → plan → implement → verify run from docs/process/workflow.md), or when the user asks to curate INSIGHTS.md. NOT for logging a code/engineering lesson — that's engineering-insights. NOT for reviewing code quality, architecture, or security — that's the reviewer agent / /security-review / /code-review. Never runs automatically."
 version: 1.1.0
 user-invocable: true
 ---
@@ -33,7 +33,7 @@ retro, say so and stop — do not emit an empty or fabricated retrospective.
 Walk the orchestrator's own history of `Agent`/`SendMessage` calls, in the
 order they happened. For each entry, record:
 
-- **Agent name** (e.g. `implementer`, `plan-verifier`).
+- **Agent name** (e.g. `implementer`, `reviewer`).
 - **Dispatch kind** — `Agent` (fresh dispatch, cold context) or `SendMessage`
   (continuation of an already-dispatched instance).
 - **One-line purpose** — what this dispatch was for.
@@ -95,7 +95,7 @@ a certainty, with the evidence cited:
 
 Every recommendation is concrete, never generic advice, enforced by
 construction: it must carry a **`Target`** field — an exact file path (e.g.
-`.claude/skills/run-plan/SKILL.md`) — the concrete change proposed, and
+`docs/process/workflow.md`, `.claude/agents/implementer.md`) — the concrete change proposed, and
 the Step 3 signal that justifies it. No `Target`, not a recommendation. Pass
 bar and examples: [examples.md](examples.md).
 

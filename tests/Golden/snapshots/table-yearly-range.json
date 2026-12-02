@@ -1,0 +1,91 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dspCompanyName": "Apex Demand",
+            "sspSpend": 70703.7896,
+            "dspSpend": 101557.3794,
+            "profit": 30853.59,
+            "requests": "724918730",
+            "clicks": "125783"
+        },
+        {
+            "dspCompanyName": "BrightBid",
+            "sspSpend": 90599.2686,
+            "dspSpend": 134857.9589,
+            "profit": 44258.69,
+            "requests": "406366109",
+            "clicks": "75442"
+        },
+        {
+            "dspCompanyName": "Cobalt DSP",
+            "sspSpend": 34324.0441,
+            "dspSpend": 46338.036,
+            "profit": 12013.99,
+            "requests": "441260639",
+            "clicks": "76113"
+        },
+        {
+            "dspCompanyName": "Evergreen Ads",
+            "sspSpend": 131.0426,
+            "dspSpend": 191.6255,
+            "profit": 60.58,
+            "requests": "915434",
+            "clicks": "171"
+        },
+        {
+            "dspCompanyName": "Glide Media Buying",
+            "sspSpend": 22572.2611,
+            "dspSpend": 30267.0237,
+            "profit": 7694.76,
+            "requests": "125369744",
+            "clicks": "22481"
+        },
+        {
+            "dspCompanyName": "Horizon Bidder",
+            "sspSpend": 3522.1395,
+            "dspSpend": 4930.3174,
+            "profit": 1408.18,
+            "requests": "19291157",
+            "clicks": "3408"
+        },
+        {
+            "dspCompanyName": "Kinetic Video Ads",
+            "sspSpend": 38153.912,
+            "dspSpend": 53524.0262,
+            "profit": 15370.11,
+            "requests": "556838011",
+            "clicks": "98037"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 7,
+    "total": 7
+}

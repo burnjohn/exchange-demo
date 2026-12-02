@@ -1,4 +1,4 @@
-.PHONY: up down restart logs fresh test shell build lint stan routes
+.PHONY: up down restart logs fresh test golden golden-update shell build lint stan routes
 
 ## Start everything: PHP, nginx, Vite dev server, MySQL, ClickHouse (first run also seeds demo data)
 up:
@@ -20,6 +20,14 @@ fresh:
 ## PHPUnit on separate workshop_test databases (demo data is not touched)
 test:
 	docker compose exec app php artisan test --compact
+
+## Golden snapshots only: today's API responses and exports on a frozen demo seed (also part of `make test`)
+golden:
+	docker compose exec app php artisan test --compact --testsuite=Golden
+
+## Rewrite the golden snapshots. Commit the diff only together with the spec that approves it
+golden-update:
+	docker compose exec -e GOLDEN_UPDATE=1 app php artisan test --compact --testsuite=Golden
 
 shell:
 	docker compose exec app bash

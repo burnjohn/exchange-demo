@@ -1,0 +1,295 @@
+<?php
+
+namespace Tests\Golden;
+
+/**
+ * Requests pinned by the golden snapshots (R0 in docs/specs/2026-12-02-migration-to-target-architecture.md).
+ *
+ * Payloads mirror what the UI sends today (resources/js/views/finance/financialReport/*.vue), including the
+ * legacy `profit > 0` filter. Dates are relative to GoldenSnapshotTest::SEED_DATE (2026-12-01).
+ * The "table" cases are not sent by the UI: they force each statistics table that
+ * PlatformStatisticRepository::getQuery() can choose, so a metric refactor can prove every table still agrees.
+ */
+final class GoldenCases
+{
+    private const array METRICS = ['sspSpend', 'dspSpend', 'profit', 'netProfit'];
+
+    private const array DSP_DIMENSIONS = [
+        'dspCompanyName', 'dspCompanyStatus', 'dspCompanyCountry', 'dspIntegrationDateYMD', 'dspCompanyDateLost',
+        'potentialDsp', 'dspAccountManager', 'dspSalesManager',
+    ];
+
+    private const array SSP_DIMENSIONS = [
+        'sspCompanyName', 'sspCompanyStatus', 'sspCompanyCountry', 'sspIntegrationDateYMD', 'sspCompanyDateLost',
+        'potentialSsp', 'sspAccountManager', 'sspSalesManager',
+    ];
+
+    /**
+     * @return array<string, array{route: string, payload: array<string, mixed>, export?: bool}>
+     */
+    public static function all(): array
+    {
+        return [
+            ...self::financialReport(),
+            ...self::profitBy(),
+            ...self::arpc(),
+            ...self::tables(),
+            ...self::exports(),
+        ];
+    }
+
+    /**
+     * Tab 1, FinancialReportAll.vue getParams().
+     *
+     * @return array<string, array{route: string, payload: array<string, mixed>}>
+     */
+    private static function financialReport(): array
+    {
+        $year = ['2025-10-01', '2026-11-30'];
+        $quarter = ['2026-09-01', '2026-11-30'];
+        $month = ['2026-11-01', '2026-11-30'];
+
+        return [
+            'fr-dsp-month-all-dimensions' => self::fr($year, ['dateMonth', ...self::DSP_DIMENSIONS]),
+            'fr-ssp-month-all-dimensions' => self::fr($year, ['dateMonth', ...self::SSP_DIMENSIONS]),
+            'fr-region-month' => self::fr($year, ['dateMonth', 'region']),
+            'fr-dsp-week' => self::fr($quarter, ['dateWeek', 'dspCompanyName']),
+            'fr-ssp-week' => self::fr($quarter, ['dateWeek', 'sspCompanyName']),
+            'fr-dsp-day' => self::fr($month, ['date', 'dspCompanyName']),
+            'fr-region-day' => self::fr($month, ['date', 'region']),
+            'fr-dsp-filters-priority-status-country' => self::fr($year, ['dateMonth', 'dspCompanyName'], [
+                ['field' => 'potentialDsp', 'operator' => 'IN', 'value' => ['high', 'medium']],
+                ['field' => 'dspCompanyStatus', 'operator' => 'IN', 'value' => ['active', 'lost']],
+                ['field' => 'dspCompanyCountry', 'operator' => 'IN', 'value' => ['USA', 'GBR', 'NLD']],
+            ]),
+            'fr-dsp-filters-managers' => self::fr($year, ['dateMonth', 'dspCompanyName'], [
+                ['field' => 'dspAccountManagerId', 'operator' => '=', 'value' => 4],
+                ['field' => 'dspSalesManagerId', 'operator' => '=', 'value' => 5],
+            ]),
+            'fr-ssp-filters-dates' => self::fr($year, ['dateMonth', 'sspCompanyName'], [
+                ['field' => 'sspIntegrationDateYMD', 'operator' => '>=', 'value' => '2025-01-01'],
+                ['field' => 'sspIntegrationDateYMD', 'operator' => '<=', 'value' => '2026-03-31'],
+            ]),
+            'fr-ssp-filters-date-lost' => self::fr($year, ['dateMonth', 'sspCompanyName'], [
+                ['field' => 'sspCompanyDateLost', 'operator' => '>=', 'value' => '2026-01-01'],
+                ['field' => 'sspCompanyDateLost', 'operator' => '<=', 'value' => '2026-12-31'],
+            ]),
+            'fr-ssp-filters-company-names' => self::fr($year, ['dateMonth', 'sspCompanyName'], [
+                ['field' => 'sspCompanyName', 'operator' => 'IN', 'value' => ['BlueOrbit Media', 'Harbor Mobile']],
+            ]),
+        ];
+    }
+
+    /**
+     * Tab 2, FinancialReportAllProfitBy.vue getParams(). The server forces dateGroup "history".
+     *
+     * @return array<string, array{route: string, payload: array<string, mixed>}>
+     */
+    private static function profitBy(): array
+    {
+        $month = ['2026-11-01', '2026-11-30'];
+        $year = ['2025-12-01', '2026-11-30'];
+        $cases = [];
+
+        foreach ([
+            'sspWorkingAccountManager', 'sspWorkingSalesManager', 'sspIntegration',
+            'dspWorkingAccountManager', 'dspWorkingSalesManager', 'dspIntegration',
+        ] as $column) {
+            $cases['pb-'.$column.'-week'] = self::pb($month, ['dateWeek', $column]);
+        }
+
+        $cases['pb-dspWorkingAccountManager-month-with-companies'] = self::pb(
+            $year,
+            ['dateMonth', 'dspWorkingAccountManager', 'dspCompanyName', 'sspCompanyName'],
+        );
+        $cases['pb-sspWorkingSalesManager-quarter'] = self::pb($year, ['dateQuarter', 'sspWorkingSalesManager']);
+        $cases['pb-sspWorkingAccountManager-day-filtered'] = self::pb($month, ['date', 'sspWorkingAccountManager'], [
+            ['field' => 'sspAccountManagerId', 'operator' => '=', 'value' => 2],
+        ]);
+
+        return $cases;
+    }
+
+    /**
+     * Tab 3, FinancialReportAllArpc.vue handleFilteredArpc() and TableGeneralArpc.vue fetchData().
+     *
+     * @return array<string, array{route: string, payload: array<string, mixed>}>
+     */
+    private static function arpc(): array
+    {
+        $cases = [];
+
+        foreach (['dspAccountManager' => 1, 'dspSalesManager' => 6] as $managerColumn => $managerId) {
+            $cases['arpc-'.$managerColumn] = self::arpcCase($managerColumn);
+            $cases['arpc-'.$managerColumn.'-one-manager'] = self::arpcCase($managerColumn, [
+                ['field' => $managerColumn.'Id', 'operator' => '=', 'value' => $managerId],
+            ]);
+            $cases['arpc-'.$managerColumn.'-any-manager'] = self::arpcCase($managerColumn, [
+                ['field' => $managerColumn.'Id', 'operator' => '!=', 'value' => 0],
+            ]);
+        }
+
+        return $cases;
+    }
+
+    /**
+     * Not sent by the UI: one request per statistics table chosen by PlatformStatisticRepository::getQuery().
+     *
+     * @return array<string, array{route: string, payload: array<string, mixed>}>
+     */
+    private static function tables(): array
+    {
+        // `requests` and `clicks` are missing from the endpoint hourly table. Without them getQuery() picks that
+        // table for almost any request, and the monthly, yearly and raw tables would stay unpinned.
+        $base = ['dspCompanyName', 'sspSpend', 'dspSpend', 'profit', 'requests', 'clicks'];
+
+        return [
+            // A whole calendar year without a date column → yearly table.
+            'table-yearly-range' => self::statistics(['2025-01-01', '2025-12-31'], $base),
+            // A range of whole months without a date column → monthly table.
+            'table-monthly-range' => self::statistics(['2026-06-01', '2026-11-30'], $base),
+            // dateGroup "month" with a date column → monthly table, including netProfit.
+            'table-monthly-group' => self::statistics(['2026-06-01', '2026-11-30'], ['dateMonth', ...$base, 'netProfit'], 'month'),
+            // dateGroup "year" → yearly table.
+            'table-yearly-group' => self::statistics(['2025-01-01', '2026-11-30'], ['dateYear', ...$base, 'netProfit'], 'year'),
+            // The same metrics as table-monthly-group without requests/clicks → endpoint hourly table.
+            'table-hourly-month-group' => self::statistics(['2026-06-01', '2026-11-30'], ['dateMonth', 'dspCompanyName', 'sspSpend', 'dspSpend', 'profit', 'netProfit'], 'month'),
+            // Only endpoint-level columns → endpoint hourly table.
+            'table-endpoint-hourly' => self::statistics(['2026-11-01', '2026-11-30'], ['date', 'dspId', 'sspId', 'dspSpend', 'sspSpend'], 'day'),
+            // A partial month with a dimension the hourly table lacks → raw table.
+            'table-raw' => self::statistics(['2026-11-10', '2026-11-20'], ['date', ...$base, 'netProfit'], 'day'),
+            // Profit history with the same metrics, to pin today's netProfit drift between tables.
+            // Profit history has empty expressions for requests and clicks, so they are left out here.
+            'table-profit-history' => self::statistics(['2026-06-01', '2026-11-30'], ['dateMonth', 'dspCompanyName', 'sspSpend', 'dspSpend', 'profit', 'netProfit'], 'history'),
+        ];
+    }
+
+    /**
+     * The download buttons post the same payload as the table plus a file format.
+     *
+     * @return array<string, array{route: string, payload: array<string, mixed>, export: bool}>
+     */
+    private static function exports(): array
+    {
+        $fr = self::fr(['2025-10-01', '2026-11-30'], ['dateMonth', ...self::DSP_DIMENSIONS]);
+        $frWeek = self::fr(['2026-09-01', '2026-11-30'], ['dateWeek', 'sspCompanyName']);
+        $pb = self::pb(['2026-11-01', '2026-11-30'], ['dateWeek', 'dspWorkingAccountManager']);
+
+        return [
+            'export-fr-dsp-month-csv' => self::export('finance.financial-report.download', $fr['payload']),
+            'export-fr-ssp-week-csv' => self::export('finance.financial-report.download', $frWeek['payload']),
+            'export-pb-dsp-account-manager-csv' => self::export('finance.financial-report-by-profit.download', $pb['payload']),
+        ];
+    }
+
+    /**
+     * @param  array{0: string, 1: string}  $period
+     * @param  array<int, string>  $dimensions
+     * @param  array<int, array<string, mixed>>  $filters
+     * @return array{route: string, payload: array<string, mixed>}
+     */
+    private static function fr(array $period, array $dimensions, array $filters = []): array
+    {
+        return [
+            'route' => 'finance.financial-report',
+            'payload' => self::payload($period, [...$dimensions, ...self::METRICS], [
+                ['field' => 'profit', 'operator' => '>', 'value' => 0],
+                ...$filters,
+            ], 'day', 'profitTotal'),
+        ];
+    }
+
+    /**
+     * @param  array{0: string, 1: string}  $period
+     * @param  array<int, string>  $dimensions
+     * @param  array<int, array<string, mixed>>  $filters
+     * @return array{route: string, payload: array<string, mixed>}
+     */
+    private static function pb(array $period, array $dimensions, array $filters = []): array
+    {
+        return [
+            'route' => 'finance.financial-report-by-profit',
+            'payload' => self::payload($period, [...$dimensions, ...self::METRICS], [
+                ['field' => 'profit', 'operator' => '>', 'value' => 0],
+                ...$filters,
+            ], null, 'date'),
+        ];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $filters
+     * @return array{route: string, payload: array<string, mixed>}
+     */
+    private static function arpcCase(string $managerColumn, array $filters = []): array
+    {
+        $payload = self::payload(
+            ['2025-12-01', '2026-11-30'],
+            ['dateMonth', 'potential', 'dspSpend', 'uniqueCompaniesCount', $managerColumn, $managerColumn.'Id'],
+            [
+                ['field' => 'potential', 'operator' => '!=', 'value' => 'null'],
+                ['field' => 'dspSpend', 'operator' => '>', 'value' => 0],
+                ...$filters,
+            ],
+            null,
+            'dateMonth',
+        );
+        $payload['perPage'] = 100000;
+        $payload['orderDirection'] = 'desc';
+
+        return ['route' => 'statistics.platform-statistic', 'payload' => $payload];
+    }
+
+    /**
+     * @param  array{0: string, 1: string}  $period
+     * @param  array<int, string>  $columns
+     * @return array{route: string, payload: array<string, mixed>}
+     */
+    private static function statistics(array $period, array $columns, ?string $dateGroup = null): array
+    {
+        return [
+            'route' => 'statistics.platform-statistic',
+            'payload' => self::payload($period, $columns, [], $dateGroup, $columns[0]),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array{route: string, payload: array<string, mixed>, export: bool}
+     */
+    private static function export(string $route, array $payload): array
+    {
+        return ['route' => $route, 'payload' => [...$payload, 'downloadFileFormat' => 'Csv'], 'export' => true];
+    }
+
+    /**
+     * Same keys and defaults as resources/js/lib/dto/StatisticFiltersDTO.js toArray().
+     *
+     * @param  array{0: string, 1: string}  $period
+     * @param  array<int, string>  $columns
+     * @param  array<int, array<string, mixed>>  $filters
+     * @return array<string, mixed>
+     */
+    private static function payload(array $period, array $columns, array $filters, ?string $dateGroup, ?string $orderField): array
+    {
+        return [
+            'columns' => $columns,
+            'dateFrom' => $period[0],
+            'dateTo' => $period[1],
+            'dateFromComparison' => null,
+            'dateToComparison' => null,
+            'timezone' => null,
+            'addHour' => null,
+            'dateGroup' => $dateGroup,
+            'comparison' => false,
+            'orderField' => $orderField,
+            'orderDirection' => 'asc',
+            'page' => 1,
+            'perPage' => 300000,
+            'maxMinutesToWait' => 2,
+            'downloadFileFormat' => 'Csv',
+            'cacheMinutes' => 0,
+            'withoutGlobalFilters' => false,
+            'filters' => $filters,
+        ];
+    }
+}

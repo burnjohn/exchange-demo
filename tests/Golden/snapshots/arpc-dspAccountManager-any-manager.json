@@ -1,0 +1,691 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 76935.9705,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 120271.768,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 53921.8332,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "low",
+            "dspSpend": 5150.2424,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "low",
+            "dspSpend": 6600.6148,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 23962.6584,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 34892.9442,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 18981.4284,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 74799.183,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 116282.9188,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 40262.4904,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "low",
+            "dspSpend": 4286.1694,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "low",
+            "dspSpend": 3912.5384,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 24440.711,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 30924.3895,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 18880.2064,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 57052.3848,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 90458.2304,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 36618.6799,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "low",
+            "dspSpend": 3129.8666,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "low",
+            "dspSpend": 4917.6437,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 22428.1291,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 5650.5906,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 10601.496,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 52790.0927,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 85792.3998,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 37590.4906,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "low",
+            "dspSpend": 2993.3891,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "low",
+            "dspSpend": 7053.07,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "medium",
+            "dspSpend": 22801.3425,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "medium",
+            "dspSpend": 20261.1958,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 64873.3584,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 101323.2812,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 65488.6522,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "low",
+            "dspSpend": 7714.6329,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "low",
+            "dspSpend": 9260.7364,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "medium",
+            "dspSpend": 35403.7804,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "medium",
+            "dspSpend": 22947.9893,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 60697.0915,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 93799.3783,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 62229.1413,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "low",
+            "dspSpend": 7158.7518,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "low",
+            "dspSpend": 8575.108,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "medium",
+            "dspSpend": 33528.1117,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "medium",
+            "dspSpend": 21567.9357,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 58201.6278,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 93111.1313,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 60657.583,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "low",
+            "dspSpend": 6796.9617,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "low",
+            "dspSpend": 7804.4428,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "medium",
+            "dspSpend": 33409.726,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "medium",
+            "dspSpend": 21440.7096,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 48276.1418,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 73350.2293,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 54788.5358,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "low",
+            "dspSpend": 6431.1875,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "low",
+            "dspSpend": 6080.9459,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "medium",
+            "dspSpend": 31643.5115,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "medium",
+            "dspSpend": 20089.1665,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 44581.0458,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 11295.8488,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 55055.4349,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "low",
+            "dspSpend": 6183.8008,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "low",
+            "dspSpend": 4615.7776,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "medium",
+            "dspSpend": 32113.7446,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "medium",
+            "dspSpend": 20135.2143,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "high",
+            "dspSpend": 33089.8213,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "high",
+            "dspSpend": 50150.0629,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "low",
+            "dspSpend": 5014.128,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "low",
+            "dspSpend": 491.1723,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "medium",
+            "dspSpend": 27816.8168,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "medium",
+            "dspSpend": 16218.8441,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "high",
+            "dspSpend": 35809.0944,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "high",
+            "dspSpend": 53788.2668,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "low",
+            "dspSpend": 4641.058,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "medium",
+            "dspSpend": 29541.7093,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "medium",
+            "dspSpend": 15355.4025,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "high",
+            "dspSpend": 34820.2777,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "high",
+            "dspSpend": 47366.1138,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Sofia Martinez",
+            "dspAccountManagerId": "3"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "low",
+            "dspSpend": 4057.0828,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Noah Bennett",
+            "dspAccountManagerId": "4"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "medium",
+            "dspSpend": 20664.0534,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Liam Brooks",
+            "dspAccountManagerId": "2"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "medium",
+            "dspSpend": 11718.1735,
+            "uniqueCompaniesCount": "1",
+            "dspAccountManager": "Olivia Carter",
+            "dspAccountManagerId": "1"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 100000,
+    "prev_page_url": null,
+    "to": 82,
+    "total": 82
+}

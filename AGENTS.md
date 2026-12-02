@@ -23,6 +23,15 @@ New code follows the target, and legacy code is not copied.
    specify. One line each: the decision and why. If you made none, write `## Decisions I made` followed by
    "none". Gaps an agent fills silently become invisible bugs; this list is what the reviewer checks.
 
+## How work runs
+
+A main session and a few helpers, not a factory: [docs/process/workflow.md](docs/process/workflow.md). The main
+session writes the spec (`/write-spec`), then after `/clear` the plan (`/write-plan`), then runs it under
+`/goal` (`/run-plan`) with `backlog.md` and `DECISIONS.md`. Modes: Quick (do it yourself), Small (the main
+session works the backlog), Big (one `implementer` per lane: code + tests, recreated on hand-off; lanes in
+parallel only when independent). One read-only `reviewer` is the gate: ACs, code and architecture, at most 3
+rounds. Push and PR via `scripts/ship.sh`; agents never merge and never start other agents.
+
 ## Commands
 
 Everything runs in Docker. Start with `make up`; the UI is at http://localhost:8080.
@@ -30,15 +39,18 @@ Everything runs in Docker. Start with `make up`; the UI is at http://localhost:8
 | Command | What it does |
 |---|---|
 | `make up` / `make down` | Start or stop the stack (first start seeds demo data, a few minutes) |
-| `make test` | PHPUnit on separate `workshop_test` databases |
+| `make test` | PHPUnit on separate `workshop_test` databases, including the golden snapshots |
+| `make golden` / `make golden-update` | Golden snapshots only / rewrite them (commit a diff only with the spec that approves it) |
 | `make lint` | Pint (code style) |
 | `make stan` | PHPStan / Larastan level 5 |
 | `make fresh` | Recreate both databases and regenerate demo data |
 | `make routes` | Regenerate `resources/js/routes.json` after changing API routes |
 | `make build` | Production frontend build |
+| `scripts/verify.sh [--scope backend\|frontend\|db] [--full]` | The one check for agents, pre-push and CI; ends with `VERIFY OK` |
+| `scripts/ship.sh --plan docs/plans/<plan>.md` | Verify, push, open the PR from the spec/plan/verify report, watch CI |
 
-Before saying "done", run `make lint`, `make stan` and `make test`, and check that they really ran: read the
-exit code and the test count.
+Before saying "done", run `scripts/verify.sh` (`--full` before shipping) and show its last line. Only
+`VERIFY OK` counts; the script itself checks exit codes and that tests really ran.
 
 ## Skills: which to load for which code
 
@@ -55,12 +67,9 @@ Skills live in `.claude/skills/`. They usually load automatically; load them exp
 | Anything touching personas, exports or API responses | `security` |
 | Diagrams in docs and specs | `mermaid-diagram` |
 
-**Process skills** (not tied to a kind of code):
-
-| Skill | When it runs |
-|---|---|
-| `engineering-insights` | **Yourself, without being asked**, at the end of any substantive task, or the moment you find something non-obvious: a trap, a surprising behavior, code that contradicts the docs. It writes to the touched module's `INSIGHTS.md`. Writing nothing is fine if nothing qualifies |
-| `workflow-retro` | **Only when a person asks** ("run a retro", `/workflow-retro`), right after a multi-agent pipeline run. After every full pipeline run, end by offering it. It writes `docs/retros/ledger/` and `docs/retros/runs/*.json`, and it proposes `INSIGHTS.md` curation (promote, remove) without applying it |
+**Process skills:** `engineering-insights` runs **without being asked** whenever you find something non-obvious
+(it writes the touched module's `INSIGHTS.md`); `workflow-retro` runs **only when a person asks**, outside the
+pipeline (it writes `docs/retros/` and proposes `INSIGHTS.md` curation without applying it).
 
 ## Rules you will not find in the code
 
@@ -100,6 +109,8 @@ Skills live in `.claude/skills/`. They usually load automatically; load them exp
 | You touch who sees what | [docs/product/personas.md](docs/product/personas.md) |
 | You write or check a scenario | [docs/product/user-scenarios.md](docs/product/user-scenarios.md) |
 | You decide where code goes | [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md) |
+| You work on the refactoring (steps R0–R8) | [docs/specs/2026-12-02-migration-to-target-architecture.md](docs/specs/2026-12-02-migration-to-target-architecture.md) |
+| You run a task through the pipeline | [docs/process/workflow.md](docs/process/workflow.md) |
 | You work in a module | the `AGENTS.md` in that module's folder |
 
 Module instructions: [Modules/Statistic/AGENTS.md](Modules/Statistic/AGENTS.md) (backend reporting),
@@ -108,7 +119,6 @@ seed).
 
 ## Before you finish
 
-- Update the docs your change makes stale. Use [docs/README.md](docs/README.md) to find where things belong.
-- Run `engineering-insights` for anything non-obvious you hit. It writes a dated entry with `file:line` to the
-  `INSIGHTS.md` of the module you touched.
-- After a multi-agent pipeline run, offer a `workflow-retro`; don't run it unasked.
+Update the docs your change makes stale; [docs/README.md](docs/README.md) says where things belong. Pages that
+must change with the code (the API contract, a module rule you broke) change in the same slice; the rest is
+docs sync after merge.

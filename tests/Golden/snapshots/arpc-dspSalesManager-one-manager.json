@@ -1,0 +1,235 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 168320.4486,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "low",
+            "dspSpend": 6600.6148,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 34892.9442,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 166122.9779,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "low",
+            "dspSpend": 3912.5384,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 30924.3895,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 128579.2818,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "low",
+            "dspSpend": 4917.6437,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 5650.5906,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 120844.7138,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "low",
+            "dspSpend": 7053.07,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 145477.0542,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "low",
+            "dspSpend": 9260.7364,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 137391.4673,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "low",
+            "dspSpend": 8575.108,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 133571.9585,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "low",
+            "dspSpend": 7804.4428,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 120923.2624,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "low",
+            "dspSpend": 6080.9459,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 117471.9334,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "low",
+            "dspSpend": 4615.7776,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "high",
+            "dspSpend": 92873.0965,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "low",
+            "dspSpend": 491.1723,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "high",
+            "dspSpend": 89385.1807,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "high",
+            "dspSpend": 70697.5668,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 100000,
+    "prev_page_url": null,
+    "to": 25,
+    "total": 25
+}

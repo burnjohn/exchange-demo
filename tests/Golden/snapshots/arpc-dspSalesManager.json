@@ -1,0 +1,715 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 120271.768,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 168320.4486,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "high",
+            "dspSpend": 53921.8332,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "low",
+            "dspSpend": 9409.9397,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "low",
+            "dspSpend": 6600.6148,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "low",
+            "dspSpend": 5150.2424,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 18981.4284,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 34892.9442,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-11",
+            "potential": "medium",
+            "dspSpend": 23962.6584,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 116282.9188,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 166122.9779,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "high",
+            "dspSpend": 40262.4904,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "low",
+            "dspSpend": 7390.374,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "low",
+            "dspSpend": 3912.5384,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "low",
+            "dspSpend": 4286.1694,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 18880.2064,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 30924.3895,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-10",
+            "potential": "medium",
+            "dspSpend": 24440.711,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 90458.2304,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 128579.2818,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "high",
+            "dspSpend": 36618.6799,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "low",
+            "dspSpend": 5018.0093,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "low",
+            "dspSpend": 4917.6437,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "low",
+            "dspSpend": 3129.8666,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 10601.496,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 5650.5906,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-09",
+            "potential": "medium",
+            "dspSpend": 22428.1291,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 85792.3998,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 120844.7138,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "high",
+            "dspSpend": 37590.4906,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "low",
+            "dspSpend": 4537.3885,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "low",
+            "dspSpend": 7053.07,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "low",
+            "dspSpend": 2993.3891,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-08",
+            "potential": "medium",
+            "dspSpend": 43062.5382,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 101323.2812,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 145477.0542,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "high",
+            "dspSpend": 65488.6522,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "low",
+            "dspSpend": 5177.0178,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "low",
+            "dspSpend": 9260.7364,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "low",
+            "dspSpend": 7714.6329,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-07",
+            "potential": "medium",
+            "dspSpend": 58351.7697,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 93799.3783,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 137391.4673,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "high",
+            "dspSpend": 62229.1413,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "low",
+            "dspSpend": 7386.7506,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "low",
+            "dspSpend": 8575.108,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "low",
+            "dspSpend": 7158.7518,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-06",
+            "potential": "medium",
+            "dspSpend": 55096.0474,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 93111.1313,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 133571.9585,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "high",
+            "dspSpend": 60657.583,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "low",
+            "dspSpend": 7115.3443,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "low",
+            "dspSpend": 7804.4428,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "low",
+            "dspSpend": 6796.9617,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-05",
+            "potential": "medium",
+            "dspSpend": 54850.4355,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 73350.2293,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 120923.2624,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "high",
+            "dspSpend": 54788.5358,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "low",
+            "dspSpend": 5026.2635,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "low",
+            "dspSpend": 6080.9459,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "low",
+            "dspSpend": 6431.1875,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-04",
+            "potential": "medium",
+            "dspSpend": 51732.678,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 11295.8488,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 117471.9334,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "high",
+            "dspSpend": 55055.4349,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "low",
+            "dspSpend": 4837.0424,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "low",
+            "dspSpend": 4615.7776,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "low",
+            "dspSpend": 6183.8008,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-03",
+            "potential": "medium",
+            "dspSpend": 52248.9589,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "high",
+            "dspSpend": 92873.0965,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "high",
+            "dspSpend": 50150.0629,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "low",
+            "dspSpend": 3926.5207,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "low",
+            "dspSpend": 491.1723,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "low",
+            "dspSpend": 5014.128,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-02",
+            "potential": "medium",
+            "dspSpend": 44035.6609,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "high",
+            "dspSpend": 89385.1807,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "high",
+            "dspSpend": 53788.2668,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "low",
+            "dspSpend": 2854.5485,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "low",
+            "dspSpend": 4641.058,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2026-01",
+            "potential": "medium",
+            "dspSpend": 44897.1118,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "high",
+            "dspSpend": 70697.5668,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Lucas Grant",
+            "dspSalesManagerId": "6"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "high",
+            "dspSpend": 47366.1138,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "low",
+            "dspSpend": 191.6255,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Emma Walsh",
+            "dspSalesManagerId": "5"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "low",
+            "dspSpend": 4057.0828,
+            "uniqueCompaniesCount": "1",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        },
+        {
+            "dateMonth": "2025-12",
+            "potential": "medium",
+            "dspSpend": 32382.227,
+            "uniqueCompaniesCount": "2",
+            "dspSalesManager": "Mia Novak",
+            "dspSalesManagerId": "7"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 100000,
+    "prev_page_url": null,
+    "to": 85,
+    "total": 85
+}

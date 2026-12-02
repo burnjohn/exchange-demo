@@ -11,6 +11,9 @@ where everything else lives and when to read it.
 | [product/personas.md](product/personas.md) | You touch what exchange, buyer or seller can see, or the persona switcher and sign-in |
 | [product/user-scenarios.md](product/user-scenarios.md) | You write a spec, a test or a demo script; scenarios are referenced as `UC-NN` |
 | [architecture/target-architecture.md](architecture/target-architecture.md) | You decide where code goes: the three parts, the onion layers, modules, the actor resolver, frontend and database layout |
+| [specs/2026-12-02-migration-to-target-architecture.md](specs/2026-12-02-migration-to-target-architecture.md) | You work on the refactoring: steps R0–R8, their order, acceptance criteria and which numbers may change |
+| [process/workflow.md](process/workflow.md) | You run any task: stages, agents, gates, `verify.sh`, `ship.sh`, `/goal`, `backlog.md`, `DECISIONS.md` |
+| [specs/_template.md](specs/_template.md), [plans/_template.md](plans/_template.md) | You write a spec or a plan |
 
 ## Planned (not written yet)
 

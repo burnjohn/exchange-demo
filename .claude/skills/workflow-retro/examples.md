@@ -15,9 +15,9 @@ future run could act on directly.
 
 ## A recommendation
 
-✅ `Target: .claude/skills/run-plan/SKILL.md` — add a line under
+✅ `Target: docs/process/workflow.md` — add a line under
 "Relaying blocking stops" reminding the orchestrator that a fix-loop
-re-dispatch after `plan-verifier` `INCOMPLETE` should use `SendMessage`,
+re-dispatch after `reviewer` `FIX NEEDED` should use `SendMessage`,
 because run `2026-08-12` spent 18k tokens re-deriving context a fresh
 `implementer` had already gathered.
 
@@ -35,8 +35,8 @@ the dispatches happened:
 | # | Agent | Dispatch | Purpose | Tokens | Tool uses | Duration | Outcome |
 |---|---|---|---|---|---|---|---|
 | 1 | implementer | `Agent` (fresh) | Implement `docs/plans/2026-12-02-by-company.md` | 42,100 | 18 | 6m12s | Finished artifact |
-| 2 | plan-verifier | `Agent` (fresh) | Verify implementer's diff against the plan | 9,400 | 6 | 1m50s | `PASS` |
-| 3 | implementer | `Agent` (fresh — **flagged**, see signal 3.1) | Fix an architecture-reviewer finding | 18,000 | 9 | 2m40s | Finished artifact |
+| 2 | reviewer | `Agent` (fresh) | Verify the diff against the spec and plan | 9,400 | 6 | 1m50s | `PASS` |
+| 3 | implementer | `Agent` (fresh — **flagged**, see signal 3.1) | Fix a reviewer Must finding | 18,000 | 9 | 2m40s | Finished artifact |
 
 Row 3 is the kind of entry Step 3's handoff-efficiency signal flags: the
 same agent type ran again via a fresh `Agent` dispatch rather than a
