@@ -60,6 +60,7 @@ want() { [[ -z "$SCOPE" || "$SCOPE" == "$1" || $FULL -eq 1 ]]; }
 if want backend; then
   step "pint" "${EXEC[@]}" backend vendor/bin/pint --test
   step "phpstan" "${EXEC[@]}" backend vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+  step "deptrac" "${EXEC[@]}" backend vendor/bin/deptrac analyse --no-progress
   tests "Unit,Feature,Architecture"
 fi
 

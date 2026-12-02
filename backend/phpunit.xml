@@ -23,6 +23,7 @@
     </testsuites>
     <source>
         <include>
+            <directory>src</directory>
             <directory>legacy/app</directory>
             <directory>legacy/Modules</directory>
         </include>
