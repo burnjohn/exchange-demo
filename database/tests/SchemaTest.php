@@ -31,7 +31,7 @@ class SchemaTest extends TestCase
     ];
 
     private const array DICTIONARIES = [
-        'sa_ssp', 'sa_dsp', 'sa_ssp_company', 'sa_dsp_company', 'sa_exchange_users', 'sa_swym_deals',
+        'sa_ssp', 'sa_dsp', 'sa_ssp_company', 'sa_dsp_company', 'sa_company', 'sa_ssp_account', 'sa_dsp_account', 'sa_exchange_users', 'sa_swym_deals',
         'sa_ssp_working_account_managers', 'sa_dsp_working_account_managers',
         'sa_ssp_working_sales_managers', 'sa_dsp_working_sales_managers',
     ];
@@ -98,6 +98,25 @@ class SchemaTest extends TestCase
         $row = $this->query("SELECT dictGetString('sa_ssp', 'company_name', toUInt64({$ssp->id})) AS company")[0];
 
         $this->assertSame('Schema Test Media', $row['company']);
+    }
+
+    public function test_company_dictionaries_are_keyed_by_id_and_a_rename_changes_only_the_label(): void
+    {
+        $company = DB::table('companies')->insertGetId(['name' => 'Before Rename', 'created_at' => now(), 'updated_at' => now()]);
+        $account = SspCompany::factory()->create(['name' => 'Account Name Stays']);
+        DB::table('ssp_companies')->where('id', $account->id)->update(['company_id' => $company]);
+        $schema = $this->app->make(ClickHouseSchemaService::class);
+
+        $schema->reloadDictionaries();
+        $this->assertSame('Before Rename', $this->query("SELECT dictGetString('sa_company', 'name', toUInt64($company)) AS v")[0]['v']);
+        $this->assertSame((string) $company, (string) $this->query("SELECT dictGetUInt64('sa_ssp_account', 'company_id', toUInt64({$account->id})) AS v")[0]['v']);
+
+        DB::table('companies')->where('id', $company)->update(['name' => 'After Rename']);
+        $schema->reloadDictionaries();
+
+        $this->assertSame('After Rename', $this->query("SELECT dictGetString('sa_company', 'name', toUInt64($company)) AS v")[0]['v']);
+        $this->assertSame((string) $company, (string) $this->query("SELECT dictGetUInt64('sa_ssp_account', 'company_id', toUInt64({$account->id})) AS v")[0]['v']);
+        $this->assertSame('Account Name Stays', $this->query("SELECT dictGetString('sa_ssp_account', 'name', toUInt64({$account->id})) AS v")[0]['v']);
     }
 
     /**

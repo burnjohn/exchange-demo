@@ -70,6 +70,42 @@ SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}
 LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
 LAYOUT(COMPLEX_KEY_HASHED());
 
+-- Company identity, keyed by id (R7). The name-keyed sa_ssp_company / sa_dsp_company above stay for the legacy
+-- dimensions: an account name is not changed by renaming a company, only the label in sa_company is.
+-- account id -> company id -> label
+
+CREATE DICTIONARY IF NOT EXISTS sa_company
+(
+    id   UInt64,
+    name String DEFAULT ''
+)
+PRIMARY KEY id
+SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'companies'))
+LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
+LAYOUT(FLAT());
+
+CREATE DICTIONARY IF NOT EXISTS sa_ssp_account
+(
+    id         UInt64,
+    company_id UInt64 DEFAULT 0,
+    name       String DEFAULT ''
+)
+PRIMARY KEY id
+SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'ssp_companies'))
+LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
+LAYOUT(FLAT());
+
+CREATE DICTIONARY IF NOT EXISTS sa_dsp_account
+(
+    id         UInt64,
+    company_id UInt64 DEFAULT 0,
+    name       String DEFAULT ''
+)
+PRIMARY KEY id
+SOURCE(MYSQL(host '{{host}}' port {{port}} user '{{user}}' password '{{password}}' db '{{database}}' table 'dsp_companies'))
+LIFETIME(MIN {{lifetime_min}} MAX {{lifetime_max}})
+LAYOUT(FLAT());
+
 CREATE DICTIONARY IF NOT EXISTS sa_exchange_users
 (
     id   UInt64,
