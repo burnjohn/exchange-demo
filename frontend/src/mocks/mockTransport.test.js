@@ -103,13 +103,16 @@ describe('mock transport: scenarios (spec AC-14)', () => {
         await expect(run(createMockTransport({ scenario: 'error' }), totals)).rejects.toEqual({ status: 500, body: { message: 'Server Error' } });
     });
 
-    it('no-data empties every answer; empty keeps the history (date dimension) and empties the rest', async () => {
+    it('no-data empties every answer; empty keeps the history (date dimension only) and empties the rest', async () => {
         const noData = createMockTransport({ scenario: 'no-data' });
         await expect(run(noData, months)).resolves.toMatchObject({ data: [], total: 0 });
         const empty = createMockTransport({ scenario: 'empty' });
         await expect(run(empty, totals)).resolves.toMatchObject({ data: [], total: 0 });
         await expect(run(empty, fixture('exchange-companies'))).resolves.toMatchObject({ data: [], total: 0 });
         await expect(run(empty, months)).resolves.toEqual(months.response);
+        await expect(run(empty, fixture('exchange-sparklines'))).resolves.toMatchObject({ data: [] });
+        await expect(run(empty, fixture('exchange-by-period-month', 2))).resolves.toEqual(fixture('exchange-by-period-month', 2).response);
+        await expect(run(empty, fixture('exchange-by-period-month', 1))).resolves.toMatchObject({ data: [] });
     });
 
     it('scenarios keep the persona rules: a buyer still gets 422 for exchange metrics when empty', async () => {

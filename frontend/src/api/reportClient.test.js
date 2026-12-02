@@ -28,7 +28,7 @@ describe('report client (spec AC-8, AC-15)', () => {
         const client = createReportClient(transport, () => BRIGHTBID);
         await client.run(REPORTS.BY_COMPANY, REQUEST, { as: 'seller' });
         expect(transport.run.mock.calls[0][2]).toEqual({ persona: 'seller', company: BRIGHTBID.company, cabinet: 'both' });
-        await expect(client.run(REPORTS.BY_COMPANY, REQUEST)).rejects.toThrow(/as buyer or seller/);
+        await expect(client.run(REPORTS.BY_COMPANY, REQUEST)).rejects.toMatchObject({ status: 403, body: { message: expect.stringMatching(/as buyer or seller/) } });
     });
 
     it('a one-sided persona cannot run as the other side', async () => {

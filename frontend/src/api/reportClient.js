@@ -19,7 +19,9 @@ export const TRANSPORT_KEY = Symbol('report-ui.transport');
 export function apiActor(actor, options = {}) {
     if (actor.persona === 'both') {
         if (options.as !== 'buyer' && options.as !== 'seller') {
-            throw new Error('A both-sided company runs each report as buyer or seller: pass { as }');
+            // Not an API persona: a report that is not run for one side (an exchange screen) is refused like
+            // the server refuses a persona (403), so the screen shows its forbidden state.
+            throw { status: 403, body: { message: 'A both-sided company runs each report as buyer or seller: pass { as }' } };
         }
         return Object.freeze({ persona: options.as, company: actor.company, cabinet: 'both' });
     }

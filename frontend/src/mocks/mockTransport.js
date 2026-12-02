@@ -3,7 +3,8 @@
 // (spec AC-14), never from screen props:
 //   'ready' (default)  the fixture of the call
 //   'loading'          never resolves
-//   'empty'            `data: []` for every call without a date dimension (filters match nothing; history stays)
+//   'empty'            `data: []` for every call but the history ones (only the date dimension): filters match
+//                      nothing in the period, the 12 months and the period columns stay
 //   'no-data'          `data: []` for every call (no statistics at all for the period)
 //   'error'            rejects with 500
 // Persona rules of the server (redesign spec *Contracts*): buyer and seller get 403 for an exchange-only report
@@ -109,7 +110,8 @@ export function createMockTransport({ scenario = 'ready', fixtures = FIXTURES } 
                 return Promise.reject({ status: 404, body: { message: `No fixture for ${name} as ${actor.cabinet || actor.persona}${actor.company ? ` ${actor.company.id}` : ''}: ${JSON.stringify(canonical(request))}` } });
             }
             if (scenario === 'no-data') return Promise.resolve(withRows(response, []));
-            if (scenario === 'empty' && !(request.dimensions || []).includes(DIMENSIONS.DATE_MONTH)) {
+            const history = (request.dimensions || []).length > 0 && request.dimensions.every((d) => d === DIMENSIONS.DATE_MONTH);
+            if (scenario === 'empty' && !history) {
                 return Promise.resolve(withRows(response, []));
             }
             return Promise.resolve(response);
