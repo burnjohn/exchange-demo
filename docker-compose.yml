@@ -58,6 +58,27 @@ services:
             - backend
             - frontend
 
+    # Browser checks for the report UI (Storybook, axe, screenshots) and the contract test. Test-only: not
+    # started by `make up`. The Playwright image must match the installed @playwright/test (1.49.1).
+    ui-tests:
+        image: mcr.microsoft.com/playwright:v1.49.1-jammy
+        profiles: [tools]
+        working_dir: /var/www/frontend
+        entrypoint: ["/var/www/docker/ui-tests/entrypoint.sh"]
+        ipc: host
+        init: true
+        environment:
+            CI: ${CI:-}
+            TRACE_STRICT: ${TRACE_STRICT:-0}
+        volumes:
+            - ./frontend:/var/www/frontend:ro
+            # Writable only where the checks write: screenshot baselines and Playwright output.
+            - ./frontend/tests/ui:/var/www/frontend/tests/ui
+            - ./backend/api/openapi.yaml:/var/www/backend/api/openapi.yaml:ro
+            - ./docker/ui-tests:/var/www/docker/ui-tests:ro
+            # Linux-glibc packages; never the alpine node_modules volume of the frontend service.
+            - ui_tests_node_modules:/var/www/frontend/node_modules
+
     mysql:
         image: mysql:8.0
         # ClickHouse dictionaries connect with the native password plugin; the rest speeds up writes in a sandbox.
@@ -104,3 +125,4 @@ volumes:
     mysql:
     clickhouse:
     node_modules:
+    ui_tests_node_modules:
