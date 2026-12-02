@@ -8,8 +8,7 @@ class PlatformStatisticsProfitHistory extends ClickHouseBaseModel
 
     protected string $connection = 'clickhouse';
 
-    // DSP_SPEND_COLUMN = "IF(dspId = 1891 AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)";
-    // SSP_SPEND_COLUMN = "IF(has([2598,8299,8300], sspId), dspSpend, sspSpend)";
+    protected string $statisticsTable = 'profit-history';
 
     /**
      * @var array<string, string>
@@ -74,46 +73,6 @@ class PlatformStatisticsProfitHistory extends ClickHouseBaseModel
         'originalPid' => '',
         'sitename' => '',
         'pid' => '',
-        'dspSpend' => 'round(SUM(IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)), 4)',
-        'dspspend' => 'round(SUM(IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)), 4)',
-        'profit' => "round(SUM(IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)) - SUM(multiIf(nopay = 'nopay', 0,has([2598,8299,8300], sspId), dspSpend,sspSpend)), 2)",
-        'netProfit' => "round(SUM(
-                                            (IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend) * ((100 - dictGetInt8('sa_dsp', 'revenue_share', toUInt64(dspId)))  / 100))
-                                            - multiIf(nopay = 'nopay', 0,has([2598,8299,8300], sspId), dspSpend,sspSpend)
-                                        ), 2)",
-        'margin' => "round(100 - (SUM(
-                                        multiIf(
-                                            nopay = 'nopay', 0,
-                                            has([2598,8299,8300], sspId), dspSpend,
-                                            sspSpend
-                                        )) / SUM(IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)) * 100), 2)",
-        'impressions' => "toUInt64(SUM(IF(nopay = 'nopay', 0, impressions)))",
-        'clicks' => '',
-        'impspend' => "round(SUM(
-                                        multiIf(
-                                            nopay = 'nopay', 0,
-                                            has([2598,8299,8300], sspId), dspSpend,
-                                            sspSpend
-                                        )), 4)",
-        'sspSpend' => "round(SUM(
-                                        multiIf(
-                                            nopay = 'nopay', 0,
-                                            has([2598,8299,8300], sspId), dspSpend,
-                                            sspSpend
-                                        )), 4)",
-        'bids' => '',
-        'conversions' => '',
-        'backfills' => '',
-        'requests' => '',
-        'ctr' => '',
-        'ecpmSsp' => "floor(SUM(
-                                        multiIf(
-                                            nopay = 'nopay', 0,
-                                            has([2598,8299,8300], sspId), dspSpend,
-                                            sspSpend
-                                        )) / SUM(IF(nopay = 'nopay', 0, impressions)) * 1000, 2)",
-        'ecpm' => "floor(SUM(IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)) / SUM(IF(nopay = 'nopay', 0, impressions)) * 1000, 2)",
-        'ecpmDsp' => "floor(SUM(IF(has([7504, 8562, 8563, 1891], dspId) AND not has([2598,8299,8300], sspId), sspSpend, dspSpend)) / SUM(IF(nopay = 'nopay', 0, impressions)) * 1000, 2)",
         'tmpColumn' => '0',
         'device' => '',
         'revshare' => "dictGetInt8('sa_dsp', 'revenue_share',  toUInt64(dspId))",
@@ -133,7 +92,6 @@ class PlatformStatisticsProfitHistory extends ClickHouseBaseModel
         'potential' => "dictGetString('sa_dsp_company', 'potential', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
         'potentialSsp' => "dictGetString('sa_ssp_company', 'potential', tuple(dictGetString('sa_ssp', 'company_name', toUInt64(sspId))))",
         'potentialDsp' => "dictGetString('sa_dsp_company', 'potential', tuple(dictGetString('sa_dsp', 'company_name', toUInt64(dspId))))",
-        'uniqueCompaniesCount' => "uniqCombined(dictGetString('sa_dsp', 'company_name', toUInt64(dspId)))",
         'sspSalesManager' => "dictGetString('sa_exchange_users', 'name', sspSalesManagerId)",
         'sspWorkingSalesManager' => "IF(dictGetString('sa_ssp_working_sales_managers', 'name', sspSalesManagerId) = '', 'n/a', dictGetString('sa_exchange_users', 'name', sspSalesManagerId))",
         'sspSalesManagerId' => 'sspSalesManagerId',

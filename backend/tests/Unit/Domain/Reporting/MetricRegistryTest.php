@@ -72,13 +72,13 @@ class MetricRegistryTest extends TestCase
     public function test_availability_matches_what_the_legacy_models_could_answer(): void
     {
         $history = ['dspSpend', 'dspspend', 'sspSpend', 'impspend', 'profit', 'netProfit', 'margin', 'impressions', 'ecpmSsp', 'ecpm', 'ecpmDsp', 'uniqueCompaniesCount'];
-        $aggregated = [...$history, 'clicks', 'bids', 'conversions', 'backfills', 'requests', 'ctr', 'swymRevshare', 'swymMediaCost'];
+        $aggregated = [...$history, 'clicks', 'bids', 'conversions', 'backfills', 'requests', 'ctr'];
 
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::ProfitHistory));
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::EndpointHourly));
         $this->assertEqualsCanonicalizing($aggregated, $this->registry->namesFor(StatisticsTable::Monthly));
         $this->assertEqualsCanonicalizing($aggregated, $this->registry->namesFor(StatisticsTable::Yearly));
-        $this->assertEqualsCanonicalizing([...$aggregated, 'viewability', 'nmRate', 'viewabilityTotal'], $this->registry->namesFor(StatisticsTable::Platform));
+        $this->assertEqualsCanonicalizing([...$aggregated, 'swymRevshare', 'swymMediaCost', 'viewability', 'nmRate', 'viewabilityTotal'], $this->registry->namesFor(StatisticsTable::Platform));
     }
 
     public function test_requests_is_not_available_on_profit_history(): void

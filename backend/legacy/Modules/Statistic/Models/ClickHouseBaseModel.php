@@ -42,6 +42,44 @@ class ClickHouseBaseModel
     protected array $mappedColumns = [];
 
     /**
+     * Value of the statistics table this model reads; its metric expressions come from the metric registry.
+     */
+    protected string $statisticsTable = '';
+
+    /**
+     * @var (\Closure(string): array<string, string>)|null
+     */
+    private static ?\Closure $metricResolver = null;
+
+    /**
+     * Metric expressions are compiled from the metric registry; the infrastructure layer installs the resolver
+     * (the legacy code may not depend on the new layers).
+     *
+     * @param  (\Closure(string): array<string, string>)|null  $resolver
+     */
+    public static function resolveMetricsUsing(?\Closure $resolver): void
+    {
+        self::$metricResolver = $resolver;
+    }
+
+    /**
+     * Dimensions of the model plus the metric expressions the registry compiles for its table.
+     *
+     * @return array<string, string>
+     */
+    protected function columnMap(): array
+    {
+        if ($this->statisticsTable === '') {
+            return $this->mappedColumns;
+        }
+        if (self::$metricResolver === null) {
+            throw new \LogicException('No metric resolver installed; the ClickHouse service provider is not booted.');
+        }
+
+        return [...$this->mappedColumns, ...(self::$metricResolver)($this->statisticsTable)];
+    }
+
+    /**
      * Use this only when you have Buffer table engine for inserts
      *
      * @link https://clickhouse.tech/docs/ru/engines/table-engines/special/buffer/
@@ -144,7 +182,7 @@ class ClickHouseBaseModel
      */
     public static function getAvailableColumns(): array
     {
-        $columns = array_filter((new static)->mappedColumns, function ($item) {
+        $columns = array_filter((new static)->columnMap(), function ($item) {
             return ! empty($item);
         }, ARRAY_FILTER_USE_BOTH);
 
@@ -156,14 +194,14 @@ class ClickHouseBaseModel
         $model = new static;
 
         return (new Builder(static::getClient()))
-            ->setMappedColumns($model->mappedColumns)
+            ->setMappedColumns($model->columnMap())
             ->from(static::getTablePrefix().$model->getTable());
     }
 
     public function newQuery(): Builder
     {
         return (new Builder($this->newClient()))
-            ->setMappedColumns($this->mappedColumns)
+            ->setMappedColumns($this->columnMap())
             ->from(static::getTablePrefix().$this->getTable());
     }
 

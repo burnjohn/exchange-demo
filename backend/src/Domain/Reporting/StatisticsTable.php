@@ -27,11 +27,17 @@ enum StatisticsTable: string
         $aggregated = [
             ...$core,
             Measure::grossProfit, Measure::clicks, Measure::bids, Measure::conversions, Measure::backfills, Measure::requests,
-            Measure::swymDeduction, Measure::swymSpend, Measure::swymWeightedMargin, Measure::swymMediaCost,
+            Measure::swymDeduction,
         ];
 
         return match ($this) {
-            self::Platform => [...$aggregated, Measure::impressionsGross, Measure::views, Measure::viewsMeasurable],
+            // The weighted SWYM measures sum raw columns; on the monthly and yearly tables those columns are aggregate
+            // states and ClickHouse rejects the query, so only the raw table can give them.
+            self::Platform => [
+                ...$aggregated,
+                Measure::impressionsGross, Measure::views, Measure::viewsMeasurable,
+                Measure::swymSpend, Measure::swymWeightedMargin, Measure::swymMediaCost,
+            ],
             self::Monthly, self::Yearly => $aggregated,
             self::EndpointHourly, self::ProfitHistory => $core,
         };
