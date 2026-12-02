@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Access\Concerns;
 
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 
 /**
  * Two buyers and two sellers with one month of trading each:

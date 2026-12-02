@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Exchange\Infrastructure\Persistence;
 
-use App\Enums\CompanyPotential;
-use App\Enums\CompanyStatus;
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
-use App\Models\User;
 use Exchange\Application\Reference\ReferenceData;
 use Exchange\Domain\Access\Persona;
+use Exchange\Infrastructure\Persistence\Enums\CompanyPotential;
+use Exchange\Infrastructure\Persistence\Enums\CompanyStatus;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Models\User;
 
 /** Filter lists from MySQL and config, in the shapes the legacy endpoints returned. */
 final class ReferenceDataRepository implements ReferenceData

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Company;
 
-use App\Models\DspCompany;
-use App\Models\SspCompany;
 use Exchange\Application\Company\SuggestLinks;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;

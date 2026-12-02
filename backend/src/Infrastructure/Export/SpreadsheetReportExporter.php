@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Exchange\Infrastructure\Export;
 
-use App\Exports\FinancialReportExport;
 use Exchange\Application\Reporting\ExportFile;
 use Exchange\Application\Reporting\ReportExporter;
 use Exchange\Application\Reporting\ReportResult;
+use Exchange\Infrastructure\ClickHouse\Query\StatisticsQuery;
 use Maatwebsite\Excel\Excel as ExcelWriter;
 use Maatwebsite\Excel\Facades\Excel;
-use Modules\Statistic\DTO\QueryFiltersDTO;
 
 /**
  * Writes the rows of a report result, and only those. The pivoted financial report keeps its two-line
@@ -29,7 +28,7 @@ final class SpreadsheetReportExporter implements ReportExporter
         $rows = $result->page['data'] ?? [];
 
         $export = $this->usesFinancialLayout($result, $rows)
-            ? new FinancialReportExport($rows, $this->legacyQuery($result), $result->report->showTotals)
+            ? new FinancialReportExport($rows, $this->engineQuery($result), $result->report->showTotals)
             : new RowsExport($rows);
 
         $name = str_replace('-', '_', $result->report->name);
@@ -49,9 +48,9 @@ final class SpreadsheetReportExporter implements ReportExporter
         return str_starts_with($result->request->dimensions[0] ?? '', 'date');
     }
 
-    private function legacyQuery(ReportResult $result): QueryFiltersDTO
+    private function engineQuery(ReportResult $result): StatisticsQuery
     {
-        return (new QueryFiltersDTO)
+        return (new StatisticsQuery)
             ->setDateFrom($result->request->dateFrom)
             ->setDateTo($result->request->dateTo)
             ->setColumns([...$result->request->dimensions, ...$result->request->metrics]);

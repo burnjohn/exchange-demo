@@ -20,16 +20,16 @@ class DeptracViolationTest extends TestCase
         $this->tmp = sys_get_temp_dir().'/deptrac-'.bin2hex(random_bytes(4));
         mkdir($this->tmp.'/src/Domain', 0777, true);
         mkdir($this->tmp.'/src/Infrastructure', 0777, true);
-        mkdir($this->tmp.'/legacy', 0777, true);
+        mkdir($this->tmp.'/src/Application', 0777, true);
         copy($this->backend.'/deptrac.yaml', $this->tmp.'/deptrac.yaml');
     }
 
     protected function tearDown(): void
     {
-        foreach (glob($this->tmp.'/{src/*,legacy}/*.php', GLOB_BRACE) ?: [] as $file) {
+        foreach (glob($this->tmp.'/src/*/*.php', GLOB_BRACE) ?: [] as $file) {
             unlink($file);
         }
-        foreach ([$this->tmp.'/src/Domain', $this->tmp.'/src/Infrastructure', $this->tmp.'/src', $this->tmp.'/legacy'] as $dir) {
+        foreach ([$this->tmp.'/src/Domain', $this->tmp.'/src/Application', $this->tmp.'/src/Infrastructure', $this->tmp.'/src'] as $dir) {
             @rmdir($dir);
         }
         @unlink($this->tmp.'/deptrac.yaml');
@@ -77,10 +77,10 @@ class DeptracViolationTest extends TestCase
         $this->assertNotSame(0, $code, $out);
     }
 
-    public function test_domain_using_legacy_code_fails(): void
+    public function test_application_using_infrastructure_fails(): void
     {
-        file_put_contents($this->tmp.'/legacy/OldModel.php', "<?php\nnamespace Modules\\Statistic;\nfinal class OldModel {}\n");
-        file_put_contents($this->tmp.'/src/Domain/Bad.php', "<?php\nnamespace Exchange\\Domain;\nuse Modules\\Statistic\\OldModel;\nfinal class Bad { public function f(): OldModel { return new OldModel(); } }\n");
+        file_put_contents($this->tmp.'/src/Infrastructure/Store.php', "<?php\nnamespace Exchange\\Infrastructure;\nfinal class Store {}\n");
+        file_put_contents($this->tmp.'/src/Application/UseCase.php', "<?php\nnamespace Exchange\\Application;\nuse Exchange\\Infrastructure\\Store;\nfinal class UseCase { public function f(): Store { return new Store(); } }\n");
 
         [$code, $out] = $this->deptrac($this->tmp.'/deptrac.yaml');
 

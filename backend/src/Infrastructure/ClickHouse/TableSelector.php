@@ -8,16 +8,16 @@ use Closure;
 use Exchange\Domain\Reporting\MetricNotAvailable;
 use Exchange\Domain\Reporting\MetricRegistry;
 use Exchange\Domain\Reporting\StatisticsTable;
-use Modules\Statistic\Models\PlatformStatistics;
-use Modules\Statistic\Models\PlatformStatisticsEndpointHourly;
-use Modules\Statistic\Models\PlatformStatisticsMonthly;
-use Modules\Statistic\Models\PlatformStatisticsProfitHistory;
-use Modules\Statistic\Models\PlatformStatisticsYearly;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatistics;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsEndpointHourly;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsMonthly;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsProfitHistory;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsYearly;
 
 /**
  * Chooses the statistics table a report is read from.
  *
- * The priority is the one the legacy repository always had: the explicit history table, then the hourly rollup,
+ * The priority is the one the repository always had: the explicit history table, then the hourly rollup,
  * then the monthly or yearly table when the dates allow it, then the raw table. A table is taken only if it can
  * give every requested metric; otherwise the next table in the priority is tried. When no table can, the
  * request fails with {@see MetricNotAvailable} (HTTP 422), never with a database error.

@@ -2,13 +2,13 @@
 
 namespace Tests\Golden;
 
-use App\Models\DspCompany;
-use App\Models\SspCompany;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Testing\TestResponse;
-use Modules\Statistic\Services\ClickHouseSchemaService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 

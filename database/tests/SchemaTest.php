@@ -2,14 +2,14 @@
 
 namespace Database\Tests;
 
-use App\Database\ClickHouseConnection;
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\ClickHouse\ClickHouseConnection;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
-use Modules\Statistic\Services\ClickHouseSchemaService;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\TestCase;
 

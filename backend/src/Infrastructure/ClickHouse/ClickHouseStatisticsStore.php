@@ -10,12 +10,10 @@ use Exchange\Domain\Reporting\ReportRequest;
 use Exchange\Domain\Reporting\Reports\ByCompany;
 use Exchange\Domain\Reporting\Reports\PlatformStatistics;
 use Exchange\Domain\Reporting\StatisticsStore;
-use Modules\Statistic\DTO\QueryFiltersDTO;
-use Modules\Statistic\Services\StatisticService;
-use Modules\Statistic\Transformers\StatisticGroupedByDateTransformer;
+use Exchange\Infrastructure\ClickHouse\Query\StatisticsQuery;
 
 /**
- * Runs a validated report request on the ClickHouse statistics through the legacy query engine.
+ * Runs a validated report request on the ClickHouse statistics through the query engine.
  * Names have been checked against the report definition; the engine still maps them to expressions
  * itself, so only allow-listed names get here.
  */
@@ -44,7 +42,7 @@ final class ClickHouseStatisticsStore implements StatisticsStore
         return $page->toArray();
     }
 
-    private function toQuery(ReportDefinition $report, ReportRequest $request): QueryFiltersDTO
+    private function toQuery(ReportDefinition $report, ReportRequest $request): StatisticsQuery
     {
         $columns = [...$request->dimensions, ...$request->metrics];
         if ($report->pivoted) {
@@ -55,7 +53,7 @@ final class ClickHouseStatisticsStore implements StatisticsStore
             usort($columns, fn (string $a, string $b): int => ($rank[$a] ?? PHP_INT_MAX) <=> ($rank[$b] ?? PHP_INT_MAX));
         }
 
-        $dto = (new QueryFiltersDTO)
+        $dto = (new StatisticsQuery)
             ->setDateFrom($request->dateFrom)
             ->setDateTo($request->dateTo)
             ->setDateFromComparison($request->dateFromComparison)

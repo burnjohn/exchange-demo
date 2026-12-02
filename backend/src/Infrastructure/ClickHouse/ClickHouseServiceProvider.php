@@ -18,6 +18,6 @@ final class ClickHouseServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        LegacyMetricBinding::install($this->app->make(MetricCompiler::class), $this->app->make(TableSelector::class));
+        EngineBinding::install($this->app->make(MetricCompiler::class), $this->app->make(TableSelector::class));
     }
 }

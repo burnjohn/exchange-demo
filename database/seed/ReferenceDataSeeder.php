@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Enums\CompanyStatus;
-use App\Enums\UserRole;
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
-use App\Models\User;
+use Exchange\Infrastructure\Persistence\Enums\CompanyStatus;
+use Exchange\Infrastructure\Persistence\Enums\UserRole;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

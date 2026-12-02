@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Company;
 
-use App\Models\DspCompany;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
 use Exchange\Application\Company\RenameCompany;
 use Exchange\Domain\Access\Actor;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
-use Modules\Statistic\Services\ClickHouseSchemaService;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\Feature\Access\Concerns\SeedsMarket;
 use Tests\TestCase;

@@ -1,12 +1,12 @@
 <?php
 
-use App\Providers\AppServiceProvider;
 use Exchange\Infrastructure\Auth\ApiServiceProvider;
 use Exchange\Infrastructure\ClickHouse\ClickHouseServiceProvider;
+use Exchange\Infrastructure\InfrastructureServiceProvider;
 use Exchange\Infrastructure\Persistence\CompanyServiceProvider;
 
 return [
-    AppServiceProvider::class,
+    InfrastructureServiceProvider::class,
     ClickHouseServiceProvider::class,
     ApiServiceProvider::class,
     CompanyServiceProvider::class,

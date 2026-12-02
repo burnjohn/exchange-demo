@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Company;
 
-use App\Models\DspCompany;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Testing\TestResponse;
 use Tests\Contract\OpenApiValidator;

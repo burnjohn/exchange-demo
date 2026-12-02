@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

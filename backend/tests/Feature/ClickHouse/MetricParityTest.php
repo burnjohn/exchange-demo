@@ -2,20 +2,20 @@
 
 namespace Tests\Feature\ClickHouse;
 
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
 use Exchange\Domain\Reporting\MetricRegistry;
 use Exchange\Domain\Reporting\StatisticsTable;
 use Exchange\Infrastructure\ClickHouse\MetricCompiler;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatistics;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsEndpointHourly;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsMonthly;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsProfitHistory;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatisticsYearly;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
-use Modules\Statistic\Models\PlatformStatistics;
-use Modules\Statistic\Models\PlatformStatisticsEndpointHourly;
-use Modules\Statistic\Models\PlatformStatisticsMonthly;
-use Modules\Statistic\Models\PlatformStatisticsProfitHistory;
-use Modules\Statistic\Models\PlatformStatisticsYearly;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\TestCase;
 
@@ -161,8 +161,10 @@ class MetricParityTest extends TestCase
 
     public function test_models_no_longer_carry_metric_expressions(): void
     {
-        $dir = dirname(__DIR__, 3).'/legacy/Modules/Statistic/Models';
-        foreach (glob($dir.'/PlatformStatistics*.php') as $file) {
+        $dir = dirname(__DIR__, 3).'/src/Infrastructure/ClickHouse/Models';
+        $files = glob($dir.'/PlatformStatistics*.php');
+        $this->assertCount(5, $files);
+        foreach ($files as $file) {
             $source = file_get_contents($file);
             $this->assertDoesNotMatchRegularExpression('/sumMerge|SUM\(|SUMIf|uniqCombined|\[7504|\[2598/', $source, basename($file).' still spells a metric expression');
         }

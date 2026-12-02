@@ -1,17 +1,15 @@
 # Layer rules of the backend (contract L0, spec T-19 FR3 / AC6).
 #
 #   Domain <- Application <- Infrastructure, Presentation
-#   Legacy is reachable from Infrastructure only, and is deleted in R8.
 #
-# Paths are relative to this file. The new code lives in backend/src (namespace root `Exchange\`),
-# the moved legacy code in backend/legacy (namespaces `App\` and `Modules\`).
+# Paths are relative to this file. All code lives in backend/src (namespace root `Exchange\`); the legacy
+# code and its `App\` / `Modules\` namespaces are gone (R8).
 #
 # There is no baseline: this file must never get `skip_violations`, and no `deptrac-baseline.yaml` may exist.
 # The check is `vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress` (run from backend/).
 deptrac:
   paths:
     - ./src
-    - ./legacy
 
   layers:
     - name: Domain
@@ -30,10 +28,6 @@ deptrac:
       collectors:
         - type: directory
           value: src/Presentation/.*
-    - name: Legacy
-      collectors:
-        - type: directory
-          value: legacy/.*
     # Laravel, Eloquent and the other framework libraries. Only the outer layers may use them.
     - name: Framework
       collectors:
@@ -46,17 +40,13 @@ deptrac:
     # Application orchestrates the domain; it knows neither HTTP nor a concrete database.
     Application:
       - Domain
-    # Infrastructure implements domain ports. It is the only layer that may call legacy code.
+    # Infrastructure implements domain ports. The ClickHouse query engine lives here.
     Infrastructure:
       - Domain
       - Application
       - Framework
-      - Legacy
     # Presentation calls use cases; it never calls Infrastructure or the database directly.
     Presentation:
       - Domain
       - Application
-      - Framework
-    # Legacy may use the framework and itself, never the new layers.
-    Legacy:
       - Framework
