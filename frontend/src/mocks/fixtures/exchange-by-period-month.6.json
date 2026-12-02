@@ -1,0 +1,46 @@
+{
+  "report": "by-company",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "dateFrom": "2026-06-01",
+    "dateTo": "2026-11-30",
+    "dateFromComparison": "2025-12-01",
+    "dateToComparison": "2026-05-31",
+    "comparison": true,
+    "dimensions": [
+      "dateMonth"
+    ],
+    "metrics": [
+      "sspSpend"
+    ],
+    "dateGroup": "month"
+  },
+  "response": {
+    "current_page": 1,
+    "data": [
+      {
+        "2026-06__sspSpend": "294100.00",
+        "2026-07__sspSpend": "299600.00",
+        "2026-08__sspSpend": "301200.00",
+        "2026-09__sspSpend": "306900.00",
+        "2026-10__sspSpend": "312400.00",
+        "2026-11__sspSpend": "319400.00",
+        "sspSpend": "1833600.00",
+        "sspSpendComparison": "1587000.00"
+      }
+    ],
+    "first_page_url": "/api/v1/reports/by-company?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/api/v1/reports/by-company?page=1",
+    "next_page_url": null,
+    "path": "/api/v1/reports/by-company",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 1,
+    "total": 1
+  }
+}

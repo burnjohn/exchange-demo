@@ -1,0 +1,40 @@
+{
+  "report": "by-company",
+  "actor": {
+    "persona": "both",
+    "company": {
+      "id": 2,
+      "name": "BrightBid"
+    }
+  },
+  "request": {
+    "dateFrom": "2026-12-01",
+    "dateTo": "2026-12-02",
+    "dimensions": [],
+    "metrics": [
+      "dspSpend",
+      "impressions",
+      "ecpmDsp"
+    ]
+  },
+  "response": {
+    "current_page": 1,
+    "data": [
+      {
+        "dspSpend": "5200.00",
+        "impressions": "2170000",
+        "ecpmDsp": "2.3963"
+      }
+    ],
+    "first_page_url": "/api/v1/reports/by-company?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/api/v1/reports/by-company?page=1",
+    "next_page_url": null,
+    "path": "/api/v1/reports/by-company",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 1,
+    "total": 1
+  }
+}

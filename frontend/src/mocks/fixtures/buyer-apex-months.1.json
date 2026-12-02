@@ -1,0 +1,76 @@
+{
+  "report": "by-company",
+  "actor": {
+    "persona": "buyer",
+    "company": {
+      "id": 1,
+      "name": "Apex Demand"
+    }
+  },
+  "request": {
+    "dateFrom": "2025-12-01",
+    "dateTo": "2026-11-30",
+    "dimensions": [
+      "dateMonth"
+    ],
+    "metrics": [
+      "dspSpend",
+      "impressions",
+      "ecpmDsp"
+    ],
+    "dateGroup": "month"
+  },
+  "response": {
+    "current_page": 1,
+    "data": [
+      {
+        "2025-12__dspSpend": "61200.00",
+        "2026-01__dspSpend": "58900.00",
+        "2026-02__dspSpend": "60400.00",
+        "2026-03__dspSpend": "63100.00",
+        "2026-04__dspSpend": "65000.00",
+        "2026-05__dspSpend": "67200.00",
+        "2026-06__dspSpend": "71000.00",
+        "2026-07__dspSpend": "72900.00",
+        "2026-08__dspSpend": "74200.00",
+        "2026-09__dspSpend": "74300.00",
+        "2026-10__dspSpend": "77300.00",
+        "2026-11__dspSpend": "79800.00",
+        "2025-12__impressions": "26900000",
+        "2026-01__impressions": "25600000",
+        "2026-02__impressions": "26000000",
+        "2026-03__impressions": "27100000",
+        "2026-04__impressions": "27800000",
+        "2026-05__impressions": "28600000",
+        "2026-06__impressions": "30200000",
+        "2026-07__impressions": "30900000",
+        "2026-08__impressions": "31300000",
+        "2026-09__impressions": "32200000",
+        "2026-10__impressions": "32400000",
+        "2026-11__impressions": "33600000",
+        "2025-12__ecpmDsp": "2.2751",
+        "2026-01__ecpmDsp": "2.3008",
+        "2026-02__ecpmDsp": "2.3231",
+        "2026-03__ecpmDsp": "2.3284",
+        "2026-04__ecpmDsp": "2.3381",
+        "2026-05__ecpmDsp": "2.3497",
+        "2026-06__ecpmDsp": "2.3510",
+        "2026-07__ecpmDsp": "2.3592",
+        "2026-08__ecpmDsp": "2.3706",
+        "2026-09__ecpmDsp": "2.3075",
+        "2026-10__ecpmDsp": "2.3858",
+        "2026-11__ecpmDsp": "2.3750"
+      }
+    ],
+    "first_page_url": "/api/v1/reports/by-company?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/api/v1/reports/by-company?page=1",
+    "next_page_url": null,
+    "path": "/api/v1/reports/by-company",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 1,
+    "total": 1
+  }
+}
