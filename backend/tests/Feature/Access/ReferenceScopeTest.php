@@ -37,6 +37,20 @@ class ReferenceScopeTest extends TestCase
         $this->getJson('/api/v1/reference/ssp-integration-types', $this->asBuyer($this->apex))->assertStatus(422);
     }
 
+    public function test_a_buyer_and_a_seller_get_only_id_name_and_full_name(): void
+    {
+        $buyer = $this->getJson('/api/v1/reference/dsp-companies', $this->asBuyer($this->apex))->assertOk()->json('data.0');
+        $seller = $this->getJson('/api/v1/reference/ssp-companies', $this->asSeller($this->sky))->assertOk()->json('data.0');
+
+        foreach ([$buyer, $seller] as $company) {
+            $this->assertSame([], array_diff(array_keys($company), ['id', 'name', 'fullName']));
+            $this->assertArrayHasKey('id', $company);
+            foreach (['account_manager_id', 'manager_id', 'potential', 'status', 'accountManager'] as $key) {
+                $this->assertArrayNotHasKey($key, $company);
+            }
+        }
+    }
+
     public function test_a_seller_sees_only_their_company(): void
     {
         $this->assertSame(['Sky Supply'], array_column($this->getJson('/api/v1/reference/ssp-companies', $this->asSeller($this->sky))->json('data'), 'name'));

@@ -55,7 +55,15 @@ final class GetReference
         }
 
         // Own company on the own side; the other side has no companies for this actor.
-        return $this->data->companies($side, $actor->persona === $side ? $actor->companyId : 0);
+        $page = $this->data->companies($side, $actor->persona === $side ? $actor->companyId : 0);
+
+        // Explicit projection: no manager ids, potential or status of the exchange.
+        $page['data'] = array_map(
+            static fn (array $company): array => array_intersect_key($company, array_flip(['id', 'name', 'fullName'])),
+            $page['data'] ?? [],
+        );
+
+        return $page;
     }
 
     /**

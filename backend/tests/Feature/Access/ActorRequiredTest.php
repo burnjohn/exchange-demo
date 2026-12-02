@@ -30,6 +30,12 @@ class ActorRequiredTest extends TestCase
         $this->getJson('/api/v1/me')->assertUnauthorized();
     }
 
+    public function test_reference_lists_without_an_actor_are_401(): void
+    {
+        $this->getJson('/api/v1/reference/dsp-companies')->assertUnauthorized();
+        $this->getJson('/api/v1/reference/countries')->assertUnauthorized();
+    }
+
     public function test_an_unknown_persona_is_401(): void
     {
         $this->getJson('/api/v1/me', ['X-Persona' => 'admin'])->assertUnauthorized();
