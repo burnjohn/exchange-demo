@@ -1,0 +1,7 @@
+# Generated: production build, static Storybook, Playwright output. Screenshot baselines
+# (tests/ui/__screenshots__/) are committed.
+/dist
+/storybook-static
+/test-results
+/playwright-report
+/tests/ui/.output
