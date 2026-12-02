@@ -1,6 +1,6 @@
 ---
 id: SPEC-2026-12-02-report-ui-storybook
-status: draft
+status: approved
 date: 2026-12-02
 requirements: [UI-01, UI-02, UI-03, UI-04, NFR-04, NFR-06]
 supersedes: none
