@@ -1,0 +1,98 @@
+<?php
+
+namespace Database\Tests;
+
+use App\Database\ClickHouseConnection;
+use App\Models\DspCompany;
+use App\Models\SettingsDsp;
+use App\Models\SettingsSsp;
+use App\Models\SspCompany;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Facades\DB;
+use Modules\Statistic\Services\ClickHouseSchemaService;
+use Tests\Concerns\InteractsWithClickHouse;
+use Tests\TestCase;
+
+/**
+ * The database part on its own: the MySQL migrations in database/mysql, the ClickHouse SQL in database/clickhouse
+ * and the factories in database/seed produce a schema where the materialized views fill and the dictionaries
+ * resolve endpoints to companies.
+ */
+class SchemaTest extends TestCase
+{
+    use DatabaseTruncation;
+    use InteractsWithClickHouse;
+
+    private const array VIEWS = [
+        'endpoints_hourly_statistics',
+        'monthly_platform_statistics',
+        'platform_statistics_profit_history',
+        'yearly_platform_statistics',
+    ];
+
+    private const array DICTIONARIES = [
+        'sa_ssp', 'sa_dsp', 'sa_ssp_company', 'sa_dsp_company', 'sa_exchange_users', 'sa_swym_deals',
+        'sa_ssp_working_account_managers', 'sa_dsp_working_account_managers',
+        'sa_ssp_working_sales_managers', 'sa_dsp_working_sales_managers',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpClickHouse();
+    }
+
+    public function test_mysql_reference_tables_are_migrated(): void
+    {
+        foreach (['users', 'ssp_companies', 'dsp_companies', 'ssp_settings', 'dsp_settings'] as $table) {
+            $this->assertTrue(DB::getSchemaBuilder()->hasTable($table), "MySQL table $table is missing");
+        }
+    }
+
+    public function test_all_clickhouse_dictionaries_and_views_exist(): void
+    {
+        $names = array_column($this->query('SELECT name FROM system.tables WHERE database = currentDatabase()'), 'name');
+
+        foreach ([...self::VIEWS, ...self::DICTIONARIES, 'platform_statistics'] as $name) {
+            $this->assertContains($name, $names, "ClickHouse object $name is missing");
+        }
+    }
+
+    public function test_materialized_views_are_populated_from_the_raw_table(): void
+    {
+        $ssp = SettingsSsp::factory()->forCompany(SspCompany::factory()->create())->create();
+        $dsp = SettingsDsp::factory()->forCompany(DspCompany::factory()->create())->create();
+
+        $this->insertStatistics([
+            ['YMD' => '2026-01-15', 'sspId' => $ssp->id, 'dspId' => $dsp->id, 'dspSpend' => 100, 'sspSpend' => 70],
+        ]);
+
+        foreach (self::VIEWS as $view) {
+            $count = (int) ($this->query("SELECT count() AS c FROM {$view}")[0]['c'] ?? 0);
+            $this->assertGreaterThan(0, $count, "$view stayed empty after an insert into platform_statistics");
+        }
+    }
+
+    public function test_dictionaries_resolve_endpoints_to_companies(): void
+    {
+        $company = SspCompany::factory()->create(['name' => 'Schema Test Media']);
+        $ssp = SettingsSsp::factory()->forCompany($company)->create();
+
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+
+        $row = $this->query("SELECT dictGetString('sa_ssp', 'company_name', toUInt64({$ssp->id})) AS company")[0];
+
+        $this->assertSame('Schema Test Media', $row['company']);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function query(string $sql): array
+    {
+        /** @var ClickHouseConnection $connection */
+        $connection = DB::connection('clickhouse');
+
+        return $connection->getClient()->select($sql)->rows();
+    }
+}
