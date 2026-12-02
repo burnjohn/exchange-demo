@@ -1,7 +1,10 @@
+import vue from '@vitejs/plugin-vue2';
 import { defineConfig } from 'vitest/config';
 
-// Pure-function tests only for now: no Vue plugin and no DOM needed.
+// Node by default (pure functions); component tests opt into the DOM with `// @vitest-environment jsdom`
+// and mount SFCs through the Vue 2 plugin with @vue/test-utils 1.
 export default defineConfig({
+    plugins: [vue()],
     test: {
         environment: 'node',
         include: ['legacy/js/**/*.test.js', 'src/**/*.test.js', 'tests/**/*.test.js'],
