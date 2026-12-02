@@ -49,6 +49,21 @@ class SchemaTest extends TestCase
         }
     }
 
+    public function test_company_identity_tables_are_migrated(): void
+    {
+        $schema = DB::getSchemaBuilder();
+
+        foreach (['companies', 'company_links'] as $table) {
+            $this->assertTrue($schema->hasTable($table), "MySQL table $table is missing");
+        }
+        foreach (['ssp_companies', 'dsp_companies'] as $accounts) {
+            $this->assertTrue($schema->hasColumn($accounts, 'company_id'), "$accounts.company_id is missing");
+        }
+        foreach (['company_id', 'supply_account_id', 'demand_account_id', 'linked_by', 'linked_at'] as $column) {
+            $this->assertTrue($schema->hasColumn('company_links', $column), "company_links.$column is missing");
+        }
+    }
+
     public function test_all_clickhouse_dictionaries_and_views_exist(): void
     {
         $names = array_column($this->query('SELECT name FROM system.tables WHERE database = currentDatabase()'), 'name');
