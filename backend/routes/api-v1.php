@@ -1,6 +1,7 @@
 <?php
 
 use Exchange\Presentation\Http\Controllers\MeController;
+use Exchange\Presentation\Http\Controllers\ReferenceController;
 use Exchange\Presentation\Http\Controllers\ReportController;
 use Exchange\Presentation\Http\Middleware\RequireActor;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::middleware(RequireActor::class)->group(function (): void {
     Route::get('/me', [MeController::class, 'show'])->name('v1.me');
+    Route::get('/reference/{name}', [ReferenceController::class, 'show'])->name('v1.reference');
     Route::post('/reports/{name}', [ReportController::class, 'run'])->name('v1.reports.run');
     Route::post('/reports/{name}/export', [ReportController::class, 'export'])->name('v1.reports.export');
 });

@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature\Access;
+
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Tests\Concerns\InteractsWithClickHouse;
+use Tests\Feature\Access\Concerns\SeedsMarket;
+use Tests\TestCase;
+
+/**
+ * Reference lists are scoped by the actor: own company only, no managers, no other side.
+ */
+class ReferenceScopeTest extends TestCase
+{
+    use DatabaseTruncation;
+    use InteractsWithClickHouse;
+    use SeedsMarket;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpClickHouse();
+        $this->seedMarket();
+    }
+
+    public function test_the_exchange_sees_all_companies(): void
+    {
+        $names = array_column($this->getJson('/api/v1/reference/dsp-companies', $this->asExchange())->assertOk()->json('data'), 'name');
+
+        $this->assertSame(['Apex Demand', 'Beta Demand'], $names);
+    }
+
+    public function test_a_buyer_sees_only_their_company_and_no_sellers(): void
+    {
+        $this->assertSame(['Apex Demand'], array_column($this->getJson('/api/v1/reference/dsp-companies', $this->asBuyer($this->apex))->json('data'), 'name'));
+        $this->assertSame([], $this->getJson('/api/v1/reference/ssp-companies', $this->asBuyer($this->apex))->assertOk()->json('data'));
+        $this->getJson('/api/v1/reference/ssp-integration-types', $this->asBuyer($this->apex))->assertStatus(422);
+    }
+
+    public function test_a_seller_sees_only_their_company(): void
+    {
+        $this->assertSame(['Sky Supply'], array_column($this->getJson('/api/v1/reference/ssp-companies', $this->asSeller($this->sky))->json('data'), 'name'));
+    }
+
+    public function test_managers_and_priority_classes_are_exchange_only(): void
+    {
+        foreach (['managers', 'company-potentials'] as $name) {
+            $this->getJson("/api/v1/reference/$name", $this->asBuyer($this->apex))->assertStatus(422);
+            $this->getJson("/api/v1/reference/$name", $this->asSeller($this->sky))->assertStatus(422);
+            $this->getJson("/api/v1/reference/$name", $this->asExchange())->assertOk();
+        }
+    }
+
+    public function test_an_unknown_list_is_404(): void
+    {
+        $this->getJson('/api/v1/reference/nothing', $this->asExchange())->assertNotFound();
+    }
+
+    public function test_the_countries_are_a_list_of_code_and_name(): void
+    {
+        $this->getJson('/api/v1/reference/countries', $this->asBuyer($this->apex))
+            ->assertOk()
+            ->assertJsonFragment(['code' => 'AFG', 'name' => 'Afghanistan']);
+    }
+}
