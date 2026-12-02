@@ -1,5 +1,6 @@
 <?php
 
+use Exchange\Domain\Reporting\MetricNotAvailable;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn ($request): bool => $request->is('web-api/*') || $request->expectsJson());
+        // A metric no statistics table can give is the client's mistake, never a server error.
+        $exceptions->render(fn (MetricNotAvailable $e) => response()->json(['message' => $e->getMessage()], 422));
     })->create();
 
 // Legacy code lives in backend/legacy until the onion layers replace it (R2-R8).

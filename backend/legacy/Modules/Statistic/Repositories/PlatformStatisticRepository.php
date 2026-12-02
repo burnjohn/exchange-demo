@@ -458,73 +458,43 @@ class PlatformStatisticRepository
         };
     }
 
+    /**
+     * @var (\Closure(?string, list<string>, list<string>, ?Carbon, ?Carbon): array{table: string, resetTimezone: bool})|null
+     */
+    private static ?\Closure $tableSelector = null;
+
+    /**
+     * The table choice lives in the infrastructure layer (TableSelector); the legacy code may not depend on it,
+     * so the infrastructure installs it here. The closure takes the date group, columns, filter fields and dates
+     * and returns the table (a StatisticsTable value) and whether the timezone must be reset to UTC.
+     *
+     * @param  (\Closure(?string, list<string>, list<string>, ?Carbon, ?Carbon): array{table: string, resetTimezone: bool})|null  $selector
+     */
+    public static function selectTableUsing(?\Closure $selector): void
+    {
+        self::$tableSelector = $selector;
+    }
+
     protected function getQuery(QueryFiltersDTO $dto): Builder
     {
-        if ($dto->getDateGroup() === 'history') {
-            return PlatformStatisticsProfitHistory::query();
+        if (self::$tableSelector === null) {
+            throw new \LogicException('No table selector installed; the ClickHouse service provider is not booted.');
         }
 
-        // #1 - InHouseEndpointsHourlyStatistics - the fastest and the most priority
-        // endpointsHourly Statistics contains a limited number of columns
-        // check that the specified columns are in endpointsHourlyStatistics
-        $viewColumns = PlatformStatisticsEndpointHourly::getAvailableColumns();
-        $viewColumns[] = 'YMD';
-        $viewColumns[] = 'YMDH';
-        $columns = $dto->getColumns();
-        if (in_array('tmpColumn', $columns)) {
-            $viewColumns[] = 'tmpColumn';
-        }
-        $columns = array_filter($columns, function ($item) {
-            return ! str_contains($item, "'") && ! str_contains($item, '0');
-        }, ARRAY_FILTER_USE_BOTH);
-        $isColumnsValid = empty(array_diff($columns, $viewColumns));
+        $filterFields = array_values($dto->getFilters()->map(fn ($filter) => $filter->getField())->toArray());
+        $selection = (self::$tableSelector)($dto->getDateGroup(), array_values($dto->getColumns()), $filterFields, $dto->getDateFrom(), $dto->getDateTo());
 
-        $filterColumns = $dto->getFilters()->map(fn ($filter) => $filter->getField())->toArray();
-        $isFilterValid = empty(array_diff($filterColumns, $viewColumns));
-
-        if ($isColumnsValid && $isFilterValid) {
-            return PlatformStatisticsEndpointHourly::query();
+        if ($selection['resetTimezone']) {
+            $dto->setTimezone(0);
         }
 
-        // #2 - InHousePlatformYearlyStatistic & InHousePlatformMonthlyStatistic
-        $notSuitableDateColumns = [
-            'dateWeekWithTimeZoneSSP', 'dateTimeWithTimeZoneSSP', 'dateTimeWithTimeZoneDSP', 'dateWeekWithTimeZoneDSP',
-            'dateTime', 'dateWeek', 'dateMonth', 'dateQuarter', 'dateYear', 'netProfit',
-        ];
-        $selectedColumns = array_values($columns);
-
-        // if date column is not selected the target table depends on selected dates interval
-        if (count(array_intersect($selectedColumns, $notSuitableDateColumns)) === 0 && ! in_array($dto->getDateGroup(), ['day', 'hour', 'week'])) {
-            $dateFrom = $dto->getDateFrom();
-            $dateTo = $dto->getDateTo();
-            $interval = $dateTo->clone()->addDay()->diffAsCarbonInterval($dateFrom);
-            if ($interval->years >= 1 && $interval->months === 0 && $interval->dayz === 0) {
-                $dto->setTimezone(0);
-
-                return PlatformStatisticsYearly::query();
-            }
-            if ($interval->months >= 1) {
-                $dto->setTimezone(0);
-
-                return PlatformStatisticsMonthly::query();
-            }
-
-        } else {
-            // if date column is selected then target table depends on date aggregation type (month/quarter/year)
-            if ($dto->getDateGroup() === 'year') {
-                $dto->setTimezone(0);
-
-                return PlatformStatisticsYearly::query();
-            }
-            if (in_array($dto->getDateGroup(), ['quarter', 'month'])) {
-                $dto->setTimezone(0);
-
-                return PlatformStatisticsMonthly::query();
-            }
-        }
-
-        // #3 - InHousePlatformStatistic
-        return PlatformStatistics::query();
+        return match ($selection['table']) {
+            'profit-history' => PlatformStatisticsProfitHistory::query(),
+            'endpoint-hourly' => PlatformStatisticsEndpointHourly::query(),
+            'yearly' => PlatformStatisticsYearly::query(),
+            'monthly' => PlatformStatisticsMonthly::query(),
+            default => PlatformStatistics::query(),
+        };
     }
 
     protected function optimizeDto(QueryFiltersDTO $dto): QueryFiltersDTO

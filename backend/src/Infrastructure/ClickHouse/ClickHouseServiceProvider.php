@@ -13,10 +13,11 @@ final class ClickHouseServiceProvider extends ServiceProvider
     {
         $this->app->singleton(MetricRegistry::class);
         $this->app->singleton(MetricCompiler::class);
+        $this->app->singleton(TableSelector::class);
     }
 
     public function boot(): void
     {
-        LegacyMetricBinding::install($this->app->make(MetricCompiler::class));
+        LegacyMetricBinding::install($this->app->make(MetricCompiler::class), $this->app->make(TableSelector::class));
     }
 }
