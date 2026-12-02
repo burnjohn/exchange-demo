@@ -14,6 +14,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')
                 ->prefix('web-api')
                 ->group(base_path('routes/web-api.php'));
+
+            // HTTP API v1 (backend/api/openapi.yaml): the onion backend's only entry point.
+            Route::middleware('api')
+                ->prefix('api/v1')
+                ->group(base_path('routes/api-v1.php'));
         },
     )
     ->withCommands([__DIR__.'/../legacy/app/Console/Commands'])
@@ -21,7 +26,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(fn ($request): bool => $request->is('web-api/*') || $request->expectsJson());
+        $exceptions->shouldRenderJsonWhen(fn ($request): bool => $request->is('web-api/*', 'api/*') || $request->expectsJson());
         // A metric no statistics table can give is the client's mistake, never a server error.
         $exceptions->render(fn (MetricNotAvailable $e) => response()->json(['message' => $e->getMessage()], 422));
     })->create();
