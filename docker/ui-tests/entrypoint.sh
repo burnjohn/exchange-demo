@@ -4,6 +4,8 @@
 #   docker compose run --rm ui-tests stories            every story: render + play, axe, reduced motion, offline
 #   docker compose run --rm ui-tests screens [--update] screen stories at 1440 / 1280 / 390 px vs baselines
 #   docker compose run --rm ui-tests contract           vitest run tests/contract (needs backend/api/openapi.yaml)
+#   docker compose run --rm ui-tests trace              vitest run tests/traceability.test.js (needs docs/specs;
+#                                                       TRACE_STRICT=1 fails on a redesign AC without a story)
 #
 # `stories` and `screens` test the static build in frontend/storybook-static; build it first in the frontend
 # container: docker compose exec -T frontend npm run build-storybook -- --quiet
@@ -34,6 +36,14 @@ serve_storybook() {
   npx wait-on --timeout 60000 "${URL}/index.json"
 }
 
+# frontend/ is mounted read-only; Vite 5 writes a bundled copy next to the config it loads, so vitest gets a
+# copy of vitest.config.mjs in the writable node_modules volume and the frontend root as --root.
+vitest_run() {
+  mkdir -p node_modules/.ui-tests
+  cp vitest.config.mjs node_modules/.ui-tests/vitest.config.mjs
+  npx vitest run --config node_modules/.ui-tests/vitest.config.mjs --root /var/www/frontend "$@"
+}
+
 cmd="${1:-}"
 shift || true
 install_deps
@@ -52,10 +62,13 @@ case "$cmd" in
     STORYBOOK_URL="$URL" npx playwright test -c playwright.config.mjs "${args[@]}"
     ;;
   contract)
-    npx vitest run tests/contract "$@"
+    vitest_run tests/contract "$@"
+    ;;
+  trace)
+    vitest_run tests/traceability.test.js "$@"
     ;;
   *)
-    echo "usage: ui-tests stories | screens [--update] | contract" >&2
+    echo "usage: ui-tests stories | screens [--update] | contract | trace" >&2
     exit 2
     ;;
 esac

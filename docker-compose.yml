@@ -75,6 +75,8 @@ services:
             # Writable only where the checks write: screenshot baselines and Playwright output.
             - ./frontend/tests/ui:/var/www/frontend/tests/ui
             - ./backend/api/openapi.yaml:/var/www/backend/api/openapi.yaml:ro
+            # The Storybook spec's Traceability list, for tests/traceability.test.js.
+            - ./docs/specs:/var/www/docs/specs:ro
             - ./docker/ui-tests:/var/www/docker/ui-tests:ro
             # Linux-glibc packages; never the alpine node_modules volume of the frontend service.
             - ui_tests_node_modules:/var/www/frontend/node_modules

@@ -25,7 +25,7 @@ Format:
 - [x] T4 ui-tests service, test runner with smoke + axe — AC-1, AC-2, AC-4 — check: docker compose run --rm ui-tests stories
 - [x] T5 reduced-motion pass — AC-6 — check: docker compose run --rm ui-tests stories
 - [x] T6 screenshot test at 1440/1280/390 + no horizontal scroll — AC-5 — check: docker compose run --rm ui-tests screens
-- [ ] T7 traceability + import-boundary tests — AC-7, AC-8 — check: docker compose exec -T frontend npx vitest run tests
+- [x] T7 traceability + import-boundary tests — AC-7, AC-8 — check: docker compose exec -T frontend npx vitest run tests
 - [ ] T8 verify.sh frontend scope, GitLab storybook artifact, docs — AC-1, AC-2, AC-3 — check: scripts/verify.sh --scope frontend
 ### L2 data
 - [ ] T9 report client, http transport, actor + clock injection — AC-8, AC-15 — check: docker compose exec -T frontend npx vitest run src/api src/access
