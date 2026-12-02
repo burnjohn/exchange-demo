@@ -1,5 +1,6 @@
 <?php
 
+use Exchange\Presentation\Http\Controllers\CompanyController;
 use Exchange\Presentation\Http\Controllers\MeController;
 use Exchange\Presentation\Http\Controllers\ReferenceController;
 use Exchange\Presentation\Http\Controllers\ReportController;
@@ -15,4 +16,7 @@ Route::middleware(RequireActor::class)->group(function (): void {
     Route::get('/reference/{name}', [ReferenceController::class, 'show'])->name('v1.reference');
     Route::post('/reports/{name}', [ReportController::class, 'run'])->name('v1.reports.run');
     Route::post('/reports/{name}/export', [ReportController::class, 'export'])->name('v1.reports.export');
+    Route::get('/companies/links', [CompanyController::class, 'links'])->name('v1.companies.links');
+    Route::post('/companies/links', [CompanyController::class, 'link'])->name('v1.companies.link');
+    Route::get('/companies/link-suggestions', [CompanyController::class, 'suggestions'])->name('v1.companies.suggestions');
 });
