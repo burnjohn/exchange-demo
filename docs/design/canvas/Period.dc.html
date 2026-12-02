@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exchange · Financial report by period</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEF0F4}
+*{box-sizing:border-box}
+a{color:#3B2FE3}a:hover{color:#251BA8}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #3B2FE3;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.wide{font-variation-settings:'wdth' 125}
+.seg{display:flex;gap:2px;padding:3px;background:#E1E4EB;border-radius:7px;flex-wrap:wrap}
+.seg button,.seg a{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:#454B5F;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.seg .on{background:#FFFFFF;color:#16182A;font-weight:600;box-shadow:0 0 0 1px #CDD2DC}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#555B6E}
+.select{min-height:40px;padding:0 12px;border:1px solid #C5CAD6;border-radius:6px;background:#FFFFFF;font-size:14px;color:#16182A}
+.btn{min-height:40px;padding:0 14px;border:1px solid #C5CAD6;border-radius:6px;background:#FFFFFF;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:#16182A;text-decoration:none}
+.nav a{text-decoration:none;padding:21px 2px;font-size:14.5px;color:#555B6E;border-bottom:2px solid transparent}
+.nav a.on{color:#16182A;font-weight:600;border-bottom-color:#16182A}
+.grid{--cols:minmax(220px,1.6fr) repeat(6,minmax(92px,1fr)) 112px 92px;min-width:1080px}
+.tr{display:grid;grid-template-columns:var(--cols);border-bottom:1px solid #E1E4EB}
+.th{font-size:12.5px;color:#555B6E;font-weight:500;padding:12px;text-align:right}
+.td{padding:0 12px;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;min-height:58px}
+.cell{margin:3px 0;padding:0 10px;border-radius:4px;justify-content:flex-end}
+.pill{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;line-height:1.2}
+.pill-b{background:#E3E0FF;color:#2A20B8}
+.pill-s{background:#FCE6BC;color:#6E4300}
+.badge-new{background:#E3E0FF;color:#2A20B8}
+.down{color:#B3261E}
+.kpi{display:flex;flex-direction:column;gap:6px;padding:0 36px 0 0;margin-right:36px;border-right:1px solid #E1E4EB}
+p{line-height:1.45}
+.kpi:last-child{border-right:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #EEF0F4; color: #16182A; font-family: 'Archivo', system-ui, sans-serif;">
+
+  <header style="border-bottom: 1px solid #D5D9E2;">
+    <div style="max-width: 1392px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px;">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #16182A;">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 12.5a11 11 0 0 1 22 0z" fill="#3B2FE3"></path><path d="M3 15.5h22a11 11 0 0 1-22 0z" fill="#E8970C"></path></svg>
+        <span class="wide" style="font-weight: 800; font-size: 18px; letter-spacing: -0.01em;">Exchange</span>
+      </a>
+      <nav class="nav" aria-label="Reports" style="display: flex; gap: 24px; flex-wrap: wrap;">
+        <a href="Main.dc.html" class="on" aria-current="page">Financial report</a>
+        <a href="#">Profit by</a>
+        <a href="#">ARPC</a>
+      </nav>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0;">
+        <span style="font-size: 13px; color: #555B6E;">View as</span>
+        <div class="seg" role="group" aria-label="Persona">
+          <a href="Main.dc.html" class="on" aria-current="page">Exchange</a>
+          <a href="Buyer.dc.html">Buyer</a>
+          <a href="Seller.dc.html">Seller</a>
+          <a href="Both.dc.html">Both sides</a>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: #6E4300; background: #FCE6BC; border-radius: 4px; padding: 4px 8px;">Demo</span>
+      </div>
+    </div>
+  </header>
+
+  <section aria-label="Filters" style="max-width: 1392px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 16px;">
+    <div class="field">Report
+      <div class="seg" role="group" aria-label="Report type">
+        <button type="button" class="on" aria-pressed="true">By company</button>
+        <button type="button" aria-pressed="false">By buyer</button>
+        <button type="button" aria-pressed="false">By seller</button>
+        <button type="button" aria-pressed="false">By region</button>
+      </div>
+    </div>
+    <label class="field">Period
+      <select class="select"><option>Jun – Nov 2026</option><option>Sep – Nov 2026</option><option>Year to date</option></select>
+    </label>
+    <label class="field">Group by
+      <select class="select"><option>Month</option><option>Week</option><option>Day</option></select>
+    </label>
+    <label class="field">Account manager
+      <select class="select"><option>All managers</option><option>Olivia Carter</option></select>
+    </label>
+    <label style="display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #16182A;"> Show loss-making</label>
+    <div style="margin-left: auto; display: flex; gap: 8px;">
+      <button type="button" class="btn">Copy link</button>
+      <button type="button" class="btn">Export</button>
+    </div>
+  </section>
+
+  <section aria-label="Exchange result for Jun to Nov 2026" style="max-width: 1392px; margin: 0 auto; padding: 0 24px;">
+    <div style="background: #FFFFFF; border-radius: 10px; padding: clamp(20px, 3vw, 30px) clamp(20px, 3.4vw, 40px); display: flex; flex-wrap: wrap; row-gap: 22px; align-items: flex-end;">
+      <div class="kpi">
+        <span style="font-size: 14px; color: #555B6E;">Net profit, Jun – Nov 2026</span>
+        <span class="wide num" style="white-space: nowrap; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.02em;">$519.7K</span>
+        <span style="font-size: 13.5px; color: #454B5F;"><b>▲ 15.7%</b> vs Dec – May</span>
+      </div>
+      <div class="kpi">
+        <span style="font-size: 14px; color: #555B6E;"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #3B2FE3; margin-right: 8px;"></span>Bought from us</span>
+        <span class="wide num" style="font-size: 28px; font-weight: 700;">$2.56M</span>
+        <span style="font-size: 13.5px; color: #454B5F;">▲ 16.2%</span>
+      </div>
+      <div class="kpi">
+        <span style="font-size: 14px; color: #555B6E;"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #E8970C; margin-right: 8px;"></span>Sold to us</span>
+        <span class="wide num" style="font-size: 28px; font-weight: 700;">$1.83M</span>
+        <span style="font-size: 13.5px; color: #454B5F;">▲ 15.5%</span>
+      </div>
+      <div class="kpi">
+        <span style="font-size: 14px; color: #555B6E;">Margin</span>
+        <span class="wide num" style="font-size: 28px; font-weight: 700;">28.4%</span>
+        <span style="font-size: 13.5px; color: #454B5F;">▲ 0.4 pp</span>
+      </div>
+    </div>
+  </section>
+
+  <main style="max-width: 1392px; margin: 0 auto; padding: 40px 24px 56px; display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-end; justify-content: space-between;">
+      <div>
+        <h2 class="wide" style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.01em;">{{title}}</h2>
+        <p style="margin: 6px 0 0; font-size: 14px; color: #555B6E;">One metric at a time, months as columns. Up to 13 periods fit; for more, group by month or narrow the period.</p>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <div class="seg" role="group" aria-label="Metric">
+          <sc-for list="{{metrics}}" as="mt" hint-placeholder-count="4">
+            <button type="button" class="{{mt.cls}}" aria-pressed="{{mt.pressed}}" onClick="{{mt.pick}}">{{mt.label}}</button>
+          </sc-for>
+        </div>
+        <div class="seg" role="group" aria-label="Table layout">
+          <a href="Main.dc.html">Totals</a>
+          <a href="Period.dc.html" class="on" aria-current="page">By period</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 10px; overflow-x: auto; padding: 4px 8px;">
+      <div role="table" aria-label="{{title}}" class="grid">
+        <div role="row" class="tr" style="border-bottom-color: #C5CAD6;">
+          <div role="columnheader" class="th" style="text-align: left;">Company</div>
+          <sc-for list="{{heads}}" as="h" hint-placeholder-count="6"><div role="columnheader" class="th">{{h}}</div></sc-for>
+          <div role="columnheader" class="th">Total</div>
+          <div role="columnheader" class="th">Δ vs Dec – May</div>
+        </div>
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="11">
+          <div role="row" class="tr">
+            <div role="cell" class="td" style="flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; white-space: normal; padding: 8px 12px;">
+              <span style="font-weight: 600;">{{row.name}}</span>
+              <span style="display: flex; gap: 4px;">
+                <sc-if value="{{row.isBuyer}}" hint-placeholder-val="{{true}}"><span class="pill pill-b">Buyer</span></sc-if>
+                <sc-if value="{{row.isSeller}}" hint-placeholder-val="{{false}}"><span class="pill pill-s">Seller</span></sc-if>
+              </span>
+            </div>
+            <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="6">
+              <div role="cell" class="td cell num" style="background: {{c.bg}}; color: {{c.fg}};">{{c.v}}</div>
+            </sc-for>
+            <div role="cell" class="td num" style="font-weight: 700; color: {{row.totFg}};">{{row.total}}</div>
+            <div role="cell" class="td num">
+              <sc-if value="{{row.isNew}}" hint-placeholder-val="{{false}}"><span class="pill badge-new">New</span></sc-if>
+              <sc-if value="{{row.isPlain}}" hint-placeholder-val="{{true}}"><span class="{{row.dCls}}">{{row.d}}</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+        <div role="row" class="tr" style="border-bottom: 0; background: #F3F4F8; font-weight: 700;">
+          <div role="cell" class="td" style="justify-content: flex-start;">Total, 24 companies</div>
+          <sc-for list="{{totals}}" as="t" hint-placeholder-count="6"><div role="cell" class="td num">{{t}}</div></sc-for>
+          <div role="cell" class="td num">{{grand}}</div>
+          <div role="cell" class="td num">{{grandD}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; font-size: 13px; color: #555B6E;">
+      <span style="display: flex; align-items: center; gap: 8px;">{{legendLo}}
+        <span aria-hidden="true" style="display: flex; gap: 2px;">
+          <sc-for list="{{legend}}" as="lg" hint-placeholder-count="5"><span style="display: block; width: 26px; height: 14px; border-radius: 3px; background: {{lg}};"></span></sc-for>
+        </span>{{legendHi}}</span>
+      <span>Shading is a hint; every value is printed. Each column has its own scale.</span>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { metric: 'profit' };
+  }
+  renderVals() {
+    const MON = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+    const EXB = [362,338,349,371,385,398,410,418,420,428.6,437.1,447.2];
+    const EXS = [262,246,252,266,276,285,294.1,299.6,301.2,306.9,312.4,319.4];
+    const EXP = [74.0,68.5,70.9,75.6,78.8,81.2,82.1,84.0,85.2,84.9,89.0,94.5];
+    const fk = (v) => { const a = Math.abs(v); const s = a >= 1000 ? '$' + (a / 1000).toFixed(2) + 'M' : '$' + a.toFixed(1) + 'K'; return (v < -0.05 ? '−' : '') + s; };
+    const fs = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + fk(Math.abs(v));
+    const series = (total, t, start, ph) => {
+      const w = [];
+      for (let m = 0; m < 12; m++) w.push(m < start ? 0 : Math.max(0.05, 1 + t * (m - 11) / 11) * (1 + 0.045 * Math.sin(m * 1.9 + ph)));
+      const s = w[9] + w[10] + w[11];
+      return w.map((x) => total * x / s);
+    };
+    const CO = [
+      { id: 'brightbid', name: 'BrightBid', sold: 61.2, bought: 228.4, profit: 69.8, t: 0.3 },
+      { id: 'apex', name: 'Apex Demand', bought: 231.4, profit: 52.9, t: 0.25 },
+      { id: 'falcon', name: 'Falcon Programmatic', bought: 219.0, profit: 49.1, t: 0.12 },
+      { id: 'blueorbit', name: 'BlueOrbit Media', sold: 190.6, profit: 47.6, t: -0.04 },
+      { id: 'pixelwave', name: 'Pixelwave Publishing', sold: 164.0, bought: 38.0, profit: 41.0, t: 0.08 },
+      { id: 'kinetic', name: 'Kinetic Video Ads', bought: 172.5, profit: 38.4, t: 0.18 },
+      { id: 'vertex', name: 'Vertex Sports', sold: 142.8, profit: 34.9, t: -0.14 },
+      { id: 'cobalt', name: 'Cobalt DSP', bought: 156.1, profit: 33.2, t: 0.05 },
+      { id: 'northpeak', name: 'NorthPeak News', sold: 98.3, profit: 23.6, t: -0.24 },
+      { id: 'streamnest', name: 'StreamNest TV', sold: 48.0, profit: 11.9, start: 10, isNew: true },
+      { id: 'lumen', name: 'Lumen Apps', sold: 14.1, profit: -0.6, t: -0.6, prof: [2.1,1.9,1.7,1.5,1.2,1.0,0.8,0.6,0.4,0.2,-0.3,-0.5] },
+    ];
+    const data = CO.map((c, i) => {
+      const start = c.start || 0;
+      const S = c.sold ? series(c.sold, c.t || 0, start, i) : Array(12).fill(0);
+      const B = c.bought ? (c.id === 'apex' ? [61.2,58.9,60.4,63.1,65.0,67.2,71.0,72.9,74.2,74.3,77.3,79.8] : series(c.bought, c.t || 0, start, i + 2)) : Array(12).fill(0);
+      const P = c.prof || series(c.profit, c.t || 0.1, start, i + 1);
+      return { ...c, S, B, P, N: B.map((b, m) => b - S[m]) };
+    });
+    const M = this.state.metric;
+    const DEF = {
+      profit: { label: 'Net profit', title: 'Net profit by company and month', key: 'P', kind: 'div', pos: '59,47,227', neg: '179,38,30', lo: 'Loss', hi: 'Profit', ex: EXP },
+      bought: { label: 'Bought from us', title: 'Bought from us, by company and month', key: 'B', kind: 'seq', pos: '59,47,227', lo: 'Less', hi: 'More', ex: EXB },
+      sold: { label: 'Sold to us', title: 'Sold to us, by company and month', key: 'S', kind: 'seq', pos: '232,151,12', lo: 'Less', hi: 'More', ex: EXS },
+      net: { label: 'Net (bought − sold)', title: 'Net (bought − sold), by company and month', key: 'N', kind: 'div', pos: '59,47,227', neg: '232,151,12', lo: 'Sold more', hi: 'Bought more', ex: null },
+    };
+    const d = DEF[M];
+    const cols = [6, 7, 8, 9, 10, 11];
+    const colMax = cols.map((m) => Math.max(...data.map((c) => Math.abs(c[d.key][m])), 0.001));
+    const shade = (v, m) => {
+      const f = Math.abs(v) / colMax[cols.indexOf(m)];
+      const step = Math.min(4, Math.floor(f * 5));
+      const a = [0.05, 0.11, 0.18, 0.26, 0.34][step];
+      if (Math.abs(v) < 0.05) return 'transparent';
+      return 'rgba(' + (v < 0 && d.neg ? d.neg : d.pos) + ',' + a + ')';
+    };
+    const showSided = (c) => (d.key === 'B' && !c.bought) || (d.key === 'S' && !c.sold);
+    const rows = data.map((c) => {
+      const arr = c[d.key];
+      const none = showSided(c);
+      const cur = cols.reduce((s, m) => s + arr[m], 0);
+      const prev = [0, 1, 2, 3, 4, 5].reduce((s, m) => s + arr[m], 0);
+      const isNew = !none && Math.abs(prev) < 0.05 && Math.abs(cur) > 0.05;
+      const dv = Math.abs(prev) > 0.05 ? (cur - prev) / Math.abs(prev) * 100 : 0;
+      return {
+        name: c.name, isBuyer: !!c.bought, isSeller: !!c.sold,
+        cells: cols.map((m) => {
+          const v = arr[m];
+          if (none) return { v: '—', bg: 'transparent', fg: '#8A90A2' };
+          if (Math.abs(v) < 0.05 && (c.start || 0) > m) return { v: '—', bg: 'transparent', fg: '#8A90A2' };
+          return { v: d.key === 'N' ? fs(v) : fk(v), bg: shade(v, m), fg: v < -0.05 && d.key === 'P' ? '#9E2410' : '#16182A' };
+        }),
+        total: none ? '—' : (d.key === 'N' ? fs(cur) : fk(cur)),
+        totFg: cur < -0.05 && d.key === 'P' ? '#B3261E' : '#16182A',
+        isNew, isPlain: !isNew,
+        d: none || d.key === 'N' ? '—' : (dv >= 0 ? '▲ ' : '▼ ') + Math.abs(dv).toFixed(1) + '%',
+        dCls: dv < 0 && !none && d.key !== 'N' ? 'down' : '',
+      };
+    });
+    const totals = cols.map((m) => (d.ex ? fk(d.ex[m]) : '—'));
+    const grandV = d.ex ? cols.reduce((s, m) => s + d.ex[m], 0) : null;
+    const prevV = d.ex ? [0, 1, 2, 3, 4, 5].reduce((s, m) => s + d.ex[m], 0) : null;
+    const metrics = Object.keys(DEF).map((k) => ({ label: DEF[k].label, cls: k === M ? 'on' : '', pressed: k === M ? 'true' : 'false', pick: () => this.setState({ metric: k }) }));
+    const legend = d.kind === 'div'
+      ? ['rgba(' + d.neg + ',0.30)', 'rgba(' + d.neg + ',0.12)', '#EEF0F4', 'rgba(' + d.pos + ',0.12)', 'rgba(' + d.pos + ',0.30)']
+      : [0.05, 0.11, 0.18, 0.26, 0.34].map((a) => 'rgba(' + d.pos + ',' + a + ')');
+    return {
+      title: d.title + ', Jun – Nov 2026',
+      metrics, rows, totals,
+      heads: cols.map((m) => MON[m] + ' 2026'),
+      grand: grandV === null ? '—' : fk(grandV),
+      grandD: grandV === null ? '—' : '▲ ' + ((grandV - prevV) / prevV * 100).toFixed(1) + '%',
+      legend, legendLo: d.lo, legendHi: d.hi,
+    };
+  }
+}
+</script>
+</body>
+</html>

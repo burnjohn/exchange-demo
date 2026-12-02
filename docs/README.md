@@ -12,6 +12,8 @@ where everything else lives and when to read it.
 | [product/user-scenarios.md](product/user-scenarios.md) | You write a spec, a test or a demo script; scenarios are referenced as `UC-NN` |
 | [architecture/target-architecture.md](architecture/target-architecture.md) | You decide where code goes: the three parts, the onion layers, modules, the actor resolver, frontend and database layout |
 | [specs/2026-12-02-migration-to-target-architecture.md](specs/2026-12-02-migration-to-target-architecture.md) | You work on the refactoring: steps R0–R8, their order, acceptance criteria and which numbers may change |
+| [specs/2026-12-02-financial-report-redesign.md](specs/2026-12-02-financial-report-redesign.md) | You build the redesigned financial report and cabinets (after R6): slices S1–S5, acceptance criteria, report shapes, assumptions A1–A8 |
+| [design/financial-report-views.md](design/financial-report-views.md), [design/company-drilldown.md](design/company-drilldown.md) | You need why a screen shows what it shows: questions, numbers, visibility, concepts, exact UI copy |
 | [process/workflow.md](process/workflow.md) | You run any task: stages, agents, gates, `verify.sh`, `ship.sh`, `/goal`, `backlog.md`, `DECISIONS.md` |
 | [specs/_template.md](specs/_template.md), [plans/_template.md](plans/_template.md) | You write a spec or a plan |
 

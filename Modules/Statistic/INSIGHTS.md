@@ -16,6 +16,15 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-02 — "Gross Profit %" / "Net Profit %" are period-over-period growth, and "margin" has three formulas
+`profit_percent` and `netProfit_percent` are written by `StatisticGroupedByDateTransformer::transform()` (~lines 85–95)
+as `(cur − prev) / prev × 100` per period, with 100 when prev = 0; the UI labels them "%" next to profit
+(`FinancialReportAll.vue` fields), so they read as a percentage of spend. Margin differs by source: transformer
+`marginAverage` = `profitTotal / dspSpendTotal` (gross), SQL `margin` in `PlatformStatistics` = `(gross + SWYM margin)
+/ dspSpend` (adds SWYM while `netProfit` subtracts it), Total row = average of row margins. `…Average` divides by
+periods with profit > 0, not all periods. Do not reuse any of these as "margin" or "average" without naming which;
+open question Q3 in `docs/design/financial-report-views.md`.
+
 ### 2026-12-02 — UI requests almost never reach the monthly, yearly or raw tables
 `PlatformStatisticRepository::getQuery()` checks the endpoint hourly table first, and that table maps nearly every
 column, `netProfit` and `date`/`dateWeek`/`dateMonth` included. All three tabs' requests (except Profit By, which
