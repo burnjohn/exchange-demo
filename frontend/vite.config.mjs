@@ -14,7 +14,7 @@ export default defineConfig({
             },
         }),
     ],
-    publicDir: 'legacy/public',
+    publicDir: 'public',
     build: {
         outDir: 'dist',
         emptyOutDir: true,
@@ -31,8 +31,8 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            // Legacy code imports "@/js/..." and "@/sass/...".
-            '@': path.resolve(__dirname, 'legacy'),
+            // "@/..." is frontend/src.
+            '@': path.resolve(__dirname, 'src'),
         },
     },
 });

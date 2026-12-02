@@ -7,7 +7,10 @@ export const API_BASE = '/api/v1';
 export const http = axios.create({ baseURL: API_BASE });
 
 http.interceptors.request.use((config) => {
-    Object.entries(actorHeaders()).forEach(([name, value]) => config.headers.set(name, value));
+    // A call may name its own actor (the persona switcher lists companies as the exchange); otherwise the current one acts.
+    if (!config.headers.has('X-Persona')) {
+        Object.entries(actorHeaders()).forEach(([name, value]) => config.headers.set(name, value));
+    }
     return config;
 });
 

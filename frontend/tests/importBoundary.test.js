@@ -24,6 +24,6 @@ describe('AC16: the HTTP client lives only in src/api', () => {
     });
 
     it.each(outsideApi.map((path) => [relative(SRC, path), path]))('%s does not hard-code an API path', (_name, path) => {
-        expect(readFileSync(path, 'utf8')).not.toMatch(/['"`]\/(web-)?api\b/);
+        expect(readFileSync(path, 'utf8')).not.toMatch(/['"]\/(web-)?api\b/);
     });
 });

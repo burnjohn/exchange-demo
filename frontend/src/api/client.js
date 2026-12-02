@@ -37,10 +37,12 @@ export async function getMe() {
 
 /**
  * @param {string} name  `ssp-companies`, `managers`, `countries`, ...
+ * @param {boolean} [asExchange]  list as the exchange whatever persona is active (the demo persona switcher only)
  * @returns {Promise<any>}
  */
-export async function getReference(name) {
-    return (await http.get(`/reference/${encodeURIComponent(name)}`)).data;
+export async function getReference(name, asExchange = false) {
+    const headers = asExchange ? { 'X-Persona': 'exchange' } : {};
+    return (await http.get(`/reference/${encodeURIComponent(name)}`, { headers })).data;
 }
 
 export async function listCompanyLinks() {

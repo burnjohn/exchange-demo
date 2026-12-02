@@ -16,7 +16,7 @@
         @extend %svg-size;
         cursor: pointer;
 
-        :deep(svg) {
+        svg {
             @extend %svg-size;
         }
     }
@@ -37,12 +37,12 @@
         }
 
         .button-generate button,
-        :deep(.multiselect .multiselect__tags) {
+        .multiselect .multiselect__tags {
             min-height: 35px;
         }
     }
 
-    :deep(table.b-table) {
+    table.b-table {
         table-layout: fixed;
         & > thead > tr > th,
         & > tbody > tr > td {
@@ -72,6 +72,6 @@
         width: 200px;
     }
 }
-:deep(.multiselect__tags-wrap) {
+.multiselect__tags-wrap {
     max-height: 110px;
 }

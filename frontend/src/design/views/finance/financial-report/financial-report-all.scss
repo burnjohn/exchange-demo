@@ -14,19 +14,19 @@
     flex-direction: row;
     padding-bottom: 25px;
     flex-wrap: wrap;
-    :deep(.multiselect__input) {
+    .multiselect__input {
         display: block;
         background: transparent;
 
     }
-    :deep(.multiselect--active) {
+    .multiselect--active {
         .multiselect__input {
             display: inline;
             width: auto !important;
             padding: 0 !important;
         }
     }
-    :deep(.multiselect__select) {
+    .multiselect__select {
         z-index: 1;
         width: 24px;
     }
@@ -147,7 +147,7 @@
         }
     }
 }
-:deep(table.table.b-table) {
+table.table.b-table {
     &.finance-report-table {
         min-width: 1100px;
         border-collapse: separate;
@@ -351,7 +351,7 @@
     }
 }
 
-:deep(.multiselect__tags-wrap) {
+.multiselect__tags-wrap {
     max-height: 110px;
 }
 
