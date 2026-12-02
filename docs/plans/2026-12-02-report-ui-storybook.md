@@ -3,7 +3,7 @@ spec: ../specs/2026-12-02-report-ui-storybook.md
 status: approved         # the person asked to plan and start implementing in one go (2026-12-02)
 date: 2026-12-02
 mode: big
-base: 9e16e90
+base: 094d7be
 ---
 
 # Plan: Report UI kit and screens in Storybook, on contract mocks
@@ -142,8 +142,8 @@ frontend/
     there (`docker compose run --rm ui-tests contract`), not in the `frontend` container. Use `ajv` +
     `ajv-formats` + `js-yaml`, already installed by L1 (if not, hand off: `package.json` is L1's).
   - Formulas live on the backend. View-model mappers only pick, sort and format what the response holds:
-    they never compute profit, margin or deltas a report does not return (deltas come from the
-    `comparison` request). `Number(...)` on string counters is fine.
+    they never compute profit, margin or any metric formula. The one arithmetic allowed is a percent change
+    between two values the response returned (Δ from `<metric>Comparison`, month to month in a table). `Number(...)` on string counters is fine.
   - The clock is injected (fixed "today" = 2026-12-02 in stories) so "Dec so far" (redesign AC-23) is stable.
 - **Tasks:**
   - T9 Report client: `src/api/reportClient.js` (`createReportClient(transport)`, `run(name, request)`

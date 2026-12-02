@@ -18,8 +18,8 @@ Format:
 
 ## docs/plans/2026-12-02-report-ui-storybook.md
 ### L0 contract
-- [ ] T1 contract.js: types, report/dimension/metric names, persona metric sets — AC-8, AC-9, AC-11 — check: docker compose exec -T frontend npx vitest run src/api
-- [ ] T2 viewModels.js + mocks/catalog.js — AC-8, AC-12, AC-14, AC-15 — check: same
+- [x] T1 contract.js: types, report/dimension/metric names, persona metric sets — AC-8, AC-9, AC-11 — check: docker compose exec -T frontend npx vitest run src/api
+- [x] T2 viewModels.js + mocks/catalog.js — AC-8, AC-12, AC-14, AC-15 — VERIFY OK scope=frontend full=0 (2026-12-03)
 ### L1 tooling
 - [ ] T3 Storybook 7.6 + bundled Archivo + smoke story + deps for later lanes — AC-1 — check: docker compose exec -T frontend npm run build-storybook -- --quiet
 - [ ] T4 ui-tests service, test runner with smoke + axe — AC-1, AC-2, AC-4 — check: docker compose run --rm ui-tests stories
