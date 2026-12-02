@@ -14,8 +14,8 @@ use Modules\Statistic\Http\Controllers\StatisticController;
 | SPA API
 |--------------------------------------------------------------------------
 |
-| Prefixed with "web-api" in bootstrap/app.php. The frontend resolves URLs by route names
-| from resources/js/routes.json, regenerate it with "php artisan routes:export" after changes.
+| Prefixed with "web-api" in bootstrap/app.php. The frontend keeps its own table of
+| these paths (frontend/legacy/js/route.js); there is no generated routes file.
 |
 */
 

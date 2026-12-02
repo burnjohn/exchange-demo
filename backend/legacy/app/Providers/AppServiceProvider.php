@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->loadMigrationsFrom(database_path('mysql'));
+
         DB::extend('clickhouse', function (array $config): ClickHouseConnection {
             return new ClickHouseConnection($config);
         });

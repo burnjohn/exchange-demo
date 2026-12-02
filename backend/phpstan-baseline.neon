@@ -4,136 +4,136 @@ parameters:
 			message: '#^Call to an undefined method Tinderbox\\Clickhouse\\Client\:\:select\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Call to an undefined method Tinderbox\\Clickhouse\\Client\:\:streamRead\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Match expression does not handle remaining value\: non\-falsy\-string$#'
 			identifier: match.unhandled
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Method Modules\\Statistic\\Models\\Builder\:\:delete\(\) should return ClickHouseDB\\Statement but returns array\.$#'
 			identifier: return.type
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Parameter \#1 \$client of class Modules\\Statistic\\Models\\Builder constructor expects ClickHouseDB\\Client\|null, Tinderbox\\Clickhouse\\Client given\.$#'
 			identifier: argument.type
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Parameter \#1 \$queries of method Tinderbox\\Clickhouse\\Client\:\:write\(\) expects array, string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Property Tinderbox\\ClickhouseBuilder\\Query\\Builder\:\:\$client \(Tinderbox\\Clickhouse\\Client\) does not accept ClickHouseDB\\Client\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Return type \(ClickHouseDB\\Statement\) of method Modules\\Statistic\\Models\\Builder\:\:delete\(\) should be compatible with return type \(bool\) of method Tinderbox\\ClickhouseBuilder\\Query\\Builder\:\:delete\(\)$#'
 			identifier: method.childReturnType
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Return type \(ClickHouseDB\\Statement\) of method Modules\\Statistic\\Models\\Builder\:\:get\(\) should be compatible with return type \(iterable\<Tinderbox\\Clickhouse\\Query\\Result\>&Tinderbox\\Clickhouse\\Query\\Result\) of method Tinderbox\\ClickhouseBuilder\\Query\\Builder\:\:get\(\)$#'
 			identifier: method.childReturnType
 			count: 1
-			path: Modules/Statistic/Models/Builder.php
+			path: legacy/Modules/Statistic/Models/Builder.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\ClickHouseBaseModel does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/ClickHouseBaseModel.php
+			path: legacy/Modules/Statistic/Models/ClickHouseBaseModel.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasEvents requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\ClickHouseBaseModel does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/ClickHouseBaseModel.php
+			path: legacy/Modules/Statistic/Models/ClickHouseBaseModel.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatistics does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatistics.php
+			path: legacy/Modules/Statistic/Models/PlatformStatistics.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasEvents requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatistics does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatistics.php
+			path: legacy/Modules/Statistic/Models/PlatformStatistics.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsEndpointHourly does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsEndpointHourly.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsEndpointHourly.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasEvents requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsEndpointHourly does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsEndpointHourly.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsEndpointHourly.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsMonthly does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsMonthly.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsMonthly.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasEvents requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsMonthly does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsMonthly.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsMonthly.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsProfitHistory does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsProfitHistory.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsProfitHistory.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasEvents requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsProfitHistory does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsProfitHistory.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsProfitHistory.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsYearly does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsYearly.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsYearly.php
 
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasEvents requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Modules\\Statistic\\Models\\PlatformStatisticsYearly does not\.$#'
 			identifier: class.missingExtends
 			count: 1
-			path: Modules/Statistic/Models/PlatformStatisticsYearly.php
+			path: legacy/Modules/Statistic/Models/PlatformStatisticsYearly.php
 
 		-
 			message: '#^Method Modules\\Statistic\\Transformers\\StatisticGroupedByDateTransformer\:\:transform\(\) should return Illuminate\\Pagination\\LengthAwarePaginator\<int, array\<int\|string, mixed\>\> but returns Illuminate\\Pagination\\LengthAwarePaginator\<int, array\>\.$#'
 			identifier: return.type
 			count: 1
-			path: Modules/Statistic/Transformers/StatisticGroupedByDateTransformer.php
+			path: legacy/Modules/Statistic/Transformers/StatisticGroupedByDateTransformer.php
 
 		-
 			message: '#^Method App\\Models\\User\:\:roles\(\) should return Illuminate\\Database\\Eloquent\\Casts\\Attribute\<array\<int, array\{name\: string\}\>, never\> but returns Illuminate\\Database\\Eloquent\\Casts\\Attribute\<array\{array\{name\: string\}\}, never\>\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Models/User.php
+			path: legacy/app/Models/User.php
