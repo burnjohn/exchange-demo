@@ -1,0 +1,515 @@
+openapi: 3.0.3
+info:
+  title: Exchange Financial Reporting API
+  version: 1.0.0
+  license:
+    name: Proprietary
+  description: |
+    HTTP API v1 between the Vue SPA and the Laravel backend. It is the only bridge between `frontend/` and
+    `backend/`. Human-readable companion: `docs/architecture/api-contract.md`.
+
+    Every request runs on behalf of an actor (persona + company). The actor is selected by the headers
+    `X-Persona` and `X-Company-Id`, honoured only while `DEMO_PERSONA_SWITCHER=true`. Without an actor the
+    answer is 401.
+
+    A report response has the same shape as the legacy endpoints it replaces (Laravel paginator envelope with
+    row objects in `data`), so numbers and bodies are byte-comparable with the golden snapshots.
+servers:
+  - url: /api/v1
+tags:
+  - name: reports
+    description: Named reports and their exports
+  - name: me
+    description: Current actor
+  - name: reference
+    description: Lists for filter controls
+  - name: companies
+    description: Company identity, links and suggestions
+security:
+  - persona: []
+paths:
+  /reports/{name}:
+    post:
+      tags: [reports]
+      operationId: runReport
+      summary: Run a named report
+      description: |
+        Dimensions, metrics, filters and date group must be in the report's definition, otherwise 422.
+        For buyer and seller the result is always limited to the actor's company and exchange-only metrics
+        are rejected (422) or absent.
+      parameters:
+        - $ref: '#/components/parameters/ReportName'
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      responses:
+        '200':
+          description: Report page, legacy body shape
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /reports/{name}/export:
+    post:
+      tags: [reports]
+      operationId: exportReport
+      summary: Export a named report
+      description: |
+        Same request as `runReport` plus a file format. The file has exactly the rows and columns the same
+        request returns on screen, under the same access rules.
+      parameters:
+        - $ref: '#/components/parameters/ReportName'
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReportRequest'
+                - type: object
+                  properties:
+                    format:
+                      type: string
+                      enum: [csv, xlsx]
+                      default: csv
+      responses:
+        '200':
+          description: The report as a file
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /me:
+    get:
+      tags: [me]
+      operationId: getMe
+      summary: Current actor and capabilities
+      description: Capabilities only hide UI elements; the server enforces access on every request.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      responses:
+        '200':
+          description: The actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+  /reference/{name}:
+    get:
+      tags: [reference]
+      operationId: getReference
+      summary: Reference list for filters
+      description: |
+        Lists used by filter controls. `ssp-companies`, `dsp-companies` and `managers` are exchange-only: a
+        buyer or seller gets only their own company (companies) or 422 (managers).
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - ssp-companies
+              - dsp-companies
+              - ssp-integration-types
+              - dsp-integration-types
+              - managers
+              - countries
+              - country-groups
+              - company-statuses
+              - company-potentials
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      responses:
+        '200':
+          description: The list. Items are objects or scalars depending on the list, as in the legacy endpoints.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items: {}
+                  - $ref: '#/components/schemas/ReportPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /companies/links:
+    get:
+      tags: [companies]
+      operationId: listCompanyLinks
+      summary: Confirmed links between a supply and a demand account
+      description: Exchange only. Buyer and seller get 403.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      responses:
+        '200':
+          description: Links
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompanyLink'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [companies]
+      operationId: linkCompanyAccounts
+      summary: Confirm that a supply and a demand account are one company
+      description: |
+        Stores the link with its author and date. Exchange only. Unknown account ids, or accounts that already
+        belong to a linked company, give 422.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supplyAccountId, demandAccountId]
+              properties:
+                supplyAccountId:
+                  type: integer
+                demandAccountId:
+                  type: integer
+      responses:
+        '201':
+          description: The stored link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyLink'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /companies/link-suggestions:
+    get:
+      tags: [companies]
+      operationId: suggestCompanyLinks
+      summary: Suggested links by similarity of normalized names
+      description: Exchange only. Suggestions are not stored; confirm one through `linkCompanyAccounts`.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      responses:
+        '200':
+          description: Suggested pairs, best first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LinkSuggestion'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    persona:
+      type: apiKey
+      in: header
+      name: X-Persona
+      description: |
+        Demo persona switcher. Honoured only while `DEMO_PERSONA_SWITCHER=true`; otherwise the header is
+        ignored and the request gets 401. A future sign-in replaces it without changing this contract.
+  parameters:
+    ReportName:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [financial-overview, profit-by, arpc, platform-statistics, by-company]
+    PersonaHeader:
+      name: X-Persona
+      in: header
+      required: false
+      description: Persona of the actor. Missing or unknown value gives 401.
+      schema:
+        type: string
+        enum: [exchange, buyer, seller]
+    CompanyIdHeader:
+      name: X-Company-Id
+      in: header
+      required: false
+      description: Company the actor acts for. Required for buyer and seller, ignored for exchange.
+      schema:
+        type: integer
+  responses:
+    Unauthenticated:
+      description: No actor on the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: The persona may not use this endpoint
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Unknown report or reference name
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: |
+        A dimension, metric, filter, date group or value is not in the report's definition, or the persona may
+        not see it.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+  schemas:
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          description: Field path (`metrics.2`, `filters.0.name`) to its messages
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    ReportRequest:
+      type: object
+      required: [dateFrom, dateTo, dimensions, metrics]
+      additionalProperties: false
+      properties:
+        dateFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        dateTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        dateFromComparison:
+          type: string
+          nullable: true
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        dateToComparison:
+          type: string
+          nullable: true
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        comparison:
+          type: boolean
+          default: false
+        dimensions:
+          type: array
+          description: Dimension names allowed by the report definition (`dateMonth`, `dspCompanyName`, ...)
+          items:
+            type: string
+        metrics:
+          type: array
+          description: Metric names from the metric registry allowed by the report (`sspSpend`, `netProfit`, ...)
+          items:
+            type: string
+        filters:
+          type: array
+          description: Allow-listed filters of the report. Not a free-form column path.
+          items:
+            $ref: '#/components/schemas/Filter'
+        dateGroup:
+          type: string
+          nullable: true
+          enum: [day, month, year, history, null]
+        orderField:
+          type: string
+          nullable: true
+          description: A dimension or metric of this request
+        orderDirection:
+          type: string
+          nullable: true
+          enum: [asc, desc, null]
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        perPage:
+          type: integer
+          minimum: 1
+          default: 300000
+        cacheMinutes:
+          type: integer
+          default: 0
+    Filter:
+      type: object
+      required: [name, operator]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          description: Filter name from the report definition (for example `profit`, `potentialDsp`, `dspAccountManagerId`)
+        operator:
+          type: string
+          enum: ['=', '!=', '<', '<=', '>', '>=', LIKE, IN, NOT IN]
+        value:
+          description: Scalar or null, or an array for IN and NOT IN. Always bound as a parameter, never put into SQL text.
+    ReportPage:
+      type: object
+      description: Laravel paginator envelope, as returned by the legacy endpoints
+      required: [current_page, data, per_page, total]
+      properties:
+        current_page:
+          type: integer
+        data:
+          type: array
+          description: |
+            One object per row. Keys are the requested dimensions and metrics; with a date dimension and
+            several periods the metric keys are pivoted as `<period>__<metric>` (for example `2026-36__sspSpend`).
+            Counters may be strings, as in legacy.
+          items:
+            type: object
+            additionalProperties: true
+        first_page_url:
+          type: string
+        from:
+          type: integer
+          nullable: true
+        last_page:
+          type: integer
+        last_page_url:
+          type: string
+        links:
+          type: array
+          items:
+            type: object
+            properties:
+              url:
+                type: string
+                nullable: true
+              label:
+                type: string
+              page:
+                type: integer
+                nullable: true
+              active:
+                type: boolean
+        next_page_url:
+          type: string
+          nullable: true
+        path:
+          type: string
+        per_page:
+          type: integer
+        prev_page_url:
+          type: string
+          nullable: true
+        to:
+          type: integer
+          nullable: true
+        total:
+          type: integer
+    Me:
+      type: object
+      required: [persona, company, capabilities, personaSwitcherEnabled]
+      properties:
+        persona:
+          type: string
+          enum: [exchange, buyer, seller]
+        company:
+          type: object
+          nullable: true
+          description: Null for exchange
+          required: [id, name]
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        capabilities:
+          type: array
+          description: Report names the actor may run, plus feature flags such as `export` and `company-links`
+          items:
+            type: string
+        personaSwitcherEnabled:
+          type: boolean
+    CompanyLink:
+      type: object
+      required: [companyId, supplyAccountId, demandAccountId, linkedBy, linkedAt]
+      properties:
+        companyId:
+          type: integer
+        supplyAccountId:
+          type: integer
+        demandAccountId:
+          type: integer
+        linkedBy:
+          type: string
+          description: Author of the link (the actor's label)
+        linkedAt:
+          type: string
+          format: date-time
+    LinkSuggestion:
+      type: object
+      required: [supplyAccountId, supplyName, demandAccountId, demandName, score]
+      properties:
+        supplyAccountId:
+          type: integer
+        supplyName:
+          type: string
+        demandAccountId:
+          type: integer
+        demandName:
+          type: string
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
