@@ -1,6 +1,6 @@
 ---
 spec: ../specs/2026-12-02-report-ui-storybook.md
-status: approved         # the person asked to plan and start implementing in one go (2026-12-02)
+status: done           # merged to main 2026-12-03 (c3793a3); kept because code comments link it
 date: 2026-12-02
 mode: big
 base: d967f05   # main after R1–R8, merged in 307fd9c; was 094d7be
