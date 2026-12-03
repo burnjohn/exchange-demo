@@ -50,7 +50,8 @@ Everything runs in Docker. Start with `make up`; the UI is at http://localhost:8
 | `make ui-tests` | Static Storybook build, then in the `ui-tests` container: every story (render, play, axe, reduced motion, offline) and the screen screenshots |
 | `make screens-update` | Rewrite the screenshot baselines in `ui/tests/ui/__screenshots__/` (review the PNGs in the PR) |
 | `scripts/verify.sh [--scope backend\|ui\|db] [--full]` | The one check for agents, pre-push and CI; ends with `VERIFY OK` (every scope first checks doc links; ui: Vitest, build, Storybook build, story checks, screenshots, traceability) |
-| `scripts/ship.sh --plan docs/plans/<plan>.md` | Verify, push, open the PR from the spec/plan/verify report, watch CI |
+| `scripts/ship.sh --plan docs/plans/<plan>.md` | Verify, push, open the PR from the spec/plan/verify report, watch CI when the repo has a workflow; ends with `SHIP OK` |
+| `scripts/run-cost.sh [<session-id>…]` | Cost of a run from the session transcripts, main session and subagents: tokens by class, API price, agents per type |
 
 Before saying "done", run `scripts/verify.sh` (`--full` before shipping) and show its last line. Only
 `VERIFY OK` counts; the script itself checks exit codes and that tests really ran.

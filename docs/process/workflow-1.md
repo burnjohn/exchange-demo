@@ -33,8 +33,8 @@ flowchart LR
 | Orchestration | main session, skill `/workflow-1` | — | — | dispatches agents, moves reports into files; writes nothing itself |
 | Spec | `wf1-spec-creator` | Opus | 6 | `docs/specs/YYYY-MM-DD-<slug>.md` |
 | Plan | `wf1-planner` | Opus | 7 | `docs/plans/YYYY-MM-DD-<slug>.md`, tasks in `backlog.md` |
-| Code | `wf1-implementer`, a new one per task | Sonnet | 8 | production code only |
-| Tests | `wf1-test-writer`, a new one per task | Sonnet | 6 | tests from the ACs, for code it did not write |
+| Code | `wf1-implementer`, a new one per task | Sonnet | 8 | production code only; narrow checks |
+| Tests | `wf1-test-writer`, a new one per task | Sonnet | 6 | tests from the ACs, for code it did not write; stories and screenshot baselines of a UI task |
 | Review | `wf1-reviewer` (code, architecture) + `wf1-verifier` (ACs) | Opus | 7 + 6 | `docs/plans/<plan>.review.md` |
 | Before push | `wf1-pr-self-review` | Opus | 6 | `docs/plans/<plan>.self-review.md`: GO / NO-GO |
 | Push and PR | `scripts/ship.sh` | — | — | PR, CI watch |
@@ -66,7 +66,9 @@ The README's "prompt hook with several agents" before push is an agent here, not
 
 ## Comparing a run
 
-Run the same feature through both, each on its own branch from the same base, with the same spec when you
-want to compare only stages 2–7. Then run `/workflow-retro` on each run and compare: tokens and cache writes,
+Run the same feature through both, each on its own branch from the same base and from the same approved
+spec: `/workflow-1 docs/specs/<spec>.md` starts at the plan stage. The runs, the budget and what is measured
+are in [the comparison spec](../specs/2026-12-03-workflow-comparison.md); the cost of a run comes from
+`scripts/run-cost.sh`. Then run `/workflow-retro` on each run and compare: tokens and cache writes,
 number of agents per stage, time to PR, review rounds and Must count, golden snapshots unchanged and 0
 regressions (the *How we decide* paragraph of [workshop-materials/README.md](../../workshop-materials/README.md)).

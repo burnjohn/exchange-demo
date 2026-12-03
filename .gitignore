@@ -14,3 +14,4 @@ node_modules
 /ui/dist
 *.sqlite*
 /backend/.deptrac.cache
+/.claude/worktrees/

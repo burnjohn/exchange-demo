@@ -49,6 +49,13 @@ a timeline entry.
 
 ## Step 2 — totals and per-phase breakdown
 
+**The run total comes from `scripts/run-cost.sh <session-id>…`, not from the dispatches' `usage` blocks:**
+it reads the transcripts of the main session and of every subagent and prints tokens by class (input,
+cache write 5m / 1h, cache read, output), the API price and the agents per type. The `usage` blocks cover
+subagents only, and a pipeline that works in the main session would look free. Put the script's table into
+the retro and its `RUN COST` line into `run.json`. If the script cannot find the session, the total is
+`not reported`. Use the dispatches' `usage` only for the per-dispatch timeline of Step 1.
+
 Sum `subagent_tokens` across the whole run for a session total. Group
 dispatches into phases (e.g. one phase per agent, or per named stage in the
 pipeline) and produce a per-phase token/tool-use/duration table.
