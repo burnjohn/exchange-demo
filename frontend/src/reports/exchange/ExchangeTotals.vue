@@ -115,7 +115,8 @@ const { model, filters, reload, expand } = useExchangeTotals(
 const selectedId = ref(props.selected);
 const expandedId = ref(null);
 const showAll = ref(false);
-const panel = useCompanyPanel(selectedId);
+// The panel shares the table's filters, so it shows the company for the period the table shows.
+const panel = useCompanyPanel(selectedId, filters);
 const cabinetHref = cabinetHrefOf(useActor());
 
 const ready = computed(() => model.value.status.state === 'ready');
@@ -144,7 +145,8 @@ async function toggleEndpoints(id) {
     const row = model.value.rows.find((r) => r.id === id);
     if (row && row.endpoints) return;
     try {
-        await expand(id);
+        // false: the rows were reloaded (filters changed) before the endpoints came back, so they were dropped.
+        if (!(await expand(id)) && expandedId.value === id) expandedId.value = null;
     } catch {
         // No endpoint rows for this company: collapse instead of "Loading endpoints…" for ever.
         if (expandedId.value === id) expandedId.value = null;

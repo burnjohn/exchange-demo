@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Store composables: state per transport scenario, persona and company from the injected actor (spec AC-14, AC-15).
-import Vue, { defineComponent, h, nextTick } from 'vue';
+import Vue, { defineComponent, h, nextTick, ref } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { fixedClock, provideActor } from '../access/actor.js';
 import { provideTransport } from '../api/reportClient.js';
@@ -114,5 +114,82 @@ describe('store composables (spec AC-14, AC-15)', () => {
         expect(store.model.value.metric).toBe('sspSpend');
         expect(store.model.value.rows[0].name).toBe('BlueOrbit Media');
         destroy();
+    });
+
+    describe('the panel and the endpoint rows follow the Totals filters (review R1 #3)', () => {
+        /** The mock transport, recording every request; endpoint requests wait for `release()` when held. */
+        function recordingTransport() {
+            const mock = createMockTransport();
+            const log = [];
+            const held = [];
+            let hold = false;
+            return {
+                log,
+                hold: () => { hold = true; },
+                release: () => { hold = false; held.splice(0).forEach((go) => go()); },
+                run(name, request, actor) {
+                    log.push(request);
+                    const isEndpoints = (request.dimensions || []).includes('endpointId');
+                    if (!hold || !isEndpoints) return mock.run(name, request, actor);
+                    return new Promise((resolve, reject) => held.push(() => mock.run(name, request, actor).then(resolve, reject)));
+                },
+            };
+        }
+
+        it('the panel loads the period the table shows, and reloads when it changes', async () => {
+            const transport = recordingTransport();
+            const { store, destroy } = mountStore(() => {
+                const totals = useExchangeTotals();
+                return { totals, panel: useCompanyPanel(ref(2), totals.filters) };
+            }, { transport });
+            await settle();
+            expect(store.panel.model.value.status).toMatchObject({ state: 'ready', periodLabel: 'Sep–Nov 2026' });
+            transport.log.length = 0;
+            store.totals.filters.period = 'last-6-months';
+            await settle();
+            // No panel fixture for Jun–Nov: the mock answers 404, so the last good panel stays, marked stale.
+            expect(store.panel.model.value.status).toMatchObject({ state: 'error', stale: true });
+            const panelRequests = transport.log.filter((r) => (r.filters || []).some((f) => f.name === 'companyId'));
+            // The period requests ask for Jun–Nov, none for Sep–Nov (the 12-month chart always asks for 12 months).
+            expect(panelRequests.some((r) => r.dateFrom === '2026-06-01')).toBe(true);
+            expect(panelRequests.some((r) => r.dateFrom === '2026-09-01')).toBe(false);
+            destroy();
+        });
+
+        it('a panel opened after a period change asks for that period', async () => {
+            const transport = recordingTransport();
+            const selected = ref(null);
+            const { store, destroy } = mountStore(() => {
+                const totals = useExchangeTotals();
+                return { totals, panel: useCompanyPanel(selected, totals.filters) };
+            }, { transport });
+            await settle();
+            store.totals.filters.period = 'last-6-months';
+            await settle();
+            selected.value = 2;
+            await settle();
+            expect(store.panel.model.value.status).toMatchObject({ state: 'error', periodLabel: 'Jun–Nov 2026' });
+            const panelRequests = transport.log.filter((r) => (r.filters || []).some((f) => f.name === 'companyId'));
+            expect(panelRequests.some((r) => r.dateFrom === '2026-06-01')).toBe(true);
+            expect(panelRequests.some((r) => r.dateFrom === '2026-09-01')).toBe(false);
+            destroy();
+        });
+
+        it('endpoints that come back after the filters changed are dropped (latest wins)', async () => {
+            const transport = recordingTransport();
+            const { store, destroy } = mountStore(() => useExchangeTotals({ showLossMaking: true }), { transport });
+            await settle();
+            transport.hold();
+            const expanding = store.expand(2);
+            store.filters.showLossMaking = false;
+            await settle();
+            expect(store.model.value.status.state).toBe('ready');
+            transport.release();
+            await expect(expanding).resolves.toBe(false);
+            expect(store.model.value.rows.find((r) => r.id === 2).endpoints).toBeNull();
+            await expect(store.expand(2)).resolves.toBe(true);
+            expect(store.model.value.rows.find((r) => r.id === 2).endpoints).toHaveLength(3);
+            destroy();
+        });
     });
 });
