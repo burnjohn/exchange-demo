@@ -8,6 +8,7 @@
 #                     story (render + play, axe, reduced motion, offline), screen screenshots, traceability
 #   --scope db        database/tests (schema, seed) + Golden tests (they read the schema and the seed)
 #   no scope          all of the above
+#   every scope       first scripts/check-doc-links.sh (relative links in markdown point at existing files)
 #   --full            everything + golden snapshots + owned paths (with --plan)
 #
 # Runs inside the Docker stack (`make up`); the browser checks start the test-only `ui-tests` service. The last line is `VERIFY OK …` only when every step passed and
@@ -54,6 +55,9 @@ tests() {
   grep -Eq 'Tests:.*(failed|incomplete|risky)' <<<"$out" && fail "tests $suite have failed, incomplete or risky tests"
   return 0
 }
+
+# Docs first: needs no containers, so a broken relative link fails fast in every scope.
+step "doc links" "$ROOT/scripts/check-doc-links.sh"
 
 "${EXEC[@]}" backend true >/dev/null 2>&1 || fail "the Docker stack is not running; start it with make up"
 
