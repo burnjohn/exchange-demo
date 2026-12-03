@@ -1,6 +1,6 @@
-# Review: What changed vs the same period last year
+# Review: What changed vs the same period last year, round 1
 
-## Round 1/3 — 2026-12-03 — FIX NEEDED (0 Must, 3 Should, 4 Consider)
+2026-12-03 — 0 Must, 3 Should, 4 Consider.
 
 Checked: the whole diff from 3d2fd19 (PNGs listed only), contracts, tests, stories, L3 fixes; owned paths OK
 (165 files); verify output all green; golden: only `company-changes.json` +1 line (`"compare": "previous"`) and
@@ -34,7 +34,11 @@ the new `company-changes-year.json`; baselines untouched.
 Architecture and security: clean (pure Domain `YearAgoPeriod`; only the `StatisticsStore` port; no new SQL or
 metric expression; `compare` on an allow-list; 403 before validation; nothing exchange-only reaches buyer/seller).
 
-## Round 2/3 — 2026-12-03 — PASS
+Verdict: FIX NEEDED
+
+# Review: What changed vs the same period last year, round 2
+
+2026-12-03.
 
 Fix diff `b63a7da..b501836 -- ui/`; `tests/whatChanged.test.js` 13 passed; owned paths OK (168 files).
 
@@ -45,3 +49,5 @@ Fix diff `b63a7da..b501836 -- ui/`; `tests/whatChanged.test.js` 13 passed; owned
 | 3 | Should | fixed | `ui/src/mocks/README.md:81-82` matches `generate.mjs:397-458` |
 
 Findings 4–7 (Consider) stay open and go into the PR. No new findings. AC-5 and AC-10 now done; all 12 ACs done.
+
+Verdict: PASS
