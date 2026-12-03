@@ -16,6 +16,37 @@ Format:
 
 ## Open
 
+## docs/plans/2026-12-03-traffic-charts-v2.md
+### L0 contract
+- [ ] T1 OpenAPI: POST /reports/traffic, /reference/device-types, api-contract.md — AC-18, AC-26, AC-27 — check: docker compose exec -T backend php artisan test --compact --filter=ReportRequestValidation
+- [ ] T2 contract.js: report name, per-persona request fields, device-types — AC-23, AC-26 — check: docker compose exec -T ui npx vitest run tests/contract/names.contract.test.js
+- [ ] T3 traffic fixtures + catalog + invariants — AC-8, AC-16, AC-17, AC-24, AC-27 — check: docker compose exec -T ui npx vitest run tests/fixtures/traffic.test.js && docker compose run --rm ui-tests contract
+### L1 database
+- [ ] T4 demo slices: impressions ≤ wins ≤ bids — AC-29 — check: docker compose exec -T backend php artisan test --compact --filter=SeedCasesTest
+- [ ] T5 demo slices: 2–5 countries per seller, more than 8 overall — AC-29 — check: --filter=SeedCasesTest
+- [ ] T6 demo device mix, every heatmap cell, slices add up; goldens untouched — AC-29, AC-30 — check: --filter=SeedCasesTest; make golden; scripts/verify.sh --scope db
+### L2 backend
+- [ ] T7 wins metric in the registry, compiled per table — AC-28 — check: --filter='MetricParity|MetricRegistry'
+- [ ] T8 Domain Traffic: steps per side, weekday counts, top 8 + Other, top-5, device names — AC-8, AC-13, AC-16, AC-18, AC-22 — check: --filter=TrafficTest
+- [ ] T9 traffic statistics: allow-listed weekday/hour/country/deviceType, table pinned — AC-13, AC-17 — check: --filter=TrafficStatisticsTest
+- [ ] T10 RunTraffic: actor scope, previous period, partial, concentration — AC-4, AC-10, AC-20, AC-21, AC-24 — check: --filter='Traffic(Test|Reconciliation)'
+- [ ] T11 TrafficHttpRequest + controller + route; 422; forbidden-key scan — AC-26, AC-27 — check: --filter=TrafficAccessTest
+- [ ] T12 reference list device-types — AC-18 — check: --filter=ReferenceScopeTest
+- [ ] T13 OpenAPI response cases for traffic — AC-26, AC-27 — check: --filter=OpenApiResponseTest
+- [ ] T14 four new golden snapshots, none existing changed — AC-30 — check: make golden-update; git status shows only traffic-*.json; make golden
+- [ ] T15 backend docs; verify backend — check: scripts/verify.sh --scope backend
+### L3 frontend
+- [ ] T16 reports/traffic.js helpers — AC-9, AC-10, AC-11, AC-14, AC-17, AC-19 — check: docker compose exec -T ui npx vitest run src/reports/traffic.test.js
+- [ ] T17 kit FunnelChart + stories — AC-8, AC-9, AC-10, AC-25 — check: vitest src/components/FunnelChart; make storybook-build
+- [ ] T18 kit HourHeatmap + stories — AC-12, AC-13, AC-14, AC-15, AC-25 — check: vitest src/components/HourHeatmap; make storybook-build
+- [ ] T19 kit RankedBars + concentration card — AC-16, AC-17, AC-20, AC-22, AC-25 — check: vitest src/components/RankedBars; make storybook-build
+- [ ] T20 useTraffic store + URL state — AC-23, AC-24 — check: vitest src/stores/useTraffic.test.js tests/urlState.test.js tests/reportRequests.snapshot.test.js
+- [ ] T21 exchange screen Traffic, route, nav, filters, states — AC-1, AC-2, AC-3, AC-24 — check: vitest tests/router.test.js
+- [ ] T22 CompanyPanel link to Traffic — AC-5 — check: vitest src/components/CompanyPanel
+- [ ] T23 "Your traffic" in SideCabinet — AC-6 — check: vitest tests/access.test.js
+- [ ] T24 BothCabinet side switch — AC-7, AC-23 — check: vitest tests/access.test.js; story runner
+- [ ] T25 UI docs, traceability, screenshot baselines — check: scripts/verify.sh --scope ui
+
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0
