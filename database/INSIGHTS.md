@@ -20,6 +20,12 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Tool and library notes
 
+### 2026-12-03 — The migration spec says name-keyed dictionaries stay; the SQL has none
+`docs/specs/2026-12-02-migration-to-target-architecture.md` (R8 row) says `sa_ssp_company` / `sa_dsp_company` stay
+because settings reference accounts by name. `database/clickhouse/01_dictionaries.sql` defines no such dictionary and
+`2026_12_02_000004_add_account_id_to_settings_tables.php` drops `company_name` from the settings tables. Trust the
+SQL and `database/docs/architecture/data-model.md`; the spec row is stale.
+
 ## Open questions
 
 ### 2026-12-02 — The seed has no company on both sides, though the scenarios name one

@@ -70,4 +70,8 @@ once and the count is approximate. ARPC divides by it.
 Without `--no-reload` the served child process only gets a passthrough list (APP_ENV, PATH, …); everything else comes from
 `.env`. `DEMO_PERSONA_SWITCHER` set in the environment is then off and every request is 401.
 
+### 2026-12-03 — Metric visibility names in the code differ from the old architecture docs
+`Domain/Reporting/MetricVisibility.php` has `everyone`, `buyer-side`, `seller-side`, `exchange-only`; the earlier
+target-architecture text said `public`, `own-side`, `exchange-only`. Search the code names.
+
 ## Open questions
