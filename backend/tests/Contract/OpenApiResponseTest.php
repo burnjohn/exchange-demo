@@ -43,6 +43,19 @@ class OpenApiResponseTest extends TestCase
         }
     }
 
+    public function test_me_company_lists_its_sides(): void
+    {
+        $buyer = $this->getJson('/api/v1/me', $this->asBuyer($this->apex));
+        $this->assertConforms('/me', 'get', $buyer);
+        $this->assertSame(['buyer'], $buyer->json('company.sides'));
+
+        $seller = $this->getJson('/api/v1/me', $this->asSeller($this->sky));
+        $this->assertConforms('/me', 'get', $seller);
+        $this->assertSame(['seller'], $seller->json('company.sides'));
+
+        $this->assertNull($this->getJson('/api/v1/me', $this->asExchange())->json('company'));
+    }
+
     public function test_401_has_the_error_shape(): void
     {
         $this->assertConforms('/me', 'get', $this->getJson('/api/v1/me'));

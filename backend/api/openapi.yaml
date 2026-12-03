@@ -28,6 +28,86 @@ tags:
 security:
   - persona: []
 paths:
+  /reports/by-company:
+    post:
+      tags: [reports]
+      operationId: runByCompanyReport
+      summary: Run the by-company report
+      description: |
+        One row per company, built from per-account sums (a company is its accounts linked by id; names are
+        labels). A concrete path of `runReport` with a narrower request: the dimensions, metrics, filters and
+        date groups below are the whole allow-list, anything else is 422 (never stripped). With no dimension
+        the answer is the total over all deals. `comparison: true` adds `<metric>Comparison` (the previous
+        period of the same length) to every row. With a date dimension and several periods the metrics are
+        pivoted as `<period>__<metric>`.
+
+        **Totals.** The Total of a no-dimension request ignores the loss-making filter; a company table
+        with the filter shows fewer rows than the Total adds up to. Percentages in a Total come from sums.
+
+        **Access.** Exchange may request everything. Buyer and seller run the report as the actor's own
+        company (the company comes from the actor, never from the request): a buyer may request only the
+        metrics `dspSpend`, `impressions`, `ecpmDsp`, a seller only `sspSpend`, `impressions`, `ecpmSsp`,
+        both with no dimension or with `dateMonth`, and no filters. Anything else (profit, net profit,
+        margin, share, the other side, companies, endpoints, counterparts, managers) is 422. A company that
+        has both sides (`Me.company.sides`) may also request `netBoughtSold` (its own sold minus bought) as
+        buyer or seller. Pass-through accounts have no cabinet.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ByCompanyRequest'
+      responses:
+        '200':
+          description: Report page, legacy body shape
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /reports/company-changes:
+    post:
+      tags: [reports]
+      operationId: runCompanyChanges
+      summary: What changed vs the previous period (exchange only)
+      description: |
+        Compares every company's net profit with its own value in the previous period of the same length and
+        lists the companies that turned loss-making, stopped trading, dropped, are new or grew. Numbers are
+        the by-company per-account sums of both windows, so a company's figures equal its row in
+        `by-company` for the same period. Thresholds for `dropped` and `grew`: at least 3 % **and** at least
+        $1,000. A period that ends today cuts the previous period to the same number of days. Companies are
+        compared as one company using today's links for both periods.
+
+        Exchange only: a buyer or seller gets 403 (not 422). The response carries no copy; the sentence of an
+        item is built by the client from its fields.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyChangesRequest'
+      responses:
+        '200':
+          description: The changes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyChanges'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /reports/{name}:
     post:
       tags: [reports]
@@ -369,7 +449,7 @@ components:
         dateGroup:
           type: string
           nullable: true
-          enum: [day, month, year, history, null]
+          enum: [day, week, month, year, history, null]
         orderField:
           type: string
           nullable: true
@@ -389,6 +469,240 @@ components:
         cacheMinutes:
           type: integer
           default: 0
+    ByCompanyRequest:
+      type: object
+      description: |
+        `ReportRequest` narrowed to the by-company allow-list. The date group `week` pivots as `YYYY-Www`
+        periods, `month` as `YYYY-MM`, `day` as `YYYY-MM-DD`.
+      required: [dateFrom, dateTo, dimensions, metrics]
+      additionalProperties: false
+      properties:
+        dateFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        dateTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        dateFromComparison:
+          type: string
+          nullable: true
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        dateToComparison:
+          type: string
+          nullable: true
+          pattern: '^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$'
+        comparison:
+          type: boolean
+          default: false
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ByCompanyDimension'
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/ByCompanyMetric'
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ByCompanyFilter'
+        dateGroup:
+          type: string
+          nullable: true
+          enum: [day, week, month, null]
+        orderField:
+          type: string
+          nullable: true
+          description: A dimension or metric of this request
+        orderDirection:
+          type: string
+          nullable: true
+          enum: [asc, desc, null]
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        perPage:
+          type: integer
+          minimum: 1
+          default: 300000
+        cacheMinutes:
+          type: integer
+          default: 0
+    ByCompanyDimension:
+      type: string
+      description: |
+        `companySides` is `buyer`, `seller` or `buyer,seller`. `side` and `endpointSide` are `buyer` or
+        `seller`. `companyId` is the company's id, never its name. `counterpartCompanyId` and
+        `counterpartCompanyName` list the other side of the deals, a company's own traffic excluded.
+      enum:
+        - dateMonth
+        - dateWeek
+        - date
+        - companyId
+        - companyName
+        - companySides
+        - side
+        - endpointId
+        - endpointSide
+        - endpointRegion
+        - endpointProtocol
+        - counterpartCompanyId
+        - counterpartCompanyName
+    ByCompanyMetric:
+      type: string
+      description: |
+        `sspSpend` = sold (what sellers were paid), `dspSpend` = bought (what buyers spent), `profit` = gross,
+        `netProfitDeduction` = `profit` − `netProfit`, `netBoughtSold` = `dspSpend` − `sspSpend`. A side the
+        company does not have is null, never 0.
+      enum:
+        - sspSpend
+        - dspSpend
+        - profit
+        - netProfit
+        - netProfitDeduction
+        - margin
+        - netBoughtSold
+        - impressions
+        - ecpmDsp
+        - ecpmSsp
+    ByCompanyFilter:
+      type: object
+      required: [name, operator]
+      additionalProperties: false
+      description: |
+        `netProfit` with `>` and 0 hides loss-making companies, `accountManagerId` limits to one manager's
+        companies, `companyId` selects one company (the drill-down), `side` is `buyer` or `seller`. Exchange only.
+      properties:
+        name:
+          type: string
+          enum: [netProfit, accountManagerId, companyId, side]
+        operator:
+          type: string
+          enum: ['=', '!=', '<', '<=', '>', '>=', IN, NOT IN]
+        value:
+          description: Scalar, or an array for IN and NOT IN. Always bound as a parameter, never put into SQL text.
+    CompanyChangeKind:
+      type: string
+      enum: [loss, stopped, dropped, new, grew]
+    CompanyChangesRequest:
+      type: object
+      required: [period]
+      additionalProperties: false
+      properties:
+        period:
+          type: object
+          required: [from, to]
+          additionalProperties: false
+          properties:
+            from:
+              type: string
+              format: date
+              pattern: '^\d{4}-\d{2}-\d{2}$'
+            to:
+              type: string
+              format: date
+              pattern: '^\d{4}-\d{2}-\d{2}$'
+        compare:
+          type: string
+          enum: [previous]
+          default: previous
+          description: The previous period of the same length. The only value for now.
+        manager:
+          type: integer
+          description: Account manager id; limits the list and the counts to that manager's companies
+        kind:
+          $ref: '#/components/schemas/CompanyChangeKind'
+    CompanyChanges:
+      type: object
+      required: [previousPeriod, counts, items]
+      properties:
+        previousPeriod:
+          type: object
+          required: [from, to, hasData]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+              description: Cut to the same number of days as the period when the period ends today
+            hasData:
+              type: boolean
+              description: False when the previous period has no deals; then only `new` and `loss` can be listed
+        counts:
+          type: object
+          description: Items per kind for the period and manager, whatever `kind` was requested
+          required: [loss, stopped, dropped, new, grew]
+          properties:
+            loss:
+              type: integer
+              minimum: 0
+            stopped:
+              type: integer
+              minimum: 0
+            dropped:
+              type: integer
+              minimum: 0
+            new:
+              type: integer
+              minimum: 0
+            grew:
+              type: integer
+              minimum: 0
+        items:
+          type: array
+          description: |
+            Ordered by kind (loss, stopped, dropped, new, grew), inside a kind by the absolute change in
+            dollars, largest first, ties by company name. Only the requested `kind` when one is given.
+          items:
+            $ref: '#/components/schemas/CompanyChangeItem'
+    CompanyChangeItem:
+      type: object
+      required: [companyId, name, sides, kind, netProfit, netProfitPrevious, bought, boughtPrevious, sold, soldPrevious]
+      properties:
+        companyId:
+          type: integer
+        name:
+          type: string
+          description: A label; the id identifies the company
+        sides:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum: [buyer, seller]
+        kind:
+          $ref: '#/components/schemas/CompanyChangeKind'
+        netProfit:
+          type: number
+          description: Dollars, this period
+        netProfitPrevious:
+          type: number
+          description: Dollars, the previous period (0 for `new`)
+        bought:
+          type: number
+          nullable: true
+          description: This period's `dspSpend`; null when the company has no buyer side
+        boughtPrevious:
+          type: number
+          nullable: true
+        sold:
+          type: number
+          nullable: true
+          description: This period's `sspSpend`; null when the company has no seller side
+        soldPrevious:
+          type: number
+          nullable: true
+        firstDealOn:
+          type: string
+          format: date
+          description: The date of its first deal, only for `new`
+        lastDealOn:
+          type: string
+          format: date
+          description: The date of its last deal, only for `stopped`
     Filter:
       type: object
       required: [name, operator]
@@ -468,15 +782,24 @@ components:
           type: object
           nullable: true
           description: Null for exchange
-          required: [id, name]
+          required: [id, name, sides]
           properties:
             id:
               type: integer
             name:
               type: string
+            sides:
+              type: array
+              description: |
+                The sides this company trades on. Both entries = a both-sided company, which the UI shows as
+                the "both" cabinet; the UI never derives it from a URL.
+              minItems: 1
+              items:
+                type: string
+                enum: [buyer, seller]
         capabilities:
           type: array
-          description: Report names the actor may run, plus feature flags such as `export` and `company-links`
+          description: Report names the actor may run (`company-changes` for the exchange only), plus feature flags such as `export` and `company-links`
           items:
             type: string
         personaSwitcherEnabled:
