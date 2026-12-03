@@ -33,7 +33,7 @@ you need.
    touches data (`tests/Concerns/InteractsWithClickHouse.php`). It fails for the right reason.
 2. Write the code. Run the **narrow** check: the task's `--filter` command, not the whole suite.
 3. Red: fix and repeat, **at most 5 attempts**, then hand off as blocked.
-4. Green: run `scripts/verify.sh --scope <backend|frontend|db>`. On `VERIFY OK`, tick the task in
+4. Green: run `scripts/verify.sh --scope <backend|ui|db>`. On `VERIFY OK`, tick the task in
    `backlog.md` with that line and move to the next task.
 
 Long runs (`verify.sh --full`, the golden suite on its own, the full test suite) are the main session's

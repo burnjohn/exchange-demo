@@ -57,7 +57,7 @@ The look and content are fixed by the design canvas ([../design/canvas/](../desi
   all tokens, components and screens, with no backend, database or network running. _(observable: command in
   the README; smoke test loads every story)_
 - **AC-2.** The one check (`verify`) SHALL build Storybook and fail when a story fails to build or render.
-  _(observable: `scripts/verify.sh --scope frontend` ends `VERIFY OK`; a broken story makes it fail)_
+  _(observable: `scripts/verify.sh --scope ui` ends `VERIFY OK`; a broken story makes it fail)_
 - **AC-3.** The system SHALL produce a static Storybook build that can be opened without a dev environment.
   _(observable: CI artifact opens in a browser)_
 - **AC-4.** Every story SHALL pass an automated accessibility check with no serious or critical violations.

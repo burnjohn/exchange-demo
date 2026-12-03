@@ -76,3 +76,6 @@ seed needs more than 20 companies on one side or the demo needs a lower limit. O
 - 2026-12-03 A host-side `docker compose exec -T frontend npm run build-storybook` once hung for 10+ minutes with no
   build process inside the container. Kill the host `docker compose exec`, rebuild, and check `storybook-static`
   holds what you expect: `ui-tests` silently tests whatever build is on disk.
+- 2026-12-03 Renaming a compose service (here `frontend` → `ui`) leaves the old container running as an orphan that keeps
+  its ports (5173, 6006), even through `docker compose down`; the new service then fails with "port is already
+  allocated". `make up` / `make down` pass `--remove-orphans` for this (`Makefile`).

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-// Playwright runs from frontend/ (the config's directory); no import.meta: Playwright transpiles this file to CJS.
+// Playwright runs from ui/ (the config's directory); no import.meta: Playwright transpiles this file to CJS.
 const INDEX = resolve(process.cwd(), 'storybook-static/index.json');
 const VIEWPORTS = [
     { width: 1440, height: 900 },

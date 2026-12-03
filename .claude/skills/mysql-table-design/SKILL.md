@@ -12,7 +12,7 @@ statistics and reads this data through dictionaries keyed by id. Stack: `mysql:8
 (localhost:33306), Laravel migrations in `database/mysql/`, factories and seeders in `database/seed/` (all part of the
 separate `database/` part).
 
-Sections marked **Target** describe the model we are aiming for (target-architecture.md "Database",
+Sections marked **Target** describe the model we are aiming for (database/docs/architecture/overview.md,
 spec CMP-01..04). They are a description, not a migration plan: each step becomes its own feature spec.
 
 ## 1. Current schema in one table
@@ -169,7 +169,7 @@ How a MySQL table becomes a ClickHouse dictionary (`database/clickhouse/01_dicti
 
 ## 8. Seed requirements (the seed is part of the product)
 
-The demo seed must contain, and `database/tests` must check (DEMO-AC-3, target-architecture "The seed"):
+The demo seed must contain, and `database/tests` must check (DEMO-AC-3, database/docs/architecture/overview.md, "The seed is part of the product"):
 
 | Case | Why |
 |---|---|

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # One check for executors, the orchestrator, pre-push and CI (docs/process/workflow.md).
 #
-#   scripts/verify.sh [--scope backend|frontend|db] [--full] [--plan docs/plans/<plan>.md]
+#   scripts/verify.sh [--scope backend|ui|db] [--full] [--plan docs/plans/<plan>.md]
 #
 #   --scope backend   Pint, PHPStan, Unit + Feature + Architecture tests
-#   --scope frontend  Vitest tests, production build, static Storybook, then in the ui-tests container: every
+#   --scope ui        Vitest tests, production build, static Storybook, then in the ui-tests container: every
 #                     story (render + play, axe, reduced motion, offline), screen screenshots, traceability
 #   --scope db        database/tests (schema, seed) + Golden tests (they read the schema and the seed)
 #   no scope          all of the above
+#   every scope       first scripts/check-doc-links.sh (relative links in markdown point at existing files)
 #   --full            everything + golden snapshots + owned paths (with --plan)
 #
 # Runs inside the Docker stack (`make up`); the browser checks start the test-only `ui-tests` service. The last line is `VERIFY OK …` only when every step passed and
@@ -25,7 +26,7 @@ while [[ $# -gt 0 ]]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-case "$SCOPE" in ""|backend|frontend|db) ;; *) echo "unknown scope: $SCOPE" >&2; exit 2 ;; esac
+case "$SCOPE" in ""|backend|ui|db) ;; *) echo "unknown scope: $SCOPE" >&2; exit 2 ;; esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 2
@@ -54,6 +55,9 @@ tests() {
   grep -Eq 'Tests:.*(failed|incomplete|risky)' <<<"$out" && fail "tests $suite have failed, incomplete or risky tests"
   return 0
 }
+
+# Docs first: needs no containers, so a broken relative link fails fast in every scope.
+step "doc links" "$ROOT/scripts/check-doc-links.sh"
 
 "${EXEC[@]}" backend true >/dev/null 2>&1 || fail "the Docker stack is not running; start it with make up"
 
@@ -88,15 +92,15 @@ if want db; then
 fi
 
 # Vitest: a zero exit is not enough, at least one test must have passed and none failed.
-frontend_tests() {
+ui_unit_tests() {
   local out rc
-  echo "▶ frontend tests"
-  out="$("${EXEC[@]}" frontend npm test 2>&1)"
+  echo "▶ ui tests"
+  out="$("${EXEC[@]}" ui npm test 2>&1)"
   rc=$?
   echo "$out" | grep -E '^ *(Test Files|Tests) ' || echo "$out" | tail -n 15
-  [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "frontend tests (exit $rc)"; }
-  grep -Eq 'Tests +.*[1-9][0-9]* passed' <<<"$out" || fail "frontend tests reported no passed tests"
-  grep -Eq 'Tests +.*failed' <<<"$out" && fail "frontend tests have failed tests"
+  [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "ui tests (exit $rc)"; }
+  grep -Eq 'Tests +.*[1-9][0-9]* passed' <<<"$out" || fail "ui tests reported no passed tests"
+  grep -Eq 'Tests +.*failed' <<<"$out" && fail "ui tests have failed tests"
   return 0
 }
 
@@ -142,21 +146,21 @@ ui_trace() {
 
 TRACE_STRICT="${TRACE_STRICT:-1}"
 
-if want frontend; then
-  frontend_tests
-  echo "▶ frontend build"
-  # The build runs in the frontend container, which mounts only frontend/ (AC5); no generated routes file may exist.
-  [[ -z "$(find frontend -path frontend/node_modules -prune -o -name routes.json -print)" ]] || fail "frontend contains a routes.json"
-  out="$("${EXEC[@]}" frontend npm run build --silent 2>&1)"
+if want ui; then
+  ui_unit_tests
+  echo "▶ ui build"
+  # The build runs in the ui container, which mounts only ui/ (AC5); no generated routes file may exist.
+  [[ -z "$(find ui -path ui/node_modules -prune -o -name routes.json -print)" ]] || fail "ui contains a routes.json"
+  out="$("${EXEC[@]}" ui npm run build --silent 2>&1)"
   rc=$?
-  [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "frontend build (exit $rc)"; }
+  [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "ui build (exit $rc)"; }
   echo "$out" | grep -E '✓ built' || true
 
   echo "▶ build-storybook"
-  out="$("${EXEC[@]}" frontend npm run build-storybook -- --quiet 2>&1)"
+  out="$("${EXEC[@]}" ui npm run build-storybook -- --quiet 2>&1)"
   rc=$?
   [[ $rc -eq 0 ]] || { echo "$out" | tail -n 30; fail "build-storybook (exit $rc)"; }
-  n="$("${EXEC[@]}" frontend node -e 'const e=require("./storybook-static/index.json").entries;console.log(Object.values(e).filter(x=>x.type==="story").length)' 2>&1)"
+  n="$("${EXEC[@]}" ui node -e 'const e=require("./storybook-static/index.json").entries;console.log(Object.values(e).filter(x=>x.type==="story").length)' 2>&1)"
   [[ "$n" =~ ^[0-9]+$ && "$n" -gt 0 ]] || fail "storybook-static/index.json has no stories ($n)"
   echo "  stories built: $n"
 

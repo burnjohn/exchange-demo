@@ -31,7 +31,7 @@ You are the implementer for lane $LANE.
 - Spec: docs/plans/$SPEC (read the ACs your tasks name)
 - Plan: $PLAN (your lane block is below; read other parts only for the contracts)
 - Backlog: backlog.md (tick your tasks there and write your hand-off under your lane)
-- Check per task: the task's narrow command, then scripts/verify.sh --scope <backend|frontend|db>
+- Check per task: the task's narrow command, then scripts/verify.sh --scope <backend|ui|db>
 
 ## Your lane (from the plan)
 

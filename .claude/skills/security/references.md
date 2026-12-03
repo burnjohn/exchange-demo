@@ -54,6 +54,6 @@ The other pages were checked to exist and are listed for further reading.
 
 ## Project documents
 
-- `docs/architecture/target-architecture.md`: layers, actor and persona, checks
+- `backend/docs/architecture/overview.md`: layers, actor and persona; `docs/architecture/target-architecture.md`: checks
 - `docs/specs/abstract-project-spec.md`: CON-04, CON-05, ACC-01..06, EXP-01, DEMO-AC-2
 - `docs/product/personas.md`: what each persona never sees

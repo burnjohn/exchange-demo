@@ -45,7 +45,7 @@ The slices therefore do not add up to the report total, which breaks RPT-05 ("th
   rules, each with its own measure: Net Profit total on Financial Report, Profit total on Profit By.
   _(observable: both tabs use one shared, tested computation)_
 - **AC-6.** The frontend SHALL have an automated test command that runs as part of
-  `scripts/verify.sh --scope frontend`. _(observable: `VERIFY OK scope=frontend` shows the test run)_
+  `scripts/verify.sh --scope ui`. _(observable: `VERIFY OK scope=ui` shows the test run)_
 
 ## Numbers
 

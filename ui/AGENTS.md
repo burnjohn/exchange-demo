@@ -1,7 +1,11 @@
-# AGENTS.md — frontend (Vue 2.7 SPA)
+# AGENTS.md — ui (Vue 2.7 SPA)
 
 Vue 2.7 SPA: Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts, Vite 5. It talks to the backend only
 through `/api/v1` ([contract](../backend/api/openapi.yaml), [explained](../docs/architecture/api-contract.md)).
+Architecture (principles, the `src/` layout now vs target): [docs/architecture/overview.md](docs/architecture/overview.md).
+
+**Every document about this part** (its own `docs/`, the design, the redesign specs and plans, the product docs)
+is listed in [README.md → Documents about this module](README.md#documents-about-this-module).
 
 Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you touch what a persona sees.
 
@@ -33,10 +37,10 @@ Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you 
 
 | Command | What it does |
 |---|---|
-| `docker compose exec -T frontend npm test` | All frontend tests |
-| `docker compose exec -T frontend npx vitest run tests/urlState.test.js` | One file |
-| `docker compose exec -T frontend npm run build` | Production build |
-| `scripts/verify.sh --scope frontend` | Tests, then the build |
+| `docker compose exec -T ui npm test` | All frontend tests |
+| `docker compose exec -T ui npx vitest run tests/urlState.test.js` | One file |
+| `docker compose exec -T ui npm run build` | Production build |
+| `scripts/verify.sh --scope ui` | Tests, then the build |
 
 For UI changes also check at http://localhost:8080 (Vite dev server behind nginx).
 
@@ -85,20 +89,20 @@ They live beside the SPA above and are not routed yet; phase B of the redesign c
 ### Storybook checks
 
 Tests are Vitest (`*.test.js` next to the code, or under `tests/`). Browser checks run in the test-only
-`ui-tests` service (Playwright's Chromium needs glibc; the `frontend` container is alpine) against the static
+`ui-tests` service (Playwright's Chromium needs glibc; the `ui` container is alpine) against the static
 build in `storybook-static/`, so build it first.
 
 | Command | What it does |
 |---|---|
-| `docker compose exec -T frontend npm test` | All Vitest tests |
-| `docker compose exec -T frontend npx vitest run tests` | One folder or file |
+| `docker compose exec -T ui npm test` | All Vitest tests |
+| `docker compose exec -T ui npx vitest run tests` | One folder or file |
 | `make storybook` | Storybook dev server at http://localhost:6006 |
 | `make storybook-build` | Static Storybook in `storybook-static/` |
 | `docker compose run --rm ui-tests stories` | Every story: render + play, axe, offline, reduced motion |
 | `docker compose run --rm ui-tests screens [--update]` | Screen stories at 1440 / 1280 / 390 px vs baselines; `--update` rewrites them |
 | `docker compose run --rm ui-tests contract` | Contract test of the fixtures against `backend/api/openapi.yaml` |
 | `docker compose run --rm ui-tests trace` | Traceability (`-e TRACE_STRICT=1` fails on a missing AC) |
-| `scripts/verify.sh --scope frontend` | All of the above in order; ends `VERIFY OK` |
+| `scripts/verify.sh --scope ui` | All of the above in order; ends `VERIFY OK` |
 
 ### Gotchas
 
@@ -106,8 +110,8 @@ build in `storybook-static/`, so build it first.
   `playwright-core` is pinned through `overrides` to the version of the `ui-tests` image
   (`mcr.microsoft.com/playwright:v1.49.1-jammy`); upgrade the image, `@playwright/test` and the override together.
 - Screenshot baselines are made and compared only inside `ui-tests`. A baseline made on macOS never matches.
-- `ui-tests` mounts `frontend/` read-only (only `tests/ui/` is writable) and keeps its own `node_modules`
+- `ui-tests` mounts `ui/` read-only (only `tests/ui/` is writable) and keeps its own `node_modules`
   volume; it reinstalls when `package-lock.json` changes.
 - Vue 2 templates drop `<style>` tags: a story that needs CSS imports a `.css` file or a component with `<style>`.
-- Do not add mounts to the `frontend` service: `backend/tests/Architecture/LayoutTest.php` fails on anything
-  besides `./frontend` there.
+- Do not add mounts to the `ui` service: `backend/tests/Architecture/LayoutTest.php` fails on anything
+  besides `./ui` there.

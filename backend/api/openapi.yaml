@@ -5,7 +5,7 @@ info:
   license:
     name: Proprietary
   description: |
-    HTTP API v1 between the Vue SPA and the Laravel backend. It is the only bridge between `frontend/` and
+    HTTP API v1 between the Vue SPA and the Laravel backend. It is the only bridge between `ui/` and
     `backend/`. Human-readable companion: `docs/architecture/api-contract.md`.
 
     Every request runs on behalf of an actor (persona + company). The actor is selected by the headers

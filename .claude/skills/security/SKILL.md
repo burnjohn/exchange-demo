@@ -7,7 +7,7 @@ version: 1.0.0
 
 # Security: Laravel + ClickHouse + Vue SPA
 
-Guidance for `backend/` (Laravel 12, PHP 8.4, MySQL 8, ClickHouse 24.8) and `frontend/` (Vue 2.7). Quick
+Guidance for `backend/` (Laravel 12, PHP 8.4, MySQL 8, ClickHouse 24.8) and `ui/` (Vue 2.7). Quick
 checklists: [checklists.md](checklists.md). Unsafe/safe code pairs: [examples.md](examples.md). Verified
 sources: [references.md](references.md). Layer rules: [onion-architecture](../onion-architecture/SKILL.md).
 

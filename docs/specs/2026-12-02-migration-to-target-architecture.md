@@ -47,7 +47,7 @@ flowchart LR
 | Step | What it achieves | Behavior change | Status |
 |---|---|---|---|
 | **R0. Safety net** | Golden snapshots of every API response and export the UI produces, on a frozen seed | none | **done** (2026-12-02) |
-| **R1. Three parts** | `backend/`, `frontend/`, `database/` as separate parts with their own build and container | none | **done** (2026-12-02) |
+| **R1. Three parts** | `backend/`, `ui/`, `database/` as separate parts with their own build and container | none | **done** (2026-12-02) |
 | **R2. Onion skeleton** | `Domain`, `Application`, `Infrastructure`, `Presentation` layers with an automated layer check; legacy fenced off | none | **done** (2026-12-02) |
 | **R3. Metric registry** | Every metric defined once and compiled for every statistics table | only where a PDR says so | **done** (2026-12-02) |
 | **R4. Named reports** | Reports requested by name over a versioned API with an allow-list and an OpenAPI contract | new endpoints only | **done** (2026-12-02) |
@@ -84,12 +84,12 @@ sequential.
 **R1. Three parts**
 
 - **AC-7.** WHEN R1 is done, the backend, the frontend and the database definitions SHALL live in
-  `backend/`, `frontend/` and `database/`, each with its own dependency manifest and container.
-  _(observable: `composer.json` in `backend/`, `package.json` in `frontend/`; compose services per part)_
+  `backend/`, `ui/` and `database/`, each with its own dependency manifest and container.
+  _(observable: `composer.json` in `backend/`, `package.json` in `ui/`; compose services per part)_
 - **AC-8.** WHEN a person runs `make up` on a clean clone after R1, all three parts SHALL start and the UI
   SHALL be reachable on the same port as before. _(observable: manual check + NFR-03)_
 - **AC-9.** The frontend SHALL reach the backend only over HTTP, with no build-time dependency on backend
-  files. _(observable: `frontend/` builds without `backend/` present; the generated routes file is replaced
+  files. _(observable: `ui/` builds without `backend/` present; the generated routes file is replaced
   by a contract file or an API prefix)_
 
 **R2. Onion skeleton**
@@ -138,7 +138,7 @@ sequential.
 **R6. Frontend on the API**
 
 - **AC-24.** The frontend SHALL call the backend only through its API client module. _(observable: lint
-  rule on imports in `verify.sh --scope frontend`)_
+  rule on imports in `verify.sh --scope ui`)_
 - **AC-25.** WHEN a report page is added, it SHALL be a configuration over the shared report components.
   _(observable: no report-specific table or filter component)_
 - **AC-26.** All report parameters SHALL be in the URL, and opening the URL SHALL reproduce the report.

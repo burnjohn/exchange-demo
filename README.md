@@ -99,7 +99,7 @@ flowchart LR
   Company names, managers and statuses are resolved at query time through dictionaries that ClickHouse loads from
   MySQL by itself.
 
-Layers and rules in detail: [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md).
+How the parts fit together: [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md); layers and rules inside a part: [backend](backend/docs/architecture/overview.md), [ui](ui/docs/architecture/overview.md), [database](database/docs/architecture/overview.md).
 
 ## Tech stack
 
@@ -108,7 +108,7 @@ Layers and rules in detail: [docs/architecture/target-architecture.md](docs/arch
 | Frontend | Vue 2.7, Vue Router 3, Pinia 2, Vite 5, Storybook (redesigned UI) |
 | Backend | PHP 8.4, Laravel 12, ClickHouse query builder, `maatwebsite/excel` for exports |
 | Data | MySQL 8.0 (reference data), ClickHouse 24.8 (statistics) |
-| Infrastructure | Docker Compose: `web` (nginx), `frontend` (Vite), `backend` (php-fpm), `mysql`, `clickhouse` |
+| Infrastructure | Docker Compose: `web` (nginx), `ui` (Vite), `backend` (php-fpm), `mysql`, `clickhouse` |
 | Quality | PHPUnit 11 against real databases, golden snapshots of the numbers, PHPStan level 5, Pint, Vitest, Playwright |
 
 ## Getting started
@@ -149,10 +149,10 @@ Then open **http://localhost:8080** → **Finance → Financial Report**.
 
 ```
 exchange-workshop/
-├── frontend/     Vue SPA: report configs, screens, UI kit, Storybook
-├── backend/      Laravel API in onion layers (src/), OpenAPI contract (api/openapi.yaml), tests
-├── database/     MySQL migrations, ClickHouse schema and dictionaries, demo seed
-├── docs/         product, architecture, specs and plans
+├── ui/           Vue SPA: report configs, screens, UI kit, Storybook; README.md and docs/
+├── backend/      Laravel API in onion layers (src/), OpenAPI contract (api/openapi.yaml), tests; README.md and docs/
+├── database/     MySQL migrations, ClickHouse schema and dictionaries, demo seed; README.md and docs/
+├── docs/         shared docs: product, overall architecture, design, specs and plans
 ├── docker/       images and configs for the stack
 └── scripts/      verify.sh (all checks) and ship.sh (open a PR)
 ```
@@ -164,6 +164,7 @@ exchange-workshop/
 | [docs/README.md](docs/README.md) | The index of all documentation |
 | [docs/product/personas.md](docs/product/personas.md) | Who uses the app and what each persona may see |
 | [docs/product/user-scenarios.md](docs/product/user-scenarios.md) | Scenarios for every persona (`UC-NN`) |
-| [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md) | Where code goes: layers, modules, access |
+| [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md) | How the three parts fit together and the checks that keep them apart |
+| [ui/README.md](ui/README.md), [backend/README.md](backend/README.md), [database/README.md](database/README.md) | Each part: what it is, where to look, and every document about it |
 | [docs/process/workflow.md](docs/process/workflow.md) | How work runs with AI agents: spec → plan → lanes → review → PR |
 | [AGENTS.md](AGENTS.md) | Rules and commands for AI agents working in this repo |

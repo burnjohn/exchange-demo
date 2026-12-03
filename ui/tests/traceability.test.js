@@ -3,7 +3,7 @@
 // storybook-static/index.json.
 //
 // TRACE_STRICT=1 fails on a missing id (and on a missing spec or build); otherwise (report mode) it prints the
-// missing ids and passes. The spec lives outside frontend/: the frontend container does not mount it, the
+// missing ids and passes. The spec lives outside ui/: the ui container does not mount it, the
 // ui-tests container does (`docker compose run --rm ui-tests trace`), so verify.sh runs it there.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

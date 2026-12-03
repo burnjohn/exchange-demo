@@ -89,7 +89,7 @@ after the first runs with `/workflow-retro`: context size per agent, cost, and w
 
 ## Checks
 
-- `scripts/verify.sh --scope backend|frontend|db` is the implementer's check after each task (after the
+- `scripts/verify.sh --scope backend|ui|db` is the implementer's check after each task (after the
   task's narrow test command). It ends with `VERIFY OK` only if every step passed and tests really ran.
 - `scripts/verify.sh --full --plan <plan>` (all scopes, golden snapshots, owned paths) is run by the main
   session at integration. Long runs stay in the main session.

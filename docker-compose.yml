@@ -13,7 +13,7 @@ services:
             - ./database:/var/www/database:ro
             # Read-only single files, only so that backend/tests/Architecture/LayoutTest.php can check the repository layout.
             - ./docker-compose.yml:/var/www/docker-compose.yml:ro
-            - ./frontend/package.json:/var/www/frontend/package.json:ro
+            - ./ui/package.json:/var/www/ui/package.json:ro
         environment:
             XDEBUG_MODE: ${XDEBUG_MODE:-off}
             DB_DATABASE: ${DB_DATABASE:-workshop}
@@ -32,9 +32,9 @@ services:
             clickhouse:
                 condition: service_healthy
 
-    frontend:
+    ui:
         image: node:20-alpine
-        working_dir: /var/www/frontend
+        working_dir: /var/www/ui
         command: sh -c "npm install && npm run dev"
         ports:
             - "5173:5173"
@@ -43,29 +43,29 @@ services:
         environment:
             VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
         volumes:
-            # Only the frontend part: the build must not need anything else from the repository.
-            - ./frontend:/var/www/frontend
-            - node_modules:/var/www/frontend/node_modules
+            # Only the ui part: the build must not need anything else from the repository.
+            - ./ui:/var/www/ui
+            - node_modules:/var/www/ui/node_modules
 
     web:
         image: nginx:1.27-alpine
         ports:
             - "${APP_PORT:-8080}:80"
         volumes:
-            # WEB_CONF=dist.conf serves frontend/dist (after `make build`) instead of the Vite dev server.
+            # WEB_CONF=dist.conf serves ui/dist (after `make build`) instead of the Vite dev server.
             - ./docker/nginx/${WEB_CONF:-default.conf}:/etc/nginx/conf.d/default.conf:ro
             - ./docker/nginx/api-fastcgi.conf:/etc/nginx/api-fastcgi.conf:ro
-            - ./frontend/dist:/var/www/frontend/dist:ro
+            - ./ui/dist:/var/www/ui/dist:ro
         depends_on:
             - backend
-            - frontend
+            - ui
 
     # Browser checks for the report UI (Storybook, axe, screenshots) and the contract test. Test-only: not
     # started by `make up`. The Playwright image must match the installed @playwright/test (1.49.1).
     ui-tests:
         image: mcr.microsoft.com/playwright:v1.49.1-jammy
         profiles: [tools]
-        working_dir: /var/www/frontend
+        working_dir: /var/www/ui
         entrypoint: ["/var/www/docker/ui-tests/entrypoint.sh"]
         ipc: host
         init: true
@@ -73,15 +73,15 @@ services:
             CI: ${CI:-}
             TRACE_STRICT: ${TRACE_STRICT:-0}
         volumes:
-            - ./frontend:/var/www/frontend:ro
+            - ./ui:/var/www/ui:ro
             # Writable only where the checks write: screenshot baselines and Playwright output.
-            - ./frontend/tests/ui:/var/www/frontend/tests/ui
+            - ./ui/tests/ui:/var/www/ui/tests/ui
             - ./backend/api/openapi.yaml:/var/www/backend/api/openapi.yaml:ro
             # The Storybook spec's Traceability list, for tests/traceability.test.js.
             - ./docs/specs:/var/www/docs/specs:ro
             - ./docker/ui-tests:/var/www/docker/ui-tests:ro
-            # Linux-glibc packages; never the alpine node_modules volume of the frontend service.
-            - ui_tests_node_modules:/var/www/frontend/node_modules
+            # Linux-glibc packages; never the alpine node_modules volume of the ui service.
+            - ui_tests_node_modules:/var/www/ui/node_modules
 
     mysql:
         image: mysql:8.0

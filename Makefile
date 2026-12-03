@@ -1,17 +1,18 @@
 .PHONY: up down restart logs fresh test golden golden-update shell build lint stan storybook storybook-build ui-tests screens-update
 
 ## Start everything: PHP, nginx, Vite dev server, MySQL, ClickHouse (first run also seeds demo data)
+## --remove-orphans: drops containers of services that no longer exist (the old `frontend`, now `ui`), which would hold their ports
 up:
-	docker compose up -d --build
+	docker compose up -d --build --remove-orphans
 
 down:
-	docker compose down
+	docker compose down --remove-orphans
 
 restart:
-	docker compose restart backend frontend
+	docker compose restart backend ui
 
 logs:
-	docker compose logs -f backend frontend
+	docker compose logs -f backend ui
 
 ## Recreate MySQL + ClickHouse databases and regenerate demo data
 fresh:
@@ -33,24 +34,24 @@ golden-update:
 shell:
 	docker compose exec backend bash
 
-## Production assets into frontend/dist (served when WEB_CONF=dist.conf)
+## Production assets into ui/dist (served when WEB_CONF=dist.conf)
 build:
-	docker compose exec frontend npm run build
+	docker compose exec ui npm run build
 
 ## Storybook of the report UI at http://localhost:6006 (mock data: no backend, database or network needed)
 storybook:
-	docker compose exec frontend npm run storybook
+	docker compose exec ui npm run storybook
 
-## Static Storybook into frontend/storybook-static (what ui-tests and the CI artifact use)
+## Static Storybook into ui/storybook-static (what ui-tests and the CI artifact use)
 storybook-build:
-	docker compose exec -T frontend npm run build-storybook -- --quiet
+	docker compose exec -T ui npm run build-storybook -- --quiet
 
 ## Browser checks on the static build: every story (render, play, axe, reduced motion, offline), then screenshots
 ui-tests: storybook-build
 	docker compose run --rm ui-tests stories
 	docker compose run --rm ui-tests screens
 
-## Rewrite screenshot baselines (frontend/tests/ui/__screenshots__); review the PNG diff in the PR
+## Rewrite screenshot baselines (ui/tests/ui/__screenshots__); review the PNG diff in the PR
 screens-update: storybook-build
 	docker compose run --rm ui-tests screens --update
 

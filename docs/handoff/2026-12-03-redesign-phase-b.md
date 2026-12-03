@@ -2,6 +2,9 @@
 
 Date: 2026-12-03. From the session that built phase A (Storybook). For a fresh session in this repo on `main`.
 
+> Since this handoff, `frontend/` is `ui/` (folder, compose service `ui`, `scripts/verify.sh --scope ui`); read
+> the paths below with that in mind. Module docs: [ui/README.md](../../ui/README.md).
+
 ## Goal (from the person)
 
 Put the redesigned screens into the app **instead of** the old report pages and remove the old components:
