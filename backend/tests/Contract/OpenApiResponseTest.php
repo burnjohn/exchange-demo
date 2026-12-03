@@ -93,6 +93,50 @@ class OpenApiResponseTest extends TestCase
         ));
     }
 
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function byCompanyRequests(): array
+    {
+        $sixMonths = ['dateFrom' => '2025-12-01', 'dateTo' => '2026-01-31', 'dateGroup' => 'month'];
+
+        return [
+            'the Total with its comparison' => [['dimensions' => [], 'metrics' => ['dspSpend', 'sspSpend', 'profit', 'margin', 'netProfitDeduction', 'netProfit'], 'comparison' => true]],
+            'companies' => [['dimensions' => ['companyId', 'companyName', 'companySides'], 'metrics' => ['sspSpend', 'dspSpend', 'netBoughtSold', 'netProfit'], 'comparison' => true, 'orderField' => 'netProfit']],
+            'the 12-month series' => [[...$sixMonths, 'dimensions' => ['dateMonth'], 'metrics' => ['dspSpend', 'netProfit']]],
+            'weeks' => [['dimensions' => ['dateWeek'], 'dateGroup' => 'week', 'metrics' => ['netProfit'], 'comparison' => true]],
+            'sparklines' => [[...$sixMonths, 'dimensions' => ['companyId', 'dateMonth'], 'metrics' => ['netProfit']]],
+            'the sides of a company' => [['dimensions' => ['side'], 'metrics' => ['netProfit'], 'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => 1]]]],
+            'endpoints' => [['dimensions' => ['endpointId', 'endpointSide', 'endpointRegion', 'endpointProtocol'], 'metrics' => ['sspSpend', 'dspSpend', 'netProfit'], 'comparison' => true]],
+            'counterparts' => [['dimensions' => ['counterpartCompanyId', 'counterpartCompanyName'], 'metrics' => ['dspSpend'], 'filters' => [['name' => 'side', 'operator' => '=', 'value' => 'buyer']]]],
+            'loss-making hidden' => [['dimensions' => ['companyId'], 'metrics' => ['netProfit'], 'filters' => [['name' => 'netProfit', 'operator' => '>', 'value' => 0]]]],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $override
+     */
+    #[DataProvider('byCompanyRequests')]
+    public function test_by_company_pages_for_the_exchange(array $override): void
+    {
+        $payload = ['dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', ...$override];
+
+        $response = $this->postJson('/api/v1/reports/by-company', $payload, $this->asExchange());
+
+        $response->assertOk();
+        $this->assertConforms('/reports/by-company', 'post', $response);
+    }
+
+    public function test_by_company_pages_and_errors_for_the_cabinets(): void
+    {
+        $payload = ['dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', 'dimensions' => [], 'metrics' => ['dspSpend', 'impressions', 'ecpmDsp'], 'comparison' => true];
+
+        $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', $payload, $this->asBuyer($this->apex))->assertOk());
+        $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['sspSpend', 'impressions', 'ecpmSsp']], $this->asSeller($this->sky))->assertOk());
+        $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['netProfit']], $this->asBuyer($this->apex))->assertStatus(422));
+        $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', $payload));
+    }
+
     public function test_report_errors_have_the_documented_shapes(): void
     {
         $this->assertConforms('/reports/{name}', 'post', $this->postJson('/api/v1/reports/financial-overview', $this->overviewPayload(['metrics' => ['requests']]), $this->asExchange()));
