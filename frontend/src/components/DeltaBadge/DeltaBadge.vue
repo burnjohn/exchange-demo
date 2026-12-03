@@ -5,8 +5,8 @@
     <span v-else-if="parts.tone === 'new'" class="delta pill" :class="newClass">New</span>
     <span v-else-if="parts.tone === 'lost'" class="delta pill pill--lost">Lost</span>
     <span v-else class="delta num" :class="[`delta--${parts.tone}`, { 'delta--strong': strong }]">
-        <span v-if="parts.arrow" aria-hidden="true">{{ parts.arrow }} </span><span v-if="parts.arrow" class="sr-only">{{ direction }} </span>{{ parts.text }}
-    </span>
+        <span v-if="parts.arrow" aria-hidden="true">{{ parts.arrow }} </span><span v-if="parts.arrow" class="sr-only">{{ direction }} </span>{{ parts.text }}</span
+    >
 </template>
 
 <script setup>

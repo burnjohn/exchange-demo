@@ -159,7 +159,11 @@ const tableRows = computed(() => (props.context === 'exchange' ? 8 : 6));
     font-weight: var(--weight-semibold);
 }
 
+/* Greyed without lowering text contrast (axe AA): side colours turn grey, a dashed frame marks the block. */
 .state__stale-body {
+    border-radius: var(--radius-card);
+    outline: 2px dashed var(--color-line-hover);
+    outline-offset: var(--space-2);
     filter: grayscale(1);
 }
 

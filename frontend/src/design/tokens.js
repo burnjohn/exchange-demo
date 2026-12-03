@@ -78,6 +78,7 @@ export const size = Object.freeze({
     '7xl': '30px', // cabinet supporting figures
     hero: 'clamp(56px, 5.8vw, 92px)', // exchange hero
     'hero-cabinet': 'clamp(52px, 5.4vw, 84px)', // cabinet hero
+    'hero-both': 'clamp(46px, 4.6vw, 72px)', // both-sides cabinet hero (Sold − bought)
 });
 
 export const weight = Object.freeze({
