@@ -60,7 +60,7 @@ Format:
 - [x] T20 HeroFigure, CalculationLine, KpiTile — RD AC-4, AC-5, AC-20–AC-22, AC-25 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T21 MirroredBarChart, SideBarChart, Sparkline — RD AC-6, AC-7, AC-22–AC-24, AC-36 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T22 CompanyTable — RD AC-8–AC-12, AC-27, AC-29, AC-35 — VERIFY OK scope=frontend full=0 (2026-12-03)
-- [ ] T23 PeriodGrid — RD AC-16–AC-19 — check: same
+- [x] T23 PeriodGrid — RD AC-16–AC-19 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [ ] T24 CompanyPanel — RD AC-14, AC-15, AC-30 — check: same
 - Hand-off 2026-12-03 (agent 1 of 2): done T16–T20 (commits "L3 T16"…"L3 T20"); next: T21–T24 (fresh agent); state: `scripts/verify.sh --scope frontend` → VERIFY OK (40 stories, traceability 14/32); blocked: no; watch out:
   - **How the kit is built.** One folder per component in `src/components/<Name>/` (`Name.vue`, `Name.stories.js`, `Name.test.js`). Styles only through `var(--<group>-<name>)` from `src/design/tokens.css`; `tokens.js` is the same set for JS (SVG geometry, tests) and `tokens.test.js` fails if the two differ or a `.vue` outside `src/design` holds a raw colour (`#hex`, `rgb(`, `hsl(`). Add a token in both files. Global utilities in `base.css`: `.num` (tabular), `.wide` (wdth 125), `.sr-only`, `.sw .sw--bought/.sw--sold` (legend swatch); a global reduced-motion override; components still add their own.
