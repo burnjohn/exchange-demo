@@ -17,6 +17,7 @@
                 <DataTable
                     v-else
                     caption="General ARPC per month and priority"
+                    empty-value="—"
                     :fields="generalTable.fields"
                     :items="generalTable.items"
                     :top-headers="generalTable.topHeaders"
@@ -231,20 +232,25 @@ const tableKey = computed(() => tableFields.value.map((f) => f.key).join('|'));
 const showGeneral = computed(() => props.config.generalArpc && can('arpc'));
 const generalType = computed(() => (props.config.name === 'arpc' ? params.value.type : 'account_manager'));
 
-/** The General ARPC row as a one-row table: months × priorities. */
+/**
+ * General ARPC as a table that fits: one row per month, one column per priority (the old layout put up to 33
+ * columns in one row, which ran off the card).
+ */
 const generalTable = computed(() => {
     const row = report.general.value;
     if (!row) return null;
     const body = generalRequest(generalType.value);
     if (!body) return null;
     const months = monthsBetween(body.dateFrom.slice(0, 7), body.dateTo.slice(0, 7));
-    const fields = [{ key: 'label', label: '', sortable: false, tdClass: 'name-field' }];
-    months.forEach((m) => POTENTIALS.forEach((p) => fields.push({ key: `${m.key}_${p.key}`, label: p.label, sortable: false })));
-    return {
-        fields,
-        items: [{ label: 'All managers', ...row }],
-        topHeaders: [{ label: '', colspan: 1 }, ...months.map((m) => ({ label: m.label, colspan: POTENTIALS.length }))],
-    };
+    const fields = [
+        { key: 'month', label: 'Month', sortable: false, tdClass: 'name-field' },
+        ...POTENTIALS.map((p) => ({ key: p.key, label: `${p.label} priority`, sortable: false })),
+    ];
+    const items = months.map((m) => ({
+        month: m.label,
+        ...Object.fromEntries(POTENTIALS.map((p) => [p.key, row[`${m.key}_${p.key}`] ?? null])),
+    }));
+    return { fields, items, topHeaders: [] };
 });
 
 watch(generalType, (type) => {
