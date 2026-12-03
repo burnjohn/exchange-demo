@@ -33,3 +33,15 @@ the new `company-changes-year.json`; baselines untouched.
 
 Architecture and security: clean (pure Domain `YearAgoPeriod`; only the `StatisticsStore` port; no new SQL or
 metric expression; `compare` on an allow-list; 403 before validation; nothing exchange-only reaches buyer/seller).
+
+## Round 2/3 — 2026-12-03 — PASS
+
+Fix diff `b63a7da..b501836 -- ui/`; `tests/whatChanged.test.js` 13 passed; owned paths OK (168 files).
+
+| # | Round-1 severity | Status | Evidence |
+|---|---|---|---|
+| 1 | Should | fixed | `whatChanged.test.js` "year-ago AC-10: the Totals link …": clicks `what-changed-link`, asserts no `compare` in the href; fails if `goChanges` passes `compare: 'year'` |
+| 2 | Should | fixed | `whatChanged.test.js` "year-ago AC-5: nothing moved names the year-ago period" (`vs Sep–Nov 2025`); fails if the empty state used the previous-period label |
+| 3 | Should | fixed | `ui/src/mocks/README.md:81-82` matches `generate.mjs:397-458` |
+
+Findings 4–7 (Consider) stay open and go into the PR. No new findings. AC-5 and AC-10 now done; all 12 ACs done.

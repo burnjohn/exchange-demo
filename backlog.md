@@ -49,7 +49,12 @@ Format:
 - Hand-off 2026-12-03: T14 code done (the 4 named failures fixed), T15 baselines rewritten (45 cabinet PNGs; exchange ones were already current); verify NOT green: the story runner is flaky at --maxWorkers=2 (Target crashed, 15s timeouts; different stories each run, 1-16 failures) and green at --maxWorkers=1 (139/139, 40 s). Fix needs docker/ui-tests/entrypoint.sh line `test-storybook ... --maxWorkers=2` -> 1 (outside L3 paths); blocked: yes, on that one-line change; watch out: host load average ~17 on 16 cores (other stacks)
 
 ## Follow-ups
-- [ ] Redesign, left out by the person on 2026-12-03: e2e on the seed (plan L3 T20–T23a, T29 e2e, T31) and the Storybook screenshot baselines (the exchange header gained "Financial overview"; rewrite them in `ui-tests screens --update`)
+- [ ] What changed year ago, review Consider 4: a manager with no year-ago deals while the exchange is partly covered shows both "No data for …" and "Data from …" notices; hide the partial notice when `!hasPrevious` (`WhatChanged.vue:28,32`)
+- [ ] What changed year ago, review Consider 5: the whole-baseline label is client date logic when `coveredFrom` is set; a `baselinePeriod` response field would remove it (needs a contract change)
+- [ ] What changed year ago, review Consider 6: no story shows the year-ago no-data New/loss cards (`changes-year-no-data` is used only in `mockTransport.test.js`)
+- [ ] What changed year ago, review Consider 7: `docs/architecture/api-contract.md:41` still says "What changed vs the previous period"
+- [ ] `scripts/check-owned-paths.sh` reads only the first line of an "Owned paths:" bullet; a wrapped list silently drops paths (write-plan template or the script)
+- [x] (done in what-changed-year-ago L3: baselines rewritten, e2e smoke green) Redesign, left out by the person on 2026-12-03: e2e on the seed (plan L3 T20–T23a, T29 e2e, T31) and the Storybook screenshot baselines (the exchange header gained "Financial overview"; rewrite them in `ui-tests screens --update`)
 - [ ] By region: Export still downloads the company table (exportOf in src/stores/exports.js has no region request); rows have no Δ or 12-month line (the region report has no comparison)
 - [ ] Review #12: `verify.sh:123` counts layout checks as screenshots ("132" = 108 screenshots + 24 layout checks)
 - [x] Product (RPT-04), decided 2026-12-03: Total stays Σ over all deals (spec AC-11): should the Total row follow the loss-making filter? Today: "Total, 21 companies" with Σ from all deals. If yes: a filtered totals fixture (catalog, L0)
