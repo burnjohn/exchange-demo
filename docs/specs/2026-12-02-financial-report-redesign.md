@@ -314,3 +314,16 @@ Each is built as stated; a slice that depends on one waits if SmartyAds answers 
 None blocking: all business questions are assumptions A1–A8 above, owned by SmartyAds. Decided by the person on
 2026-12-03: A1–A8 approved as written; the other reports move to the kit (S6); the Total ignores the
 loss-making toggle (AC-11); `week` is added to the API.
+
+Decided by the person on 2026-12-03, while checking phase B in the app (design doc open question 15 answered):
+
+- **Report type (AC-13).** By company is the default view. By buyer / By seller show the same screens for that
+  side only (the `side` filter of `by-company`): companies with that side, the other side's numbers not shown, the
+  hero, monthly chart and share card on that side (Σ bought / Σ sold, the reconciliation question of
+  financial-report-views.md §1). By region shows one row per region of the endpoints, read from the Financial
+  overview region report (the by-company report has no per-region sums); the hero stays exchange net profit. The
+  type is in the URL (`type`).
+- **Defaults of Financial overview, Profit by and ARPC:** the last three full months, shown on open (before: today,
+  or the current month, after pressing Generate). A URL with explicit dates opens the same report as before.
+- **General ARPC** is drawn one row per month, one column per priority, so it fits without scrolling.
+- Every control has an info tooltip; every select is the kit's styled select.

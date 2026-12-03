@@ -32,7 +32,14 @@ Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you 
   that is a numbers change and needs a spec.
 - **Capabilities only hide UI.** The server enforces access; a buyer or seller that sends an exchange-only metric or
   filter gets 422, so configs build the request from the persona.
-- **Report parameters live in the URL** (`reports/urlState.js`); a URL with parameters shows its result on open.
+- **Report parameters live in the URL** (`reports/urlState.js`, `reports/exchange/urlState.js`); a report opens with
+  data: on the URL's parameters, else on its defaults (the last three full months).
+- **Kit controls only.** Selects are `SelectField` (styled listbox, keyboard, option groups), never a native
+  `<select>`; multi-choice is `MultiSelect`, ranges `RangeField`, on/off `ToggleSwitch`.
+- **Every control says what it does.** A filter, toggle or switch gets an info tooltip (`tip` prop or `InfoTip`); an
+  action button a `title`. Copy states what changes, in the persona's words.
+- **Global CSS lives in `src/main.js`** (tokens, base styles, font): Storybook loads its own copy, so a green
+  story does not prove the app has it.
 - **New code: Composition API** (`<script setup>`). No filters, no event bus, no `$listeners`.
 - **HTTP only through `src/api/`.** `tests/importBoundary.test.js` fails on axios, `fetch` or an `/api` string elsewhere.
 

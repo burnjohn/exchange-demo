@@ -31,11 +31,13 @@ Vitest for tests, Playwright in the `ui-tests` container for browser checks.
 
 The code holds two UIs today, both talking to `/api/v1`:
 
-| | The routed SPA (report pages) | The redesign (report kit and screens) |
-|---|---|---|
-| What | Every route on the kit: the five redesigned screens (the exchange report by company and by period, the buyer, seller and both-sides cabinets), What changed, and Financial overview, Profit by and ARPC from their configs through `reports/ReportScreen.vue`; the routes in `src/router.js` | — |
-| Where | `src/reports/*.js`, `src/components/*.vue` (root), `src/stores/report.js`, `src/api/client.js` | `src/reports/exchange/`, `src/reports/cabinet/`, `src/components/<Kit>/`, `src/stores/use*.js`, `src/api/reportClient.js` |
-| State | In the app at http://localhost:8080 | In Storybook on contract mocks; **not routed yet** — phase B of the redesign replaces the old pages with them ([handoff](../../../docs/handoff/2026-12-03-redesign-phase-b.md)) |
+One app, one kit (the redesign is done, S6 included):
+
+| | |
+|---|---|
+| What | The exchange report by company (Totals and By period; by company, buyer, seller or region), What changed, the buyer, seller and both-sides cabinets, and Financial overview, Profit by and ARPC from their configs through `reports/ReportScreen.vue`; routes per persona in `src/router.js` |
+| Where | `src/reports/` (screens and report configs), `src/components/<Kit>/`, `src/stores/use*.js`, `src/api/reportClient.js` + `httpTransport.js` (every report request), `src/api/client.js` (`/me`, reference lists) |
+| State | In the app at http://localhost:8080 on `/api/v1`; every kit component and screen also in Storybook on contract mocks |
 
 ## Layout
 

@@ -30,6 +30,12 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 S6: new tokens `--color-gain` (positive %, ARPC at or above the general one), `--color-highlight-row` (new-company rows) and `--color-series-1…10` (line and pie slices; lines 11–19 dashed, the 20th and "Other" muted) — by: orchestrator
 - 2026-12-03 S6: exports of the three reports offer Excel and CSV as two buttons (was one split button); the request is the screen's, unchanged — by: orchestrator
 - 2026-12-03 S6: e2e (L3 T20–T23a, T29 e2e part, T31) not run in this pass, by the person's instruction — by: person
+- 2026-12-03 S6 (person, checking the app): By buyer / By seller / By region change the exchange screens in place (not a jump to Financial overview): `side` filter of by-company for buyer/seller, the Financial overview region report for regions; the top block follows the side — by: person / orchestrator
+- 2026-12-03 S6: a filter change keeps the last data on screen (dimmed, `status.refreshing` in `useScreen`) and keeps the table heading in place — why: the loading skeleton collapsed the page and threw the reader to the top — by: orchestrator
+- 2026-12-03 S6: the persona switch sends the new persona to its home screen and renders no screen until then (`access.switching`) — why: the previous screen ran requests as the new persona (422) or crashed — by: orchestrator
+- 2026-12-03 S6 (person): Financial overview, Profit by, ARPC default to the last three full months and run on open; request snapshots for URLs without dates updated, all others unchanged — by: person
+- 2026-12-03 S6 (person): kit `SelectField` replaces every native select; info tooltips on every control; filter row sticky; By period legend above the table; General ARPC as months × priorities; report tables print two decimals — by: person / orchestrator
+- 2026-12-03 S6: numbers checked in the app against `/api/v1` (237 checks: Totals in all four report types, By period, Financial overview, General ARPC, cabinets; bought − sold = gross, gross − deduction = net, rows add up to Total) — by: orchestrator
 
 ## Previous run (report-ui-storybook, shipped)
 - 2026-12-03 plan report-ui-storybook: big mode, lanes L0→L4 strictly in order, no worktrees — why: compose has a fixed project name, so a worktree's docker compose would take over the shared stack — by: orchestrator
