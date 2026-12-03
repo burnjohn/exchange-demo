@@ -74,7 +74,9 @@ const tooltipOf = (control) => (control.tooltip ? control.tooltip(props.params) 
                     {{ textOf(control.label, params) }}
                     <Tooltip v-if="tooltipOf(control)" color="#EB5757" mask-color="#EB5757" :content="tooltipOf(control)" />
                 </div>
+                <!-- Re-created when its options arrive, so a value restored from the URL is matched to them. -->
                 <VMultiselect
+                    :key="`${control.key}:${optionsOf(control).length}`"
                     :value="selected(control)"
                     :options="optionsOf(control)"
                     :multiple="control.type === 'multi'"
