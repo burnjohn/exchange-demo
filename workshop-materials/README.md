@@ -21,6 +21,8 @@ a new `implementer` for every task → a separate `test-writer` → `reviewer` +
   the input price).
 - **Our MVP run:** 84 agents for 68 tasks, 204M input tokens. Cache writes were ~60% of the cost, cache
   reads ~35%, model output ~4%. `test-writer` alone used 41% of the tokens.
+- **Run it here:** `/workflow-1 <request>` runs a feature through this workflow with the `wf1-*` agents, for a
+  comparison with Workflow 2. Only a person starts it: [docs/process/workflow-1.md](../docs/process/workflow-1.md).
 
 ## Workflow 2: long sessions
 
