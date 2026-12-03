@@ -113,6 +113,7 @@ final class AccessPolicy
             MetricVisibility::Everyone => true,
             MetricVisibility::BuyerSide => $actor->persona === Persona::Buyer,
             MetricVisibility::SellerSide => $actor->persona === Persona::Seller,
+            MetricVisibility::ExchangeOrBothSides => $actor->tradesOnBothSides(),
             MetricVisibility::ExchangeOnly => false,
         };
     }
