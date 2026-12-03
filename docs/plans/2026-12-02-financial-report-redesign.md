@@ -224,6 +224,17 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     `tests/e2e/all-routes.spec.js` — check: `docker compose run --rm ui-tests e2e` (no `--full` here: the one
     full run is in `ship.sh`, after the reviewer)
 
+### Cleanup — done by Jarvis, in the same PR
+- **Runs:** after T31 and the reviewer fixes, right before `scripts/ship.sh`; the whole plan (L0–L4 and this
+  step) is executed by the Jarvis agent, so the branch reaches `main` with nothing left for a person to tidy
+- **Owned paths:** `backlog.md`, `docs/handoff/**`, `docs/README.md` (handoff links only)
+- **Tasks:**
+  - T32 Clear the run's working files: delete `docs/handoff/2026-12-03-redesign-phase-b.md` (and any other
+    handoff note this run wrote under `docs/handoff/`), remove links to it from `docs/README.md`; in
+    `backlog.md` delete this plan's whole section and the Follow-ups it closes (phase B, plan T13 one data
+    layer, plan T4 `generate.mjs:220`), keep the file's header and unrelated follow-ups — check:
+    `grep -c financial-report-redesign backlog.md` prints 0 and `ls docs/handoff` lists no phase-B note
+
 ## Contracts
 | Contract | File | Lane |
 |---|---|---|
@@ -239,7 +250,7 @@ flowchart LR
     L1 --> L2[L2 frontend wiring]
     L2 --> L3[L3 e2e on the seed]
     L3 --> L4[L4 S6: other reports on the kit]
-    L4 --> G[T31 whole-app check] --> RV[reviewer + fixes] --> FV["ship.sh: verify --full, once"] --> PR[one PR]
+    L4 --> G[T31 whole-app check] --> RV[reviewer + fixes] --> CL[T32 cleanup: handoff + backlog] --> FV["ship.sh: verify --full, once"] --> PR[one PR]
 ```
 
 ## AC coverage

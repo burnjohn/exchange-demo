@@ -53,6 +53,8 @@ Format:
 - [ ] T29 stories, baselines, e2e smoke, export goldens unchanged — AC-40, AC-43, AC-12
 - [ ] T30 docs: frontend/AGENTS.md, docs/README.md
 - [ ] T31 whole-app check: every route × persona on the seed, exports, e2e all-routes — AC-37, AC-40 — check: docker compose run --rm ui-tests e2e
+### Cleanup (Jarvis)
+- [ ] T32 delete docs/handoff/2026-12-03-redesign-phase-b.md; remove this plan's section and its closed follow-ups from backlog.md — check: grep -c financial-report-redesign backlog.md = 0
 - [ ] Final: reviewer gate, then scripts/ship.sh --plan docs/plans/2026-12-02-financial-report-redesign.md (the one verify --full)
 
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
