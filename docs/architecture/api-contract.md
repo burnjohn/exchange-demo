@@ -39,6 +39,8 @@ Rules:
 | `POST /reports/{name}` | Run a named report | all (scoped) |
 | `POST /reports/{name}/export` | The same report as CSV or XLSX | all (scoped) |
 | `POST /reports/company-changes` | What changed vs the previous period | exchange (buyer and seller: 403) |
+| `POST /insights/anomalies`, `/insights/anomalies/export` | Anomalies of a day against the company's own baseline ([spec](../specs/2026-12-03-anomaly-insights.md)) | all (buyer and seller: own account, own side) |
+| `POST /insights/anomalies/acknowledge`, `GET /insights/acknowledgements` | Acknowledge an anomaly with a note; the history | exchange (buyer and seller: 403) |
 | `GET /me` | Current actor, company with its sides, capabilities, whether the switcher is on | all |
 | `GET /reference/{name}` | Lists for filter controls | all (company and manager lists: exchange) |
 | `GET /companies/links` | Confirmed company links | exchange |

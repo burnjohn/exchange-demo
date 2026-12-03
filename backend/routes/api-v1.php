@@ -2,6 +2,7 @@
 
 use Exchange\Presentation\Http\Controllers\CompanyChangesController;
 use Exchange\Presentation\Http\Controllers\CompanyController;
+use Exchange\Presentation\Http\Controllers\InsightsController;
 use Exchange\Presentation\Http\Controllers\MeController;
 use Exchange\Presentation\Http\Controllers\ReferenceController;
 use Exchange\Presentation\Http\Controllers\ReportController;
@@ -22,4 +23,8 @@ Route::middleware(RequireActor::class)->group(function (): void {
     Route::get('/companies/links', [CompanyController::class, 'links'])->name('v1.companies.links');
     Route::post('/companies/links', [CompanyController::class, 'link'])->name('v1.companies.link');
     Route::get('/companies/link-suggestions', [CompanyController::class, 'suggestions'])->name('v1.companies.suggestions');
+    Route::post('/insights/anomalies', [InsightsController::class, 'anomalies'])->name('v1.insights.anomalies');
+    Route::post('/insights/anomalies/export', [InsightsController::class, 'export'])->name('v1.insights.anomalies.export');
+    Route::post('/insights/anomalies/acknowledge', [InsightsController::class, 'acknowledge'])->name('v1.insights.acknowledge');
+    Route::get('/insights/acknowledgements', [InsightsController::class, 'acknowledgements'])->name('v1.insights.acknowledgements');
 });
