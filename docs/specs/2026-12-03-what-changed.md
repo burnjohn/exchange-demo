@@ -55,7 +55,7 @@ Design: canvas artboard **Demo 2 · what changed vs the previous period**
 - **AC-8.** Each item SHALL show the kind, the company and its sides (Buyer, Seller), a sentence with the
   numbers that explain it, net profit in both periods on one scale, the change in $ and %, and the link "Open
   in the report" to the by-company Totals screen with that company selected and the same period
-  (INS-03). _(observable: story; e2e click lands on the selected row)_
+  (INS-03). _(observable: story; UI check click lands on the selected row)_
 - **AC-9.** The switch "All | Loss-making | Stopped | Dropped | New | Grew" SHALL filter the list and show the
   count for each kind; the filter is in the URL. _(observable: story; URL test)_
 - **AC-10.** The account manager filter SHALL limit the list to that manager's companies. _(observable: test)_

@@ -31,6 +31,8 @@ the verdict is `ROUNDS EXHAUSTED`, not `FIX NEEDED`: there is no round 4.
 - the spec and the plan, the contracts;
 - the base ref: read the change with `git diff <base>...HEAD` (use `--stat` first, then file by file);
 - the output of `scripts/verify.sh --full` (do not rerun the full suite: it is slow and already ran);
+- `docs/plans/<plan>.ui-check.md`: the main session's walk through the running app; a `pass` row is the
+  evidence for a screen AC (there is no end-to-end suite);
 - `DECISIONS.md`;
 - rounds 2 and 3: the previous report and the fix diff only.
 

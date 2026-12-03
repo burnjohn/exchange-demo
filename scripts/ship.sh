@@ -3,7 +3,8 @@
 #
 #   scripts/ship.sh --plan docs/plans/<plan>.md [--base main] [--draft]
 #
-# The PR body is assembled from files: the spec and plan links, the verify report and DECISIONS.md.
+# The PR body is assembled from files: the spec and plan links, the review report, the UI check report
+# (when the plan has one), DECISIONS.md and the verify result.
 # It never merges; merging is a person's decision.
 set -uo pipefail
 
@@ -59,6 +60,12 @@ trap 'rm -f "$BODY"' EXIT
   echo "## Review report"
   sed -e '1{/^---$/,/^---$/d;}' "$REPORT"
   echo
+  UI_CHECK="${PLAN%.md}.ui-check.md"
+  if [[ -f "$UI_CHECK" ]]; then
+    echo "## UI check"
+    sed -e '1{/^#/d;}' "$UI_CHECK"
+    echo
+  fi
   echo "## Decisions made during the run"
   sed -n '/^## Current run/,$p' DECISIONS.md | tail -n +2
   echo
