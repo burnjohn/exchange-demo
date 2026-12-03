@@ -1,6 +1,7 @@
 <template>
     <div ref="root" class="by-period">
-        <FilterBar v-if="!forbidden" :filters="filters" @change="setFilters" />
+        <FilterBar v-if="!forbidden" :filters="filters" @change="setFilters" @copy-link="copyCurrentLink" @export="exporter.download('exchange-by-period', { filters, metric })" />
+        <p v-if="exporter.failed.value" class="export-error" role="alert">The export failed. Try again.</p>
 
         <div class="page">
             <ReportState
@@ -11,7 +12,7 @@
                 @clear-filters="clearFilters"
                 @show-loss-making="setFilters({ showLossMaking: true })"
                 @earliest-period="setFilters({ period: filters.options.periods[filters.options.periods.length - 1].value })"
-                @go-to-cabinet="$event && $event.preventDefault()"
+                @go-to-cabinet="goCabinet"
             >
                 <section v-if="kpi" class="kpis" :aria-label="`Exchange result for ${periodLabel}`">
                     <KpiTile
@@ -34,7 +35,7 @@
                             </p>
                         </div>
                         <div class="body__controls">
-                            <SegmentedControl label="Metric" :options="METRIC_OPTIONS" :value="metric" @change="metric = $event" />
+                            <SegmentedControl label="Metric" :options="METRIC_OPTIONS" :value="metric" @change="setMetric" />
                             <SegmentedControl label="Table layout" :options="MODES" value="by-period" routed @change="emit('mode', $event)" />
                         </div>
                     </div>
@@ -60,9 +61,10 @@
 <script setup>
 // Exchange By period (canvas Period; redesign AC-16–AC-19): one metric at a time with periods as columns, a
 // Total column, Δ and a Total row; above 13 columns the grid gives way to "Switch to Month" / "Narrow the
-// period". Data only from useExchangeByPeriod. Week has no fixture (no `week` date group in OpenAPI v1): the
-// store answers it with the error state, and the screen shows that state.
+// period". Data only from useExchangeByPeriod.
 import { computed, ref } from 'vue';
+import { useExport } from '../../stores/exports.js';
+import { copyCurrentLink } from './urlState.js';
 import { useActor } from '../../access/actor.js';
 import FilterBar from '../../components/FilterBar/FilterBar.vue';
 import KpiTile from '../../components/KpiTile/KpiTile.vue';
@@ -77,10 +79,11 @@ const props = defineProps({
     /** First filters and metric (URL state later): { metric, period, groupBy }. */
     query: { type: Object, default: () => ({}) },
 });
-const emit = defineEmits(['mode']);
+const emit = defineEmits(['mode', 'change', 'navigate']);
 
 const { model, filters, metric, reload } = useExchangeByPeriod(props.query);
 const cabinetHref = cabinetHrefOf(useActor());
+const exporter = useExport();
 const root = ref(null);
 
 const forbidden = computed(() => model.value.status.state === 'forbidden');
@@ -95,6 +98,18 @@ const kpi = computed(() => (model.value.totalRow && model.value.totalRow.total !
 
 function setFilters(change) {
     Object.assign(filters, change);
+    emit('change', change);
+}
+
+function setMetric(value) {
+    metric.value = value;
+    emit('change', { metric: value });
+}
+
+/** "Go to {cabinet}" of the forbidden state: the shell routes it. */
+function goCabinet(event) {
+    if (event) event.preventDefault();
+    emit('navigate', cabinetHref);
 }
 
 function clearFilters() {
@@ -109,6 +124,13 @@ function focusPeriod() {
 </script>
 
 <style scoped>
+.export-error {
+    max-width: var(--layout-max-exchange);
+    margin: 0 auto;
+    padding: 0 var(--layout-gutter);
+    color: var(--color-loss);
+}
+
 .page {
     max-width: var(--layout-max-exchange);
     margin: 0 auto;

@@ -1,0 +1,131 @@
+{
+  "report": "by-company",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "dateFrom": "2026-06-01",
+    "dateTo": "2026-11-30",
+    "dateFromComparison": "2025-12-01",
+    "dateToComparison": "2026-05-31",
+    "comparison": true,
+    "dimensions": [
+      "companyId",
+      "companyName",
+      "companySides",
+      "dateMonth"
+    ],
+    "metrics": [
+      "sspSpend"
+    ],
+    "dateGroup": "month",
+    "orderField": "sspSpend",
+    "orderDirection": "desc",
+    "filters": [
+      {
+        "name": "netProfit",
+        "operator": ">",
+        "value": 0
+      },
+      {
+        "name": "accountManagerId",
+        "operator": "=",
+        "value": 1
+      }
+    ]
+  },
+  "response": {
+    "current_page": 1,
+    "data": [
+      {
+        "companyId": 103,
+        "companyName": "Vertex Sports",
+        "companySides": "seller",
+        "2026-06__sspSpend": "47810.00",
+        "2026-07__sspSpend": "50416.00",
+        "2026-08__sspSpend": "50411.00",
+        "2026-09__sspSpend": "46305.00",
+        "2026-10__sspSpend": "47367.00",
+        "2026-11__sspSpend": "49128.00",
+        "sspSpend": "291437.00",
+        "sspSpendComparison": "314368.00"
+      },
+      {
+        "companyId": 105,
+        "companyName": "Appetite Games",
+        "companySides": "seller",
+        "2026-06__sspSpend": "17048.00",
+        "2026-07__sspSpend": "20688.00",
+        "2026-08__sspSpend": "24914.00",
+        "2026-09__sspSpend": "25811.00",
+        "2026-10__sspSpend": "28278.00",
+        "2026-11__sspSpend": "24580.00",
+        "sspSpend": "141319.00",
+        "sspSpendComparison": "70608.00"
+      },
+      {
+        "companyId": 2,
+        "companyName": "BrightBid",
+        "companySides": "buyer,seller",
+        "2026-06__sspSpend": "19200.00",
+        "2026-07__sspSpend": "19600.00",
+        "2026-08__sspSpend": "20000.00",
+        "2026-09__sspSpend": "19900.00",
+        "2026-10__sspSpend": "20400.00",
+        "2026-11__sspSpend": "20900.00",
+        "sspSpend": "120000.00",
+        "sspSpendComparison": "96700.00"
+      },
+      {
+        "companyId": 107,
+        "companyName": "Granite Finance Daily",
+        "companySides": "seller",
+        "2026-06__sspSpend": "11905.00",
+        "2026-07__sspSpend": "14014.00",
+        "2026-08__sspSpend": "16153.00",
+        "2026-09__sspSpend": "16401.00",
+        "2026-10__sspSpend": "18410.00",
+        "2026-11__sspSpend": "16786.00",
+        "sspSpend": "93669.00",
+        "sspSpendComparison": "10144.00"
+      },
+      {
+        "companyId": 112,
+        "companyName": "Echo Podcasts",
+        "companySides": "seller",
+        "2026-06__sspSpend": "5475.00",
+        "2026-07__sspSpend": "6498.00",
+        "2026-08__sspSpend": "8080.00",
+        "2026-09__sspSpend": "8848.00",
+        "2026-10__sspSpend": "10004.00",
+        "2026-11__sspSpend": "8500.00",
+        "sspSpend": "47405.00",
+        "sspSpendComparison": "23783.00"
+      },
+      {
+        "companyId": 8,
+        "companyName": "Glide Media Buying",
+        "companySides": "buyer",
+        "2026-06__sspSpend": null,
+        "2026-07__sspSpend": null,
+        "2026-08__sspSpend": null,
+        "2026-09__sspSpend": null,
+        "2026-10__sspSpend": null,
+        "2026-11__sspSpend": null,
+        "sspSpend": null,
+        "sspSpendComparison": null
+      }
+    ],
+    "first_page_url": "/api/v1/reports/by-company?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/api/v1/reports/by-company?page=1",
+    "next_page_url": null,
+    "path": "/api/v1/reports/by-company",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 6,
+    "total": 6
+  }
+}

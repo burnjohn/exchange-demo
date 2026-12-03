@@ -51,6 +51,8 @@ class PlatformStatisticRepository
             'nmRate',
             'viewabilityTotal',
             'swymRevshare',
+            'netProfitDeduction',
+            'netBoughtSold',
         ];
     }
 

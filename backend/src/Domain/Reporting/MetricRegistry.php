@@ -71,11 +71,34 @@ final class MetricRegistry
             ),
         ];
 
+        // Compositions: defined once, over metrics that already exist. Their formula is built from the formulas of
+        // those metrics, so a change of `profit` or `netProfit` changes them too.
+        $this->metrics[] = $this->difference('netProfitDeduction', 'profit', 'netProfit', MetricVisibility::ExchangeOnly);
+        $this->metrics[] = $this->difference('netBoughtSold', 'dspSpend', 'sspSpend', MetricVisibility::ExchangeOrBothSides);
+
         foreach ($this->metrics as $metric) {
             foreach ($metric->names() as $name) {
                 $this->byName[$name] = $metric;
             }
         }
+    }
+
+    /**
+     * `$minuend − $subtrahend` over two metrics of the registry (money, summed in a Total).
+     */
+    private function difference(string $id, string $minuend, string $subtrahend, MetricVisibility $visibility): Metric
+    {
+        $byId = [];
+        foreach ($this->metrics as $metric) {
+            $byId[$metric->id] = $metric;
+        }
+
+        return new Metric(
+            $id,
+            "round(({$byId[$minuend]->formula}) - ({$byId[$subtrahend]->formula}), 2)",
+            MetricUnit::Money, MetricAggregation::Sum, MetricTotal::SumOfRows, $visibility,
+            differenceOf: [$minuend, $subtrahend],
+        );
     }
 
     /**

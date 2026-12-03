@@ -30,7 +30,9 @@ describe('catalog coverage (spec AC-12)', () => {
     });
 
     it('every company and counterpart name is a seed name', () => {
-        const names = FIXTURES.flatMap((f) => f.response.data.flatMap((r) => [r.companyName, r.counterpartCompanyName]))
+        const names = FIXTURES.flatMap((f) => (f.report === 'company-changes'
+            ? f.response.items.map((i) => i.name)
+            : f.response.data.flatMap((r) => [r.companyName, r.counterpartCompanyName])))
             .concat(FIXTURES.map((f) => f.actor.company && f.actor.company.name))
             .filter(Boolean);
         expect(names.filter((n) => !SEED.includes(n))).toEqual([]);

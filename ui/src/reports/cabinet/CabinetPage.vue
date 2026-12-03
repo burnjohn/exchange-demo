@@ -1,7 +1,8 @@
 <template>
     <div class="screen" @click="showTable">
-        <AppHeader v-bind="model.header" routed />
-        <FilterBar :filters="filters" variant="cabinet" @change="Object.assign(filters, $event)" />
+        <AppHeader v-bind="model.header" routed @navigate="emit('navigate', $event)" />
+        <FilterBar :filters="filters" variant="cabinet" @change="Object.assign(filters, $event)" @export="exportFile && exportFile()" />
+        <p v-if="exportFailed" class="export-error" role="alert">The export failed. Try again.</p>
         <div class="page">
             <ReportState :status="model.status" :context="context" @retry="reload" @earliest-period="earliest">
                 <!-- Vue 2 builds default-slot children eagerly: only when there is data. -->
@@ -35,11 +36,14 @@ const props = defineProps({
     /** The store's reactive filters (period, groupBy, options). */
     filters: { type: Object, required: true },
     reload: { type: Function, required: true },
+    /** Export button: saves the month table as a file (the screen's store owns it). */
+    exportFile: { type: Function, default: null },
+    exportFailed: { type: Boolean, default: false },
     context: { type: String, required: true, validator: (v) => ['buyer', 'seller', 'both'].includes(v) },
     /** Accessible name of the hero section: "What you bought, Sep–Nov 2026". */
     heroLabel: { type: String, required: true },
 });
-const emit = defineEmits(['show-table']);
+const emit = defineEmits(['show-table', 'navigate']);
 
 function earliest() {
     const periods = props.filters.options.periods;
@@ -56,6 +60,13 @@ function showTable(event) {
 </script>
 
 <style scoped>
+.export-error {
+    max-width: var(--layout-max-cabinet);
+    margin: 0 auto;
+    padding: 0 var(--layout-gutter);
+    color: var(--color-loss);
+}
+
 .screen {
     min-height: 100vh;
     background: var(--color-ground);

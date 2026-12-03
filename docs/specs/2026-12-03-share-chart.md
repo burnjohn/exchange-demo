@@ -1,9 +1,10 @@
 ---
 id: SPEC-2026-12-03-share-chart
-status: draft
+status: approved
 date: 2026-12-03
+approved: 2026-12-03 (person, task T-22; 6 named slices; donut follows the table filters; Profit by keeps its ≤ 20 pie)
 requirements: [RPT-05]
-supersedes: SPEC-2026-12-02-pie-chart-other-slice (the old Vue pie charts it fixed are removed by the redesign)
+supersedes: none (the Profit by pie keeps the ≤ 20 rule of SPEC-2026-12-02-pie-chart-other-slice, redesign AC-41)
 depends-on: SPEC-2026-12-02-report-ui-storybook (the kit and the Totals screen story)
 ---
 
@@ -103,5 +104,7 @@ S6 of the redesign plan reuses on the Profit by report.
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: 6 named slices or more? The old charts showed 20, which is unreadable as a donut.
-  Assumed 6. Owner: exchange finance lead]
+None. Decided 2026-12-03 (person, task T-22): 6 named slices; with loss-making hidden the donut sums the visible
+rows (the table's Total row keeps Σ over all deals, redesign AC-11), so AC-4 holds when loss-making companies are
+shown and the legend says hidden companies are excluded otherwise. Measures are the by-company names `dspSpend`
+(bought from us) and `sspSpend` (sold to us).

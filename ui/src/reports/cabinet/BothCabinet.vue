@@ -3,7 +3,10 @@
         :model="model"
         :filters="filters"
         :reload="reload"
+        :export-file="() => exporter.download('both', {})"
+        :export-failed="exporter.failed.value"
         context="both"
+        @navigate="emit('navigate', $event)"
         :hero-label="`Your sales and purchases, ${model.periodLabel}`"
     >
         <template #figures>
@@ -49,6 +52,7 @@ import { computed } from 'vue';
 import HeroFigure from '../../components/HeroFigure/HeroFigure.vue';
 import KpiTile from '../../components/KpiTile/KpiTile.vue';
 import MirroredBarChart from '../../components/MirroredBarChart/MirroredBarChart.vue';
+import { useExport } from '../../stores/exports.js';
 import { useBothCabinet } from '../../stores/useBothCabinet.js';
 import { withoutYear } from '../screenHeader.js';
 import CabinetPage from './CabinetPage.vue';
@@ -67,6 +71,8 @@ const COLUMNS = Object.freeze([
 ]);
 
 const { model, filters, reload } = useBothCabinet();
+const exporter = useExport();
+const emit = defineEmits(['navigate']);
 
 const suffix = computed(() => `vs ${withoutYear(model.value.hero && model.value.hero.previousLabel)}`);
 /** Total row: the hero's own figures, as the store returned them. */

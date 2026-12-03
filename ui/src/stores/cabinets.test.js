@@ -54,6 +54,16 @@ describe('both-sided cabinet · BrightBid', () => {
             { label: 'Sep 2026', sold: 19900, bought: 73900, net: -54000 }]);
         expect(vm.links).toEqual({ sales: '/cabinet/sales', purchases: '/cabinet/purchases' });
     });
+
+    it('reads netBoughtSold (AC-25): the hero, the month points and the table come from it, one request each, as buyer', async () => {
+        const seen = [];
+        const transport = createMockTransport();
+        const spy = { run: (name, request, actor) => { if (request.metrics.length === 1 && request.metrics[0] === 'netBoughtSold') seen.push([request.dimensions.length, actor.persona]); return transport.run(name, request, actor); } };
+        const vm = await loadBothCabinet(createReportClient(spy, () => BRIGHTBID), { actor: BRIGHTBID, today, period });
+        expect(seen).toEqual([[0, 'buyer'], [1, 'buyer']]);
+        expect(vm.months.at(-1)).toMatchObject({ sold: 20900, bought: 78500, net: -57600 });
+        expect(vm.table.map((r) => r.net)).toEqual([-57600, -55600, -54000]);
+    });
 });
 
 describe('one-sided cabinets opened by a both-sided actor · BrightBid (review R1 #1)', () => {

@@ -55,3 +55,15 @@ export const LoadError = {
     parameters: { scenario: 'error' },
     play: errorPlay,
 };
+
+export const NoExchangeOnlyCards = {
+    name: 'No share card and no link to What changed · AC-31',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        await waitFor(() => expect(canvasElement).toHaveTextContent('Sep–Nov 2026'), { timeout: 4000 });
+        const canvas = within(canvasElement);
+        await expect(canvasElement.querySelector('[data-test="share-card"]')).toBeNull();
+        await expect(canvas.queryByText(/share of the period/)).toBeNull();
+        await expect(canvas.queryByRole('link', { name: /What changed/ })).toBeNull();
+    },
+};

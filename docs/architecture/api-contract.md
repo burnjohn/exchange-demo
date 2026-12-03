@@ -38,7 +38,8 @@ Rules:
 |---|---|---|
 | `POST /reports/{name}` | Run a named report | all (scoped) |
 | `POST /reports/{name}/export` | The same report as CSV or XLSX | all (scoped) |
-| `GET /me` | Current actor, capabilities, whether the switcher is on | all |
+| `POST /reports/company-changes` | What changed vs the previous period | exchange (buyer and seller: 403) |
+| `GET /me` | Current actor, company with its sides, capabilities, whether the switcher is on | all |
 | `GET /reference/{name}` | Lists for filter controls | all (company and manager lists: exchange) |
 | `GET /companies/links` | Confirmed company links | exchange |
 | `POST /companies/links` | Confirm a supply + demand account pair (stores author and date) | exchange |
@@ -47,7 +48,8 @@ Rules:
 Report names: `financial-overview`, `profit-by`, `arpc`, `platform-statistics`, `by-company`. Reference names:
 `ssp-companies`, `dsp-companies`, `ssp-integration-types`, `dsp-integration-types`, `managers`, `countries`,
 `country-groups`, `company-statuses`, `company-potentials`. An unknown name gives **404**. The company
-endpoints answer **403** to buyer and seller (the one status beyond 401 and 422 that the spec did not name).
+endpoints and `company-changes` answer **403** to buyer and seller (the one status beyond 401 and 422 that the spec did not name).
+`by-company` and `company-changes` have their own request schema in the YAML (concrete paths; they win over `/reports/{name}`).
 
 ## Report request
 
@@ -60,7 +62,7 @@ One JSON body for both `/reports/{name}` and `/reports/{name}/export` (the expor
 | `dimensions` | Names from the report definition (`dateMonth`, `dspCompanyName`, ...) |
 | `metrics` | Names from the metric registry that the report allows (`sspSpend`, `netProfit`, ...) |
 | `filters` | `[{name, operator, value}]`. `name` is an allow-listed filter of the report; this replaces the legacy free-form `field`. `value` is always bound as a parameter |
-| `dateGroup` | `day`, `month`, `year`, `history` or null |
+| `dateGroup` | `day`, `week`, `month`, `year`, `history` or null (`by-company`: `day`, `week`, `month` or null) |
 | `orderField`, `orderDirection`, `page`, `perPage`, `cacheMinutes` | As before |
 
 The client never sends a column expression. The legacy `columns` list is split into `dimensions` and `metrics`.
@@ -80,9 +82,57 @@ strings, as in legacy. Totals are weighted: percentages are computed from sums.
 | Status | When | Body |
 |---|---|---|
 | 401 | No actor, or the switcher is off | `{"message": "..."}` |
-| 403 | Buyer or seller calls an exchange-only company endpoint | `{"message": "..."}` |
+| 403 | Buyer or seller calls an exchange-only company endpoint or `company-changes` | `{"message": "..."}` |
 | 404 | Unknown report or reference name | `{"message": "..."}` |
 | 422 | Unknown or forbidden dimension, metric, filter, date group, value; or a metric no table can produce | `{"message": "...", "errors": {"metrics.2": ["..."]}}` |
 
 The error keys are request field paths. A request is never answered with 500 because a metric does not fit the
 chosen statistics table.
+
+## The `by-company` report
+
+One row per company, from per-account sums (a company is its accounts linked by id). Request schema:
+`ByCompanyRequest` in the YAML; the lists below are the whole allow-list, anything else is **422** (never stripped).
+
+| Part | Names |
+|---|---|
+| `dimensions` | `dateMonth`, `dateWeek`, `date`, `companyId`, `companyName`, `companySides` (`buyer`, `seller` or `buyer,seller`), `side`, `endpointId`, `endpointSide`, `endpointRegion`, `endpointProtocol`, `counterpartCompanyId`, `counterpartCompanyName` |
+| `metrics` | `sspSpend` (sold), `dspSpend` (bought), `profit` (gross), `netProfit`, `netProfitDeduction` (= `profit` − `netProfit`), `margin`, `netBoughtSold` (= `dspSpend` − `sspSpend`), `impressions`, `ecpmDsp`, `ecpmSsp` |
+| `filters` | `netProfit` (`> 0` hides loss-making companies), `accountManagerId`, `companyId`, `side` |
+| `dateGroup` | `day`, `week`, `month` or null |
+| `comparison` | With the previous period of the same length every row also has `<metric>Comparison` |
+
+The names `sold`, `bought` and `sides` of the first version are gone; they now give 422.
+
+- **No dimension** = the Total over all deals. It ignores the loss-making filter; margin and every ratio in it come
+  from sums.
+- **A side the company does not have** is `null`, never 0.
+- **Periods:** with a date dimension the metrics are pivoted as `<period>__<metric>`; `week` periods are ISO weeks `YYYY-WW` (`2026-36`).
+- **Cabinets (buyer, seller):** the company comes from the actor, never from the request. A buyer may ask only
+  `dspSpend`, `impressions`, `ecpmDsp`, a seller only `sspSpend`, `impressions`, `ecpmSsp`, with no dimension or
+  `dateMonth` and no filters. Everything else is 422, and none of it is ever in a response or an export. A
+  both-sided company (`/me` → `company.sides` has both) may also ask its own `netBoughtSold`.
+- **Exports** call `/reports/by-company/export` with the same request and give the same rows and columns.
+
+## The `company-changes` report
+
+`POST /reports/company-changes`, exchange only (buyer and seller get **403**). It compares every company's net
+profit with its own value in the previous period and lists what moved. No formula of its own: both windows come from
+the `by-company` per-account sums.
+
+| Request field | Notes |
+|---|---|
+| `period` | `{from, to}`, `YYYY-MM-DD` |
+| `compare` | `previous` (the only value): the previous period of the same length; cut to the same number of days when the period ends today |
+| `manager` | Optional account manager id; limits the list and the counts |
+| `kind` | Optional: `loss`, `stopped`, `dropped`, `new`, `grew`; limits `items`, not `counts` |
+
+| Response field | Notes |
+|---|---|
+| `previousPeriod` | `{from, to, hasData}`; `hasData` is false when the previous period has no deals (then only `new` and `loss` appear) |
+| `counts` | Items per kind: `loss`, `stopped`, `dropped`, `new`, `grew` |
+| `items` | `companyId`, `name`, `sides`, `kind`, `netProfit`, `netProfitPrevious`, `bought`, `boughtPrevious`, `sold`, `soldPrevious`, and `firstDealOn` (`new`) or `lastDealOn` (`stopped`) |
+
+`dropped` and `grew` need a change of at least 3 % **and** $1,000. Order: kind (`loss`, `stopped`, `dropped`, `new`,
+`grew`), then the absolute change in dollars, largest first, then company name. The response carries no copy: the
+sentence of an item is built by the client from its fields.

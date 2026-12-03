@@ -18,6 +18,11 @@ export const periodsOf = (row, metric) => Object.keys(row || {})
     .filter((key) => key.endsWith(`${PERIOD_SEPARATOR}${metric}`))
     .map((key) => key.slice(0, -(PERIOD_SEPARATOR.length + metric.length)));
 
+/** First of `months` ('YYYY-MM') in which `metric` is above 0 in a pivoted row; null when none. */
+export function firstActiveMonth(row, months, metric) {
+    return months.find((month) => (at(row, month, metric) || 0) > 0) ?? null;
+}
+
 /**
  * Δ between two returned values. New: nothing before; lost: nothing now.
  * @returns {import('./viewModels.js').Delta}

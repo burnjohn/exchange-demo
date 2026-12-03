@@ -16,6 +16,7 @@ import VMultiselect from '@/components/Multiselect.vue';
 import { routes } from '@/router';
 import App from '@/App.vue';
 import { useAccessStore } from '@/access/store';
+import { redirectFor } from '@/personaRoutes';
 
 moment.tz.setDefault('UTC');
 
@@ -31,12 +32,20 @@ Vue.component('Tooltip', Tooltip);
 const router = new VueRouter({ mode: 'history', routes });
 const access = useAccessStore(pinia);
 
+// Wait for /me, then send the persona off a route it does not have ('/', another persona's cabinet).
+router.beforeEach(async (to, from, next) => {
+    await access.ensureLoaded();
+    const target = redirectFor(to.path, access.actor);
+    if (target) next({ path: target, replace: true });
+    else next();
+});
+
 new Vue({
     el: '#app',
     router,
     pinia,
     created() {
-        access.load();
+        access.ensureLoaded();
     },
     render: (h) => h(App),
 });

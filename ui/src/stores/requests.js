@@ -1,6 +1,6 @@
 // The report requests the stores send. One builder per question a screen asks; the mock fixtures are generated
 // from the same builders (src/mocks/generate.mjs), so a store and its fixture never drift apart.
-import { DIMENSIONS as D, METRICS as M } from '../api/contract.js';
+import { DIMENSIONS as D, FILTERS, METRICS as M } from '../api/contract.js';
 import { currentMonth, lastDay, lastFullMonths } from './periods.js';
 
 /** Metrics of each cabinet side, all inside PERSONA_ALLOWED. */
@@ -51,10 +51,8 @@ export const exchangePartialMonthRequest = (today) => ({
     metrics: [M.DSP_SPEND, M.SSP_SPEND, M.NET_PROFIT],
 });
 
-export function exchangeCompaniesRequest(range, { showLossMaking = false, managerId = null } = {}) {
-    const filters = [];
-    if (!showLossMaking) filters.push({ name: M.NET_PROFIT, operator: '>', value: 0 });
-    if (managerId !== null) filters.push({ name: 'accountManagerId', operator: '=', value: managerId });
+export function exchangeCompaniesRequest(range, filterState = {}) {
+    const filters = companyFilters(filterState);
     return {
         ...withComparison(range),
         dimensions: [D.COMPANY_ID, D.COMPANY_NAME, D.COMPANY_SIDES],
@@ -72,21 +70,40 @@ export const exchangeSparklinesRequest = (today) => ({
     dateGroup: 'month',
 });
 
-export const byPeriodCompaniesRequest = (range, metric, dateGroup = 'month') => ({
-    ...withComparison(range),
-    dimensions: [D.COMPANY_ID, D.COMPANY_NAME, D.COMPANY_SIDES, D.DATE_MONTH],
-    metrics: [metric],
-    dateGroup,
-    orderField: metric,
-    orderDirection: 'desc',
-});
+/** The date dimension of a By period request: week has its own, month and day keep `dateMonth` + `dateGroup`. */
+const periodDimension = (dateGroup) => (dateGroup === 'week' ? D.DATE_WEEK : D.DATE_MONTH);
 
-export const byPeriodTotalsRequest = (range, metric, dateGroup = 'month') => ({
-    ...withComparison(range),
-    dimensions: [D.DATE_MONTH],
-    metrics: [metric],
-    dateGroup,
-});
+/** Filters of the company rows: loss-making hidden (netProfit > 0) first, then the account manager. */
+export function companyFilters({ showLossMaking = false, managerId = null } = {}) {
+    const filters = [];
+    if (!showLossMaking) filters.push({ name: M.NET_PROFIT, operator: '>', value: 0 });
+    if (managerId !== null) filters.push({ name: FILTERS.ACCOUNT_MANAGER_ID, operator: '=', value: managerId });
+    return filters;
+}
+
+export function byPeriodCompaniesRequest(range, metric, dateGroup = 'month', filterState) {
+    const filters = filterState ? companyFilters(filterState) : [];
+    return {
+        ...withComparison(range),
+        dimensions: [D.COMPANY_ID, D.COMPANY_NAME, D.COMPANY_SIDES, periodDimension(dateGroup)],
+        metrics: [metric],
+        dateGroup,
+        ...(filters.length ? { filters } : {}),
+        orderField: metric,
+        orderDirection: 'desc',
+    };
+}
+
+/** The Total row ignores the loss-making filter (the server answers it the same); only the manager applies. */
+export function byPeriodTotalsRequest(range, metric, dateGroup = 'month', { managerId = null } = {}) {
+    return {
+        ...withComparison(range),
+        dimensions: [periodDimension(dateGroup)],
+        metrics: [metric],
+        dateGroup,
+        ...(managerId !== null ? { filters: [{ name: FILTERS.ACCOUNT_MANAGER_ID, operator: '=', value: managerId }] } : {}),
+    };
+}
 
 // Company panel and drill-down (exchange only) ------------------------------------------------------------
 
@@ -128,6 +145,13 @@ export function counterpartsRequest(range, id, side) {
     };
 }
 
+/** Endpoints × months of one company: the 12 monthly net profit values of each endpoint row (its sparkline). */
+export const endpointMonthsRequest = (today, id) => ({
+    ...companyMonthsRequest(today, id),
+    dimensions: [D.ENDPOINT_ID, D.DATE_MONTH],
+    metrics: [M.NET_PROFIT],
+});
+
 export const endpointsRequest = (range, id) => ({
     ...withComparison(range),
     dimensions: [D.ENDPOINT_ID, D.ENDPOINT_SIDE, D.ENDPOINT_REGION, D.ENDPOINT_PROTOCOL],
@@ -158,3 +182,10 @@ export const sidePartialMonthRequest = (today, side) => ({
     dimensions: [],
     metrics: [...SIDE_METRICS[side]],
 });
+
+/**
+ * A both-sided company's own sold − bought: `netBoughtSold` alone (no ratio beside it), run as buyer or seller.
+ * Totals of the period and 12 months.
+ */
+export const bothNetTotalsRequest = (range) => ({ ...sideTotalsRequest(range, 'buyer'), metrics: [M.NET_BOUGHT_SOLD] });
+export const bothNetMonthsRequest = (today) => ({ ...sideMonthsRequest(today, 'buyer'), metrics: [M.NET_BOUGHT_SOLD] });

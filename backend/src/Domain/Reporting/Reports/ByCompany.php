@@ -9,25 +9,42 @@ use Exchange\Domain\Reporting\MetricVisibility as V;
 use Exchange\Domain\Reporting\ReportDefinition;
 
 /**
- * One row per company: id, label, sides, sold (Σ sspSpend of its supply account), bought (Σ dspSpend of its
- * demand account) and net profit. Exchange only: it shows both sides of a company next to each other.
+ * The by-company report: one row per company (or per side, endpoint or counterpart of a company), built from
+ * per-account sums. A company is its accounts linked by id; names are labels.
  *
- * The row always carries `companyId`, `companyName` and `sides`; the requested metrics decide which of
- * `sold`, `bought` and `netProfit` follow. A side the company does not have is null, never 0.
+ * The exchange may ask for the whole allow-list. A buyer or seller runs it as the actor's own company: no
+ * dimension or `dateMonth`, no filters, and only the metrics the registry shows that side (`dspSpend`,
+ * `impressions`, `ecpmDsp` / `sspSpend`, `impressions`, `ecpmSsp`; `netBoughtSold` for a company on both sides).
+ * Anything outside is 422, never stripped (the policy checks the visibility of each name).
  */
 final class ByCompany
 {
     public const string NAME = 'by-company';
 
+    /** Date dimensions and the date group each one implies. */
+    public const array PERIOD_DIMENSIONS = ['dateMonth' => 'month', 'dateWeek' => 'week', 'date' => 'day'];
+
+    /** Dimensions that put one row per company. */
+    public const array COMPANY_DIMENSIONS = ['companyId', 'companyName', 'companySides'];
+
+    public const array ENDPOINT_DIMENSIONS = ['endpointId', 'endpointSide', 'endpointRegion', 'endpointProtocol'];
+
+    public const array COUNTERPART_DIMENSIONS = ['counterpartCompanyId', 'counterpartCompanyName'];
+
     public static function definition(): ReportDefinition
     {
         return new ReportDefinition(
             name: self::NAME,
-            dimensions: array_fill_keys(['companyId', 'companyName', 'sides'], V::ExchangeOnly),
-            metrics: ['sold', 'bought', 'netProfit'],
-            filters: [],
-            dateGroups: [null],
-            personas: [Persona::Exchange],
+            dimensions: [
+                'dateMonth' => V::Everyone,
+                ...array_fill_keys([
+                    'dateWeek', 'date', ...self::COMPANY_DIMENSIONS, 'side', ...self::ENDPOINT_DIMENSIONS, ...self::COUNTERPART_DIMENSIONS,
+                ], V::ExchangeOnly),
+            ],
+            metrics: ['sspSpend', 'dspSpend', 'profit', 'netProfit', 'netProfitDeduction', 'margin', 'netBoughtSold', 'impressions', 'ecpmDsp', 'ecpmSsp'],
+            filters: array_fill_keys(['netProfit', 'accountManagerId', 'companyId', 'side'], V::ExchangeOnly),
+            dateGroups: [null, 'day', 'week', 'month'],
+            personas: [Persona::Exchange, Persona::Buyer, Persona::Seller],
             showTotals: false,
         );
     }

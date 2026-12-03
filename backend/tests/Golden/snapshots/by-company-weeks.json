@@ -1,0 +1,53 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "2026-36__netProfit": 13314.27,
+            "2026-37__netProfit": 16062.23,
+            "2026-38__netProfit": 17059.92,
+            "2026-39__netProfit": 18120.89,
+            "2026-40__netProfit": 19368.62,
+            "2026-41__netProfit": 20462.54,
+            "2026-42__netProfit": 21385.42,
+            "2026-43__netProfit": 21896.63,
+            "2026-44__netProfit": 22053.8,
+            "2026-45__netProfit": 22443.46,
+            "2026-46__netProfit": 22584.91,
+            "2026-47__netProfit": 22743.3,
+            "2026-48__netProfit": 23038.17,
+            "2026-49__netProfit": 3647.65,
+            "netProfit": 264181.82,
+            "netProfitComparison": 262769.25
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 1,
+    "total": 1
+}

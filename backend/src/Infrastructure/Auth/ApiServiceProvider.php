@@ -10,6 +10,7 @@ use Exchange\Application\Reporting\ReportExporter;
 use Exchange\Domain\Access\AccessPolicy;
 use Exchange\Domain\Access\ActorResolver;
 use Exchange\Domain\Access\CompanyDirectory;
+use Exchange\Domain\Company\CompanyRepository;
 use Exchange\Domain\Reporting\ReportCatalog;
 use Exchange\Domain\Reporting\StatisticsStore;
 use Exchange\Infrastructure\ClickHouse\ClickHouseStatisticsStore;
@@ -34,6 +35,7 @@ final class ApiServiceProvider extends ServiceProvider
             fn ($app): PersonaSwitcherResolver => new PersonaSwitcherResolver(
                 $app->make(CompanyDirectory::class),
                 (bool) config('exchange.persona_switcher'),
+                $app->make(CompanyRepository::class),
             ),
         );
         $this->app->bind(

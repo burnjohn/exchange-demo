@@ -42,6 +42,9 @@ class PlatformStatistics extends ClickHouseBaseModel
         'dsp' => "dictGetString('sa_dsp', 'keyname', toUInt64(dspId))",
         'dspId' => 'dspId',
         'sspId' => 'sspId',
+        // Region of the endpoint itself (the by-company drill-down); `region` picks one of the two sides by account name.
+        'sspEndpointRegion' => "dictGetString('sa_ssp', 'region', toUInt64(sspId))",
+        'dspEndpointRegion' => "dictGetString('sa_dsp', 'region', toUInt64(dspId))",
         'sspCompanyName' => "dictGetString('sa_ssp_account', 'name', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
         'dspCompanyName' => "dictGetString('sa_dsp_account', 'name', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
         'scannedByHuman' => "dictGetInt8('sa_ssp', 'scanned_by_human', toUInt64(sspId))",
