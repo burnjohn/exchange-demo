@@ -12,6 +12,7 @@ export const CHANGES_PATH = '/finance/financialreport/what-changed';
 
 const MODES = ['totals', 'by-period'];
 const GROUPS = ['month', 'week', 'day'];
+const REPORT_TYPES = ['by-company', 'by-buyer', 'by-seller', 'by-region'];
 const one = (value) => (Array.isArray(value) ? value[0] : value);
 const whole = (value) => (/^\d+$/.test(String(one(value) ?? '')) ? Number(one(value)) : null);
 const managerOf = (value) => {
@@ -29,6 +30,7 @@ export function parseExchangeQuery(raw = {}) {
     const managerId = managerOf(raw.manager);
     if (managerId !== null) query.managerId = managerId;
     if (one(raw.lossMaking) === 'true') query.showLossMaking = true;
+    if (REPORT_TYPES.includes(one(raw.type))) query.reportType = one(raw.type);
     return { mode: MODES.includes(one(raw.view)) ? one(raw.view) : 'totals', selected: whole(raw.company), query };
 }
 
@@ -36,6 +38,7 @@ export function parseExchangeQuery(raw = {}) {
 export function exchangeStateToQuery({ mode = 'totals', selected = null, ...state } = {}) {
     const out = {};
     if (mode !== 'totals') out.view = mode;
+    if (state.reportType && state.reportType !== 'by-company') out.type = state.reportType;
     if (state.period) out.period = state.period;
     if (state.groupBy && state.groupBy !== 'month') out.groupBy = state.groupBy;
     if (state.metric && state.metric !== 'netProfit') out.metric = state.metric;

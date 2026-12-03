@@ -80,6 +80,13 @@ function change(key, value) {
     max-width: var(--layout-max-cabinet);
     margin: 0 auto;
     padding: var(--space-9) var(--layout-gutter);
+    /* Stays at the top while the report scrolls; the ground colour runs edge to edge behind it. */
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--color-ground);
+    box-shadow: 0 0 0 100vmax var(--color-ground), 0 1px 0 100vmax var(--color-line-header);
+    clip-path: inset(0 -100vmax -1px);
 }
 
 .filters--wide {

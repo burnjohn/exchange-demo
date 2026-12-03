@@ -17,7 +17,7 @@ export function useExchangeTotals(initial = {}) {
         return screen.reload();
     };
     reload();
-    watch(() => [filters.period, filters.managerId, filters.showLossMaking], reload);
+    watch(() => [filters.reportType, filters.period, filters.managerId, filters.showLossMaking], reload);
 
     /**
      * Loads the endpoint rows of one company into its row (expand); a failure leaves the row as it was.

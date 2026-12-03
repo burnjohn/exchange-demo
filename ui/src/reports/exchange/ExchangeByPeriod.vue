@@ -40,6 +40,7 @@
                         </div>
                     </div>
                     <PeriodGrid
+                        :name-header="NAME_HEADER[filters.reportType] || 'Company'"
                         :metric="model.metric"
                         :periods="model.periods"
                         :rows="model.rows"
@@ -47,7 +48,7 @@
                         :guard="model.guard"
                         :group-by="filters.groupBy"
                         :previous-label="previousLabel"
-                        :total-label="`Total, ${model.rows.length} companies`"
+                        :total-label="`Total, ${model.rows.length} ${filters.reportType === 'by-region' ? 'regions' : 'companies'}`"
                         :aria-label="title"
                         @switch-to-month="setFilters({ groupBy: 'month' })"
                         @narrow-period="focusPeriod"
@@ -88,7 +89,14 @@ const root = ref(null);
 
 const forbidden = computed(() => model.value.status.state === 'forbidden');
 const periodLabel = computed(() => model.value.status.periodLabel);
-const title = computed(() => `${METRIC_TITLES[metric.value]}, ${periodLabel.value}`);
+/** "by company" in the title follows the report type: by buyer, by seller, by region. */
+const NAME_HEADER = { 'by-buyer': 'Buyer', 'by-seller': 'Seller', 'by-region': 'Region' };
+const UNIT = { 'by-buyer': 'buyer', 'by-seller': 'seller', 'by-region': 'region' };
+const title = computed(() => {
+    const base = METRIC_TITLES[metric.value];
+    const unit = UNIT[filters.reportType];
+    return `${unit ? base.replace('by company', `by ${unit}`) : base}, ${periodLabel.value}`;
+});
 const previousLabel = computed(() => {
     const d = model.value.totalRow && model.value.totalRow.delta;
     return withoutYear(d && d.previousLabel);

@@ -58,10 +58,9 @@
                         <section class="companies" aria-labelledby="companies-title">
                             <div class="companies__head">
                                 <div>
-                                    <h2 id="companies-title" class="companies__title wide">Companies by net profit</h2>
+                                    <h2 id="companies-title" class="companies__title wide">{{ tableCopy.title }}</h2>
                                     <p class="companies__lead">
-                                        One row per company, its buyer and seller accounts together. Click a row to open its
-                                        endpoints and see it over time.
+                                        {{ tableCopy.lead }}
                                         <a :href="CHANGES_PATH" class="link" data-test="what-changed-link" @click="goChanges">What changed since {{ withoutYear(model.previousPeriodLabel) }}</a>
                                     </p>
                                 </div>
@@ -74,7 +73,8 @@
                                 :expanded-id="expandedId"
                                 :previous-label="withoutYear(model.previousPeriodLabel)"
                                 :spark-months="sparkMonths"
-                                :aria-label="`Companies by net profit, ${model.periodLabel}`"
+                                :name-header="tableCopy.nameHeader"
+                                :aria-label="`${tableCopy.title}, ${model.periodLabel}`"
                                 @select="pick"
                             >
                                 <template v-if="model.rows.length > ROWS_SHOWN" #action>
@@ -135,7 +135,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['mode', 'change', 'select', 'navigate']);
 
-const TOTALS_FILTERS = ['period', 'managerId', 'showLossMaking'];
+const TOTALS_FILTERS = ['reportType', 'period', 'managerId', 'showLossMaking'];
 const { model, filters, reload, expand } = useExchangeTotals(
     Object.fromEntries(Object.entries(props.query).filter(([key]) => TOTALS_FILTERS.includes(key))),
 );
@@ -164,6 +164,14 @@ const shownRows = computed(() => {
     const picked = rows.find((r) => r.id === selectedId.value);
     return picked && !top.includes(picked) ? [...top, picked] : top;
 });
+/** Heading of the table per report type (by company, by buyer, by seller, by region). */
+const TABLE_COPY = {
+    'by-company': { title: 'Companies by net profit', nameHeader: 'Company', lead: 'One row per company, its buyer and seller accounts together. Click a row to open its endpoints and see it over time.' },
+    'by-buyer': { title: 'Buyers by net profit', nameHeader: 'Buyer', lead: 'Buyer accounts only: what each company bought from us and the net profit on its purchases. Total = all buyer spend. Click a row to open it.' },
+    'by-seller': { title: 'Sellers by net profit', nameHeader: 'Seller', lead: 'Seller accounts only: what we paid each company for its traffic and the net profit on its sales. Total = all seller payout. Click a row to open it.' },
+    'by-region': { title: 'Regions by net profit', nameHeader: 'Region', lead: 'One row per region of the endpoints that traded, sold and bought together, as in Financial overview by region.' },
+};
+const tableCopy = computed(() => TABLE_COPY[filters.reportType] || TABLE_COPY['by-company']);
 const sparkMonths = computed(() => model.value.months.map((m) => m.label));
 const selectedName = computed(() => (model.value.rows.find((r) => r.id === selectedId.value) || {}).name || 'Company');
 const panelModel = computed(() => (selectedId.value === null ? null : panel.model.value));
@@ -186,6 +194,8 @@ async function toggleEndpoints(id) {
 }
 
 function pick(id) {
+    // A region row has no company panel or endpoints.
+    if (String(id).startsWith('region:')) return;
     selectedId.value = id;
     emit('select', id);
     toggleEndpoints(id);

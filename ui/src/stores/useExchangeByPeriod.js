@@ -20,6 +20,6 @@ export function useExchangeByPeriod({ metric: firstMetric = METRICS.NET_PROFIT, 
     );
     const filters = reactive(exchangeFilters(screen.today, { period: 'last-6-months', ...initial }));
     screen.reload();
-    watch(() => [metric.value, filters.period, filters.groupBy, filters.managerId, filters.showLossMaking], screen.reload);
+    watch(() => [metric.value, filters.reportType, filters.period, filters.groupBy, filters.managerId, filters.showLossMaking], screen.reload);
     return { model: screen.model, filters, metric, reload: screen.reload };
 }

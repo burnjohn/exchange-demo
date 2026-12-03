@@ -5,6 +5,8 @@ import { compactMoney } from './format.js';
 import { at, delta, firstActiveMonth, monthPoint, num, periodsOf, pointsDelta, previous } from './mapping.js';
 import { currentMonth, dayLabel, lastFullMonths, monthLabel, monthLong, periodOptions, resolvePeriod } from './periods.js';
 import * as R from './requests.js';
+import financialOverview from '../reports/financialOverview.js';
+import { periodsOf as pivotPeriods, splitTotal } from '../reports/pivot.js';
 
 const REPORT = 'by-company';
 
@@ -28,6 +30,33 @@ export function exchangeFilters(today, overrides = {}) {
 }
 
 const year12 = (today) => lastFullMonths(today, 12);
+
+const NO_DELTA = Object.freeze({ kind: 'none', percent: null, previous: null });
+
+/**
+ * By region: the region rows of the Financial overview report (its own request, dimension `region`, months as
+ * pivot columns, a Total row from the server), for the screen's period and grouping. The by-company report has no
+ * per-region sums, so the region view reads the report that has them.
+ */
+async function loadRegionPivot(client, range, groupBy) {
+    const ctx = { persona: 'exchange', capabilities: [] };
+    const state = { ...financialOverview.defaults(), type: 'region', groupBy, dateFrom: range.from, dateTo: range.to };
+    const page = await client.run(financialOverview.name, financialOverview.buildRequest(state, ctx, financialOverview.toggles(ctx)));
+    return splitTotal(page.data || [], 'region');
+}
+
+const regionName = (code) => REGION_LABEL[code] || code;
+
+/** Rows of a one-side view: companies without that side drop out, the other side's numbers are not shown. */
+function sideView(rows, total, reportType) {
+    const side = R.SIDE_OF_REPORT[reportType];
+    if (!side) return { rows, total };
+    const shown = rows
+        .filter((r) => r.sides.includes(side))
+        .map((r) => (side === 'buyer' ? { ...r, sold: null, soldPrevious: null, net: null } : { ...r, bought: null, boughtPrevious: null, net: null }));
+    const sideTotal = side === 'buyer' ? { sold: null } : { bought: null };
+    return { rows: shown, total: { ...total, ...sideTotal, companies: shown.length } };
+}
 const sides = (row) => String(row[D.COMPANY_SIDES] || '').split(',').filter(Boolean);
 
 /** Skeleton of ExchangeTotals for a state without data (loading, empty, no-data, error, forbidden). */
@@ -72,7 +101,7 @@ export async function loadExchangeTotals(client, { today, filters }) {
     }));
     const partial = partialPage.data[0];
     const spark = new Map(sparkPage.data.map((r) => [r[D.COMPANY_ID], year.map((m) => at(r, m, M.NET_PROFIT) || 0)]));
-    const rows = companiesPage.data.map((r) => ({
+    let rows = companiesPage.data.map((r) => ({
         id: r[D.COMPANY_ID],
         name: r[D.COMPANY_NAME],
         sides: sides(r),
@@ -87,6 +116,28 @@ export async function loadExchangeTotals(client, { today, filters }) {
         sparkline: spark.get(r[D.COMPANY_ID]) || year.map(() => 0),
         endpoints: null,
     }));
+    let total = { companies: rows.length, sold: num(t.sspSpend), bought: num(t.dspSpend), netProfit: num(t.netProfit), delta: heroDelta };
+    if (filters.reportType === 'by-region') {
+        const { items, totals } = await loadRegionPivot(client, range, 'month');
+        rows = items.map((r) => ({
+            id: `region:${r.region}`,
+            kind: 'region',
+            name: regionName(r.region),
+            sides: [],
+            sold: num(r.sspSpendTotal),
+            bought: num(r.dspSpendTotal),
+            soldPrevious: null,
+            boughtPrevious: null,
+            net: null,
+            netProfit: num(r.netProfitTotal),
+            delta: NO_DELTA,
+            sparkline: null,
+            endpoints: [],
+        }));
+        total = { companies: rows.length, unit: 'regions', sold: num(totals.sspSpendTotal), bought: num(totals.dspSpendTotal), netProfit: num(totals.netProfitTotal), delta: NO_DELTA };
+    } else {
+        ({ rows, total } = sideView(rows, total, filters.reportType));
+    }
     return {
         status: { state: 'ready', periodLabel: range.label },
         periodLabel: range.label,
@@ -103,7 +154,7 @@ export async function loadExchangeTotals(client, { today, filters }) {
         months,
         partialMonth: partial ? { label: monthLong(currentMonth(today)), value: num(partial.netProfit) } : null,
         rows,
-        total: { companies: rows.length, sold: num(t.sspSpend), bought: num(t.dspSpend), netProfit: num(t.netProfit), delta: heroDelta },
+        total,
         filters,
     };
 }
@@ -167,6 +218,7 @@ export async function loadExchangeByPeriod(client, { today, filters, metric }) {
             };
         }
     }
+    if (filters.reportType === 'by-region') return loadRegionByPeriod(client, { range, metric, group, today, base, status });
     const page = await client.run(REPORT, R.byPeriodCompaniesRequest(range, metric, group, filters));
     if (!page.data.length) return { ...base, status: status({ state: 'empty', lossMakingShown: filters.showLossMaking }) };
     const keys = periodsOf(totalsRow || page.data[0], metric);
@@ -188,6 +240,33 @@ export async function loadExchangeByPeriod(client, { today, filters, metric }) {
             ? { values: keys.map((key) => at(totalsRow, key, metric)), total: num(totalsRow[metric]),
                 delta: delta(num(totalsRow[metric]), previous(totalsRow, metric), range.previousLabel) }
             : { values: keys.map(() => null), total: null, delta: { kind: 'none', percent: null, previous: null } },
+        guard: { tooMany: false, columns: keys.length },
+    };
+}
+
+/** By period, by region: one row per region, the metric per period from the Financial overview pivot. */
+async function loadRegionByPeriod(client, { range, metric, group, today, base, status }) {
+    const { items, totals } = await loadRegionPivot(client, range, group);
+    if (!items.length) return { ...base, status: status({ state: 'empty' }) };
+    const keys = pivotPeriods(items);
+    if (keys.length > MAX_PERIODS) return { ...base, status: status({ state: 'ready' }), guard: { tooMany: true, columns: keys.length } };
+    // The region report has sold, bought and net profit; "Net (bought − sold)" is a by-company metric.
+    const has = metric !== M.NET_BOUGHT_SOLD;
+    const cell = (row, key) => (has ? num(row[`${key}__${metric}`]) : null);
+    const current = currentMonth(today);
+    return {
+        ...base,
+        status: status({ state: 'ready' }),
+        periods: keys.map((key) => ({ key, label: periodLabel(key, group), partial: group !== 'week' && key.startsWith(current) })),
+        rows: items.map((r) => ({
+            id: `region:${r.region}`,
+            name: regionName(r.region),
+            sides: [],
+            values: keys.map((key) => cell(r, key)),
+            total: has ? num(r[`${metric}Total`]) : null,
+            delta: NO_DELTA,
+        })),
+        totalRow: { values: keys.map((key) => cell(totals, key)), total: has ? num(totals[`${metric}Total`]) : null, delta: NO_DELTA },
         guard: { tooMany: false, columns: keys.length },
     };
 }

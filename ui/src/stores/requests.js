@@ -73,11 +73,15 @@ export const exchangeSparklinesRequest = (today) => ({
 /** The date dimension of a By period request: week has its own, month and day keep `dateMonth` + `dateGroup`. */
 const periodDimension = (dateGroup) => (dateGroup === 'week' ? D.DATE_WEEK : D.DATE_MONTH);
 
-/** Filters of the company rows: loss-making hidden (netProfit > 0) first, then the account manager. */
-export function companyFilters({ showLossMaking = false, managerId = null } = {}) {
+/** The side a report type keeps: by buyer = buyer accounts only, by seller = seller accounts only. */
+export const SIDE_OF_REPORT = Object.freeze({ 'by-buyer': 'buyer', 'by-seller': 'seller' });
+
+/** Filters of the company rows: loss-making hidden (netProfit > 0) first, then the account manager, then the side. */
+export function companyFilters({ showLossMaking = false, managerId = null, reportType = 'by-company' } = {}) {
     const filters = [];
     if (!showLossMaking) filters.push({ name: M.NET_PROFIT, operator: '>', value: 0 });
     if (managerId !== null) filters.push({ name: FILTERS.ACCOUNT_MANAGER_ID, operator: '=', value: managerId });
+    if (SIDE_OF_REPORT[reportType]) filters.push({ name: FILTERS.SIDE, operator: '=', value: SIDE_OF_REPORT[reportType] });
     return filters;
 }
 

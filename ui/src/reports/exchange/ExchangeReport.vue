@@ -28,6 +28,7 @@ import ExchangeByPeriod from './ExchangeByPeriod.vue';
 import ExchangeTotals from './ExchangeTotals.vue';
 import { exchangeStateToQuery, validPeriod } from './urlState.js';
 
+
 const props = defineProps({
     /** 'totals' or 'by-period': the table layout the screen opens in. */
     mode: { type: String, default: 'totals', validator: (v) => ['totals', 'by-period'].includes(v) },
@@ -48,7 +49,8 @@ const header = computed(() => exchangeHeader(actor));
 // Only what the person (or the URL) set: each mode keeps its own defaults for the rest. A period the screen does
 // not offer today (an old link) is dropped.
 const filters = reactive({ ...props.query });
-const period = validPeriod(props.query.period, todayOf(useClock()));
+const today = todayOf(useClock());
+const period = validPeriod(props.query.period, today);
 if (period === undefined) delete filters.period;
 else filters.period = period;
 

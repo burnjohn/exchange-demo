@@ -5,6 +5,7 @@ import { getCurrentInstance } from 'vue';
 import { useAccessStore } from '@/access/store';
 import PersonaSwitcher from '@/access/PersonaSwitcher.vue';
 import DataLayer from '@/app/DataLayer.vue';
+import { redirectFor } from '@/personaRoutes';
 
 const access = useAccessStore();
 const vm = getCurrentInstance().proxy;
@@ -12,6 +13,8 @@ const vm = getCurrentInstance().proxy;
 const go = (to) => vm.$router.push(to).catch(() => {});
 /** A screen keeps its parameters in the URL: the same page, a new query. */
 const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
+/** Right after a persona switch the route may still be the old persona's screen: render nothing until it moves. */
+const routeFits = () => !redirectFor(vm.$route.path, access.actor);
 </script>
 
 <template>
@@ -22,7 +25,7 @@ const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
             <template v-else>{{ access.error.message }}</template>
         </div>
         <DataLayer v-else-if="access.loaded && access.actor" :key="`${access.persona}:${access.me?.company?.id ?? ''}`" :actor="access.actor">
-            <router-view :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
+            <router-view v-if="routeFits()" :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
         </DataLayer>
         <p v-else class="app__loading" role="status">Loading…</p>
     </div>
