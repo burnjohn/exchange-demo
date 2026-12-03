@@ -19,11 +19,6 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 plan financial-report-redesign: the both-sided persona comes from `/me` `company.sides`, not a new API persona — why: the API keeps three personas; a both-sided company acts as buyer or seller per request — by: orchestrator
 
 - 2026-12-03 plan financial-report-redesign: plan approved; run started on branch feat/financial-report-redesign-phase-b — by: person
-- 2026-12-03 task T-22: the plan runs on main 152c5f6 (base moved from 5af9e26) by Jarvis on `jarvis/T-22`, one draft PR via the Jarvis engine instead of `scripts/ship.sh` — by: person
-- 2026-12-03 task T-22: share chart and What changed join this run (all 7 canvas screens); both specs approved: 6 named slices, the donut follows the table filters, Profit by keeps ≤ 20; What changed 3 % and $1,000, previous period only, own exchange route — by: person
-- 2026-12-03 task T-22: dark theme stays out (redesign non-goal; needs its own spec) — by: person
-- 2026-12-03 task T-22: kit donut in `src/components/ShareDonut/`, helper `src/reports/shareSlices.js` — why: the old `components/ShareChart.vue` and `reports/shareChart.js` live until T28 — by: orchestrator
-- 2026-12-03 task T-22: checks run in an isolated compose project (`COMPOSE_PROJECT_NAME=exchange-t22`, other ports), ui scope with that project's DBs stopped — why: the shared stack belongs to another worktree; the 3.7 GB host OOMs in build-storybook — by: orchestrator
 
 ## Previous run (report-ui-storybook, shipped)
 - 2026-12-03 plan report-ui-storybook: big mode, lanes L0→L4 strictly in order, no worktrees — why: compose has a fixed project name, so a worktree's docker compose would take over the shared stack — by: orchestrator

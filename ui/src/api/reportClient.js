@@ -58,19 +58,6 @@ export function createReportClient(transport, getActor) {
                 throw toTransportError(error);
             }
         },
-        /**
-         * The screen's request answered as a file (exports). Needs a transport that exports (the HTTP one).
-         * @returns {Promise<{ blob: Blob, fileName: string }>}
-         */
-        async export(name, request, format, options) {
-            const actor = apiActor(getActor(), options);
-            if (typeof transport.export !== 'function') throw { status: 0, body: { message: 'This transport cannot export' } };
-            try {
-                return await transport.export(name, request, actor, format);
-            } catch (error) {
-                throw toTransportError(error);
-            }
-        },
     });
 }
 

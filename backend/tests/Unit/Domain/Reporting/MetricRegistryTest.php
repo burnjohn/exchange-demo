@@ -71,8 +71,8 @@ class MetricRegistryTest extends TestCase
 
     public function test_availability_matches_what_the_legacy_models_could_answer(): void
     {
-        $history = ['dspSpend', 'dspspend', 'sspSpend', 'impspend', 'profit', 'netProfit', 'margin', 'impressions', 'ecpmSsp', 'ecpm', 'ecpmDsp', 'uniqueCompaniesCount', 'netBoughtSold'];
-        $aggregated = [...$history, 'clicks', 'bids', 'conversions', 'backfills', 'requests', 'ctr', 'netProfitDeduction'];
+        $history = ['dspSpend', 'dspspend', 'sspSpend', 'impspend', 'profit', 'netProfit', 'margin', 'impressions', 'ecpmSsp', 'ecpm', 'ecpmDsp', 'uniqueCompaniesCount'];
+        $aggregated = [...$history, 'clicks', 'bids', 'conversions', 'backfills', 'requests', 'ctr'];
 
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::ProfitHistory));
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::EndpointHourly));
@@ -108,39 +108,6 @@ class MetricRegistryTest extends TestCase
             $this->assertSame(MetricVisibility::ExchangeOnly, $this->registry->get($name)->visibility, $name);
         }
         $this->assertSame(MetricVisibility::Everyone, $this->registry->get('impressions')->visibility);
-    }
-
-    public function test_composed_metrics_are_differences_of_existing_metrics(): void
-    {
-        $deduction = $this->registry->get('netProfitDeduction');
-        $net = $this->registry->get('netBoughtSold');
-
-        $this->assertSame(['profit', 'netProfit'], $deduction->differenceOf);
-        $this->assertSame(['dspSpend', 'sspSpend'], $net->differenceOf);
-        // Built from the formulas of the metrics they compose, never spelled a second time.
-        $this->assertStringContainsString($this->registry->get('profit')->formula, $deduction->formula);
-        $this->assertStringContainsString($this->registry->get('netProfit')->formula, $deduction->formula);
-        $this->assertStringContainsString($this->registry->get('dspSpend')->formula, $net->formula);
-        $this->assertStringContainsString($this->registry->get('sspSpend')->formula, $net->formula);
-        $this->assertSame([Measure::dspSpend, Measure::sspSpend, Measure::netRevenue, Measure::swymDeduction], Metric::measuresOf($deduction->formula));
-        $this->assertSame([Measure::dspSpend, Measure::sspSpend], Metric::measuresOf($net->formula));
-    }
-
-    public function test_composed_metrics_follow_the_measures_of_their_parts_per_table(): void
-    {
-        $this->assertTrue($this->registry->get('netBoughtSold')->isAvailableOn(StatisticsTable::ProfitHistory));
-        $this->assertTrue($this->registry->get('netBoughtSold')->isAvailableOn(StatisticsTable::EndpointHourly));
-        $this->assertTrue($this->registry->get('netProfitDeduction')->isAvailableOn(StatisticsTable::Monthly));
-        $this->assertTrue($this->registry->get('netProfitDeduction')->isAvailableOn(StatisticsTable::Platform));
-        // The rollups hold no SWYM deduction: the deduction is not available there (the selector uses the raw table).
-        $this->assertFalse($this->registry->get('netProfitDeduction')->isAvailableOn(StatisticsTable::EndpointHourly));
-        $this->assertFalse($this->registry->get('netProfitDeduction')->isAvailableOn(StatisticsTable::ProfitHistory));
-    }
-
-    public function test_composed_metrics_visibility(): void
-    {
-        $this->assertSame(MetricVisibility::ExchangeOnly, $this->registry->get('netProfitDeduction')->visibility);
-        $this->assertSame(MetricVisibility::ExchangeOrBothSides, $this->registry->get('netBoughtSold')->visibility);
     }
 
     public function test_pass_through_ids_are_carried_unchanged(): void

@@ -47,19 +47,6 @@ export const color = Object.freeze({
 
     // Charts
     'chart-muted': '#9AA0B4', // sparkline outside the selected period
-    // Share donut: six named slices per side, darkest first (canvas Share.dc.html --b1…--b6, --s1…--s6)
-    'share-b1': '#2A20B8',
-    'share-b2': '#3B2FE3',
-    'share-b3': '#5B51EA',
-    'share-b4': '#5D5FD6',
-    'share-b5': '#4A4CB5',
-    'share-b6': '#3A3C8F',
-    'share-s1': '#8A5400',
-    'share-s2': '#B06C00',
-    'share-s3': '#E8970C',
-    'share-s4': '#C98420',
-    'share-s5': '#9C6718',
-    'share-s6': '#714B12',
 });
 
 export const font = Object.freeze({

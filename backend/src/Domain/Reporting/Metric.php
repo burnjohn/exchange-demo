@@ -14,8 +14,6 @@ final readonly class Metric
     /**
      * @param  list<string>  $aliases  other request names of the same metric
      * @param  list<MetricVariant>  $variants
-     * @param  array{0: string, 1: string}|null  $differenceOf  ids of the two metrics this one is composed of
-     *                                                          (first minus second); its formula is built from theirs
      */
     public function __construct(
         public string $id,
@@ -26,7 +24,6 @@ final readonly class Metric
         public MetricVisibility $visibility,
         public array $aliases = [],
         public array $variants = [],
-        public ?array $differenceOf = null,
     ) {}
 
     /**

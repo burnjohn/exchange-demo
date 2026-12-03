@@ -95,28 +95,22 @@ export async function loadSideCabinet(client, { actor, today, period, side }) {
 
 /**
  * Both-sided cabinet (My numbers): the seller side runs as seller, the buyer side as buyer, with the company's
- * own id. The hero and the table's last column read `netBoughtSold` (a both-sided company may ask it for itself,
- * redesign A2): no subtraction of the two sides here. The screen says "Sold − bought" and the metric is bought −
- * sold, so the sign is turned for display, nothing else.
+ * own id. No API persona may return a company's own sold − bought (`netBoughtSold` is exchange-only), so the
+ * hero and the table's last column subtract the two returned values here: the one place a store subtracts.
  * @returns {Promise<import('./viewModels.js').BothCabinet>}
  */
 export async function loadBothCabinet(client, { actor, today, period }) {
     const range = resolvePeriod(period, today);
-    const [sold, bought, netTotals, netMonths] = await Promise.all([
+    const [sold, bought] = await Promise.all([
         fetchSide(client, 'seller', today, range, 'seller'),
         fetchSide(client, 'buyer', today, range, 'buyer'),
-        client.run(REPORT, R.bothNetTotalsRequest(range), { as: 'buyer' }),
-        client.run(REPORT, R.bothNetMonthsRequest(today), { as: 'buyer' }),
     ]);
-    const nt = netTotals.data[0];
-    const nm = netMonths.data[0];
-    const soldMinusBought = (value) => (value === null || value === undefined ? null : 0 - value);
     const skeleton = (status) => ({ ...cabinetSkeleton(actor, today, period, status), links: { sales: CABINET_ROUTES.seller, purchases: CABINET_ROUTES.buyer } });
     if (!sold.m && !bought.m) return skeleton({ state: 'no-data' });
     const s = num(sold.t && sold.t[M.SSP_SPEND]) || 0;
     const b = num(bought.t && bought.t[M.DSP_SPEND]) || 0;
     if (!s && !b) return skeleton({ state: 'empty' });
-    const value = soldMinusBought(num(nt && nt[M.NET_BOUGHT_SOLD])) ?? 0;
+    const value = s - b;
     const sentence = value < 0
         ? `You bought ${compactMoney(-value)} more than you sold.`
         : value > 0 ? `You sold ${compactMoney(value)} more than you bought.` : 'You sold as much as you bought.';
@@ -125,20 +119,18 @@ export async function loadBothCabinet(client, { actor, today, period }) {
     const monthBought = (mo) => at(bought.m, mo, M.DSP_SPEND) || 0;
     const sPrev = previous(sold.t, M.SSP_SPEND);
     const bPrev = previous(bought.t, M.DSP_SPEND);
-    const netPrev = soldMinusBought(previous(nt, M.NET_BOUGHT_SOLD));
     return {
         status: { state: 'ready', periodLabel: range.label },
         header: cabinetHeader(actor),
         periodLabel: range.label,
-        hero: { value, sentence, previous: netPrev, previousLabel: range.previousLabel },
+        hero: { value, sentence, previous: sPrev === null || bPrev === null ? null : sPrev - bPrev, previousLabel: range.previousLabel },
         sold: { value: s, delta: delta(s, sPrev, range.previousLabel) },
         bought: { value: b, delta: delta(b, bPrev, range.previousLabel) },
-        months: year.map((mo) => monthPoint(mo, range.months, { sold: monthSold(mo), bought: monthBought(mo), net: soldMinusBought(at(nm, mo, M.NET_BOUGHT_SOLD)) })),
-        // "December so far": no `netBoughtSold` fixture for the partial month (gap, see hand-off): still sold − bought of the two answers.
+        months: year.map((mo) => monthPoint(mo, range.months, { sold: monthSold(mo), bought: monthBought(mo) })),
         partialMonth: sold.p || bought.p
             ? { label: monthLong(currentMonth(today)), value: (num(sold.p && sold.p[M.SSP_SPEND]) || 0) - (num(bought.p && bought.p[M.DSP_SPEND]) || 0) }
             : null,
-        table: [...range.months].reverse().map((mo) => ({ label: monthLabel(mo), sold: monthSold(mo), bought: monthBought(mo), net: soldMinusBought(at(nm, mo, M.NET_BOUGHT_SOLD)) ?? 0 })),
+        table: [...range.months].reverse().map((mo) => ({ label: monthLabel(mo), sold: monthSold(mo), bought: monthBought(mo), net: monthSold(mo) - monthBought(mo) })),
         links: { sales: CABINET_ROUTES.seller, purchases: CABINET_ROUTES.buyer },
     };
 }

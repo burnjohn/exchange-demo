@@ -1,7 +1,5 @@
 // Spec AC-9: every fixture is valid against POST /reports/{name} in OpenAPI v1: its report name is in the
-// `ReportName` enum, its request validates against `ReportRequest` (and, narrower, `ByCompanyRequest`), its
-// response against `ReportPage`. A `company-changes` fixture validates against its own concrete path:
-// `CompanyChangesRequest` and `CompanyChanges`.
+// `ReportName` enum, its request validates against `ReportRequest`, its response against `ReportPage`.
 // Runs in the ui-tests service (the only one that mounts backend/api/openapi.yaml):
 //   docker compose run --rm ui-tests contract
 // Elsewhere it skips, unless CONTRACT_REQUIRED=1 (verify.sh sets it) makes a missing YAML a failure.
@@ -38,10 +36,7 @@ function contract() {
     return {
         reportNames: doc.components.parameters.ReportName.schema.enum,
         request: ajv.getSchema('openapi.yaml#/components/schemas/ReportRequest'),
-        byCompanyRequest: ajv.getSchema('openapi.yaml#/components/schemas/ByCompanyRequest'),
         page: ajv.getSchema('openapi.yaml#/components/schemas/ReportPage'),
-        changesRequest: ajv.getSchema('openapi.yaml#/components/schemas/CompanyChangesRequest'),
-        changes: ajv.getSchema('openapi.yaml#/components/schemas/CompanyChanges'),
         ajv,
     };
 }
@@ -61,11 +56,10 @@ describe.skipIf(!present && !required)('fixtures against openapi.yaml (spec AC-9
         console.info(`contract: ${FIXTURES.length} fixtures checked against ${YAML.split('/').slice(-3).join('/')}`);
     });
 
-    for (const f of FIXTURES.filter((x) => x.report !== 'company-changes')) {
+    for (const f of FIXTURES) {
         it(`${f.file}: report name, request and response`, () => {
             expect(api.reportNames).toContain(f.report);
             expect(errorsOf(api.request, f.request), 'ReportRequest').toEqual([]);
-            expect(errorsOf(api.byCompanyRequest, f.request), 'ByCompanyRequest').toEqual([]);
             expect(errorsOf(api.page, f.response), 'ReportPage').toEqual([]);
             for (const row of f.response.data) {
                 for (const [key, value] of Object.entries(row)) {
@@ -75,28 +69,11 @@ describe.skipIf(!present && !required)('fixtures against openapi.yaml (spec AC-9
         });
     }
 
-    it('there are company-changes fixtures', () => {
-        expect(FIXTURES.filter((x) => x.report === 'company-changes').length).toBeGreaterThan(0);
-    });
-
-    for (const f of FIXTURES.filter((x) => x.report === 'company-changes')) {
-        it(`${f.file}: company-changes request and response`, () => {
-            expect(f.actor.persona, 'exchange only').toBe('exchange');
-            expect(errorsOf(api.changesRequest, f.request), 'CompanyChangesRequest').toEqual([]);
-            expect(errorsOf(api.changes, f.response), 'CompanyChanges').toEqual([]);
-        });
-    }
-
     it('a broken fixture fails: unknown request field, wrong dateGroup, missing envelope field, unknown report', () => {
         const f = fixture('exchange-totals');
         expect(errorsOf(api.request, { ...f.request, week: true })).not.toEqual([]);
-        expect(errorsOf(api.request, { ...f.request, dateGroup: 'week' })).toEqual([]);
-        expect(errorsOf(api.request, { ...f.request, dateGroup: 'decade' })).not.toEqual([]);
-        expect(errorsOf(api.byCompanyRequest, { ...f.request, dateGroup: 'week' })).toEqual([]);
-        expect(errorsOf(api.byCompanyRequest, { ...f.request, dateGroup: 'year' })).not.toEqual([]);
-        expect(errorsOf(api.byCompanyRequest, { ...f.request, dimensions: ['sides'] })).not.toEqual([]);
-        expect(errorsOf(api.byCompanyRequest, { ...f.request, metrics: ['sold'] })).not.toEqual([]);
-        expect(errorsOf(api.byCompanyRequest, { ...f.request, filters: [{ name: 'profit', operator: '>', value: 0 }] })).not.toEqual([]);        expect(errorsOf(api.request, { ...f.request, dateFrom: '01.09.2026' })).not.toEqual([]);
+        expect(errorsOf(api.request, { ...f.request, dateGroup: 'week' })).not.toEqual([]);
+        expect(errorsOf(api.request, { ...f.request, dateFrom: '01.09.2026' })).not.toEqual([]);
         const { total, ...noTotal } = f.response;
         expect(total).toBeDefined();
         expect(errorsOf(api.page, noTotal)).not.toEqual([]);

@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance } from 'vue';
 import { useAccessStore } from './store';
 import { getActor } from '@/api';
-import { redirectFor } from '@/personaRoutes';
+import { reports } from '@/reports';
 
 /** Demo persona switcher: shows who is acting and lets the demo audience change it. Only while the server allows it. */
 const access = useAccessStore();
@@ -22,9 +22,12 @@ const router = getCurrentInstance()?.proxy?.$router;
 async function change(event) {
     const [persona, id] = event.target.value.split(':');
     await access.switchTo(persona, id ? Number(id) : null);
-    // Leave a screen the new persona does not have (a cabinet of another persona, an old report a cabinet may not open).
-    const target = router && redirectFor(router.currentRoute.path, access.actor);
-    if (target) router.replace(target).catch(() => {});
+    // Leave a report the new persona may not run (the API would answer 404).
+    const current = reports.find((config) => config.routeName === router?.currentRoute?.name);
+    if (router && current && !access.can(current.requires ?? current.name)) {
+        const first = reports.find((config) => access.can(config.requires ?? config.name));
+        if (first) router.replace({ name: first.routeName }).catch(() => {});
+    }
 }
 </script>
 

@@ -2,7 +2,7 @@
 // client; the composables add Vue state on top.
 import { DIMENSIONS as D, METRICS as M } from '../api/contract.js';
 import { compactMoney } from './format.js';
-import { at, delta, firstActiveMonth, monthPoint, num, periodsOf, pointsDelta, previous } from './mapping.js';
+import { at, delta, monthPoint, num, periodsOf, pointsDelta, previous } from './mapping.js';
 import { currentMonth, dayLabel, lastFullMonths, monthLabel, monthLong, periodOptions, resolvePeriod } from './periods.js';
 import * as R from './requests.js';
 
@@ -27,7 +27,6 @@ export function exchangeFilters(today, overrides = {}) {
     };
 }
 
-const year12 = (today) => lastFullMonths(today, 12);
 const sides = (row) => String(row[D.COMPANY_SIDES] || '').split(',').filter(Boolean);
 
 /** Skeleton of ExchangeTotals for a state without data (loading, empty, no-data, error, forbidden). */
@@ -56,12 +55,7 @@ export async function loadExchangeTotals(client, { today, filters }) {
     const monthsRow = monthsPage.data[0];
     if (!monthsRow) return skeleton({ state: 'no-data' });
     const t = totalsPage.data[0];
-    if (!t || !companiesPage.data.length) {
-        // Activity only starts after the period: "no data yet", with the month it starts (read from the 12 months).
-        const starts = firstActiveMonth(monthsRow, year12(today), M.NET_PROFIT);
-        if (starts && starts > range.months[range.months.length - 1]) return skeleton({ state: 'no-data', dataStartsLabel: monthLabel(starts) });
-        return skeleton({ state: 'empty', lossMakingShown: filters.showLossMaking });
-    }
+    if (!t || !companiesPage.data.length) return skeleton({ state: 'empty', lossMakingShown: filters.showLossMaking });
 
     const prevLabel = range.previousLabel;
     const heroDelta = delta(num(t.netProfit), previous(t, M.NET_PROFIT), prevLabel);
@@ -78,9 +72,6 @@ export async function loadExchangeTotals(client, { today, filters }) {
         sides: sides(r),
         sold: num(r[M.SSP_SPEND]),
         bought: num(r[M.DSP_SPEND]),
-        // Previous-period amounts of the response: the share card compares each company's share with its share then.
-        soldPrevious: previous(r, M.SSP_SPEND),
-        boughtPrevious: previous(r, M.DSP_SPEND),
         net: num(r[M.NET_BOUGHT_SOLD]),
         netProfit: num(r[M.NET_PROFIT]),
         delta: delta(num(r[M.NET_PROFIT]), previous(r, M.NET_PROFIT), prevLabel),
@@ -111,12 +102,7 @@ export async function loadExchangeTotals(client, { today, filters }) {
 /** Endpoint rows of one company (drill-down) and the note under them. */
 export async function loadEndpoints(client, { today, filters, companyId }) {
     const range = resolvePeriod(filters.period, today);
-    const [page, monthsPage] = await Promise.all([
-        client.run(REPORT, R.endpointsRequest(range, companyId)),
-        client.run(REPORT, R.endpointMonthsRequest(today, companyId)),
-    ]);
-    const year = year12(today);
-    const series = new Map(monthsPage.data.map((r) => [r[D.ENDPOINT_ID], year.map((m) => at(r, m, M.NET_PROFIT) || 0)]));
+    const page = await client.run(REPORT, R.endpointsRequest(range, companyId));
     const endpoints = page.data.map((r) => ({
         id: r[D.ENDPOINT_ID],
         name: `${REGION_LABEL[r[D.ENDPOINT_REGION]] || r[D.ENDPOINT_REGION]} · ${r[D.ENDPOINT_PROTOCOL]}`,
@@ -127,7 +113,6 @@ export async function loadEndpoints(client, { today, filters, companyId }) {
         net: num(r[M.NET_BOUGHT_SOLD]),
         netProfit: num(r[M.NET_PROFIT]),
         delta: delta(num(r[M.NET_PROFIT]), previous(r, M.NET_PROFIT), range.previousLabel),
-        sparkline: series.get(r[D.ENDPOINT_ID]) || year.map(() => 0),
     }));
     const nb = endpoints.filter((e) => e.side === 'buyer').length;
     const parts = [nb && `${nb} buyer`, endpoints.length - nb && `${endpoints.length - nb} seller`].filter(Boolean).join(', ');
@@ -140,20 +125,19 @@ export async function loadEndpoints(client, { today, filters, companyId }) {
 /** Periods (columns) above which the grid gives way to "Switch to Month" (redesign AC-18). */
 export const MAX_PERIODS = 13;
 
-/** 'Sep 2026' (month), 'W36' (ISO week) or 'Sep 1' (day) of a pivoted period key. */
-const periodLabel = (key, groupBy) => {
-    if (groupBy === 'week') return `W${key.slice(5)}`;
-    return key.length === 7 ? monthLabel(key) : dayLabel(key);
-};
+const periodLabel = (key) => (key.length === 7 ? monthLabel(key) : dayLabel(key));
 
 /** @returns {Promise<import('./viewModels.js').ExchangeByPeriod>} */
 export async function loadExchangeByPeriod(client, { today, filters, metric }) {
     const range = resolvePeriod(filters.period, today);
     const base = { metric, periods: [], rows: [], totalRow: null, guard: { tooMany: false, columns: 0 }, filters };
     const status = (s) => ({ periodLabel: range.label, ...s });
-    const group = filters.groupBy;
+    if (!['month', 'day'].includes(filters.groupBy)) {
+        // OpenAPI v1 has no `week` date group: nothing to ask the server.
+        return { ...base, status: status({ state: 'error' }) };
+    }
     const hasTotals = metric !== M.NET_BOUGHT_SOLD;
-    const totalsPage = hasTotals ? await client.run(REPORT, R.byPeriodTotalsRequest(range, metric, group, filters)) : null;
+    const totalsPage = hasTotals ? await client.run(REPORT, R.byPeriodTotalsRequest(range, metric, filters.groupBy)) : null;
     const totalsRow = totalsPage && totalsPage.data[0];
     if (hasTotals && !totalsRow) return { ...base, status: status({ state: 'no-data' }) };
     if (totalsRow) {
@@ -167,7 +151,7 @@ export async function loadExchangeByPeriod(client, { today, filters, metric }) {
             };
         }
     }
-    const page = await client.run(REPORT, R.byPeriodCompaniesRequest(range, metric, group, filters));
+    const page = await client.run(REPORT, R.byPeriodCompaniesRequest(range, metric, filters.groupBy));
     if (!page.data.length) return { ...base, status: status({ state: 'empty', lossMakingShown: filters.showLossMaking }) };
     const keys = periodsOf(totalsRow || page.data[0], metric);
     if (keys.length > MAX_PERIODS) return { ...base, status: status({ state: 'ready' }), guard: { tooMany: true, columns: keys.length } };
@@ -175,7 +159,7 @@ export async function loadExchangeByPeriod(client, { today, filters, metric }) {
     return {
         ...base,
         status: status({ state: 'ready' }),
-        periods: keys.map((key) => ({ key, label: periodLabel(key, group), partial: group !== 'week' && key.startsWith(current) })),
+        periods: keys.map((key) => ({ key, label: periodLabel(key), partial: key.startsWith(current) })),
         rows: page.data.map((r) => ({
             id: r[D.COMPANY_ID],
             name: r[D.COMPANY_NAME],

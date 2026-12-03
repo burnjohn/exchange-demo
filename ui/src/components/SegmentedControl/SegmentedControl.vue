@@ -9,7 +9,7 @@
                 :class="{ 'seg__item--on': option.value === value }"
                 :aria-current="option.value === value ? 'page' : null"
                 @click="onLink($event, option)"
-                >{{ option.label }}<span v-if="option.count !== undefined" class="seg__count num">{{ option.count }}</span></a
+                >{{ option.label }}</a
             >
             <button
                 v-else
@@ -20,7 +20,7 @@
                 :aria-pressed="option.value === value ? 'true' : 'false'"
                 @click="pick(option)"
             >
-                {{ option.label }}<span v-if="option.count !== undefined" class="seg__count num">{{ option.count }}</span>
+                {{ option.label }}
             </button>
         </template>
     </div>
@@ -30,7 +30,7 @@
 // Segmented control (redesign AC-35): a group of real buttons with aria-pressed, or of links with aria-current
 // when each option is a page (persona switch, Totals / By period). Controlled: `value` in, `change` out.
 const props = defineProps({
-    /** [{ value, label, href?, count? }]: a count shows beside the label (What changed: kinds). */
+    /** [{ value, label, href? }] */
     options: { type: Array, required: true },
     value: { type: [String, Number], default: null },
     /** Accessible name of the group, e.g. "Report type". */
@@ -79,12 +79,6 @@ function onLink(event, option) {
 
 .seg__item:hover {
     color: var(--color-ink);
-}
-
-.seg__count {
-    margin-left: var(--space-3);
-    font-size: var(--size-sm-plus);
-    color: var(--color-secondary);
 }
 
 .seg__item--on {

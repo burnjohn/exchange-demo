@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 
 const me = {
     exchange: { persona: 'exchange', company: null, capabilities: ['financial-overview', 'profit-by', 'arpc', 'by-company', 'export', 'company-links'], personaSwitcherEnabled: true },
-    buyer: { persona: 'buyer', company: { id: 1, name: 'Apex Demand', sides: ['buyer'] }, capabilities: ['financial-overview', 'export'], personaSwitcherEnabled: true },
+    buyer: { persona: 'buyer', company: { id: 1, name: 'Apex Demand' }, capabilities: ['financial-overview', 'export'], personaSwitcherEnabled: true },
 };
 let actor = { persona: 'exchange', companyId: null };
 
@@ -49,7 +49,7 @@ describe('AC18: persona switcher and capabilities', () => {
         expect(setActor).toHaveBeenCalledWith({ persona: 'buyer', companyId: 1 });
         expect(getMe).toHaveBeenCalledTimes(2);
         expect(access.persona).toBe('buyer');
-        expect(access.me.company).toEqual({ id: 1, name: 'Apex Demand', sides: ['buyer'] });
+        expect(access.me.company).toEqual({ id: 1, name: 'Apex Demand' });
         expect(reference.list('managers')).toEqual([]);
     });
 
@@ -60,17 +60,6 @@ describe('AC18: persona switcher and capabilities', () => {
         expect(access.can('company-links')).toBe(false);
         expect(visibleReports(access.capabilities).map((report) => report.name)).toEqual(['financial-overview']);
         expect(access.context).toEqual({ persona: 'buyer', capabilities: me.buyer.capabilities });
-    });
-
-    it('gives the data layer one actor: exchange has no company, a company with both sides is `both`', async () => {
-        const access = useAccessStore();
-        expect(access.actor).toBeNull();
-        await access.load();
-        expect(access.actor).toEqual({ persona: 'exchange', company: null });
-        await access.switchTo('buyer', 1);
-        expect(access.actor).toEqual({ persona: 'buyer', company: { id: 1, name: 'Apex Demand' } });
-        access.me = { ...me.buyer, company: { id: 1, name: 'BrightBid', sides: ['buyer', 'seller'] } };
-        expect(access.actor).toEqual({ persona: 'both', company: { id: 1, name: 'BrightBid' } });
     });
 
     it('keeps an error when there is no persona (401) instead of throwing', async () => {

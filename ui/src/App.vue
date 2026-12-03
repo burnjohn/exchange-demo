@@ -1,17 +1,11 @@
 <script setup>
-import { computed, getCurrentInstance } from 'vue';
+import { computed } from 'vue';
 import { useAccessStore } from '@/access/store';
 import PersonaSwitcher from '@/access/PersonaSwitcher.vue';
-import DataLayer from '@/app/DataLayer.vue';
-import { homePath } from '@/personaRoutes';
+import { visibleReports } from '@/reports';
 
 const access = useAccessStore();
-const home = computed(() => homePath(access.actor));
-const vm = getCurrentInstance().proxy;
-/** A screen asked to go to a link of the app (header nav, "Open in the report"). */
-const go = (to) => vm.$router.push(to).catch(() => {});
-/** A screen keeps its parameters in the URL: the same page, a new query. */
-const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
+const first = computed(() => visibleReports(access.capabilities)[0]);
 </script>
 
 <template>
@@ -19,7 +13,7 @@ const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
         <div class="workshop-header">
             <span class="workshop-header__title">AdExchange</span>
             <span class="workshop-header__badge">workshop</span>
-            <router-link v-if="access.actor" :to="home" class="workshop-header__link">{{ access.actor.persona === 'exchange' ? 'Financial Report' : 'My numbers' }}</router-link>
+            <router-link v-if="first" :to="{ name: first.routeName }" class="workshop-header__link">Financial Report</router-link>
             <PersonaSwitcher />
         </div>
         <div class="over-wrap">
@@ -29,9 +23,7 @@ const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
                     <template v-else>{{ access.error.message }}</template>
                 </div>
             </div>
-            <DataLayer v-else-if="access.loaded && access.actor" :key="`${access.persona}:${access.me?.company?.id ?? ''}`" :actor="access.actor">
-                <router-view :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
-            </DataLayer>
+            <router-view v-else-if="access.loaded" :key="`${$route.path}:${access.persona}:${access.me?.company?.id ?? ''}`" />
         </div>
     </div>
 </template>

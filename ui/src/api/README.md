@@ -12,5 +12,3 @@ components (src/components)                                                     
 - The actor (persona + company) and the clock are provided by the app shell, or by the Storybook decorator;
   screens have no persona props.
 - Connecting the API = providing `httpTransport` instead of `mockTransport`. Nothing above this folder changes.
-- `contract.js` also names `company-changes` (exchange only, its own request and response, not a paginator
-  envelope), the `week` date group, the filter names and `allowedFor(persona, sides)` for a both-sided company.

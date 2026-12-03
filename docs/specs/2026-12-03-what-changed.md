@@ -1,8 +1,7 @@
 ---
 id: SPEC-2026-12-03-what-changed
-status: approved
+status: draft
 date: 2026-12-03
-approved: 2026-12-03 (person, task T-22; thresholds 3 % and $1,000; previous period only; own exchange route)
 requirements: [INS-01, INS-02, INS-03]
 supersedes: none
 depends-on: SPEC-2026-12-02-financial-report-redesign (the by-company report and the Totals screen)
@@ -102,6 +101,9 @@ New named report `company-changes` under `/api/v1/reports/` (OpenAPI first, in t
 
 ## Open questions
 
-None. Decided 2026-12-03 (person, task T-22): Dropped and Grew need 3 % **and** $1,000; compare with the previous
-period only (the canvas's "Same period last year" is not built); "What changed" is its own exchange route (the
-canvas artboard is a screen of its own), linked from the Totals screen.
+- [NEEDS CLARIFICATION: thresholds for Dropped and Grew. Assumed 3% and $1,000 together. Owner: exchange
+  finance lead]
+- [NEEDS CLARIFICATION: compare with the previous period only, or also the same period last year (the design
+  shows both in the filter, only "previous" is in this spec). Owner: product]
+- [NEEDS CLARIFICATION: where it lives: a strip above the companies table on Totals (design), or a tab of its
+  own. Owner: product]

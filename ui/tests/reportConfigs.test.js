@@ -5,6 +5,7 @@ import { reports, visibleReports } from '../src/reports';
 import financialOverview from '../src/reports/financialOverview';
 import profitBy from '../src/reports/profitBy';
 import arpc, { generalArpcRow, generalRequest } from '../src/reports/arpc';
+import byCompany from '../src/reports/byCompany';
 import { presentPivot, trendRows } from '../src/reports/pivot';
 
 const exchange = { persona: 'exchange', capabilities: [] };
@@ -18,7 +19,7 @@ const names = (filters) => filters.map((filter) => filter.name);
 
 describe('AC17: every report is a config over the shared components', () => {
     it('has one config per report tab, each with the parts ReportPage needs', () => {
-        expect(reports.map((report) => report.name)).toEqual(['financial-overview', 'profit-by', 'arpc']);
+        expect(reports.map((report) => report.name)).toEqual(['financial-overview', 'profit-by', 'arpc', 'by-company']);
         reports.forEach((report) => {
             ['path', 'routeName', 'defaults', 'controls', 'buildRequest', 'present', 'toggles'].forEach((part) => expect(report[part], `${report.name}.${part}`).toBeDefined());
         });
@@ -77,7 +78,7 @@ describe('financial-overview request (same as the old screen, on the new API)', 
 
     it('lists only the report tabs the capabilities allow', () => {
         expect(visibleReports(['financial-overview', 'export']).map((r) => r.name)).toEqual(['financial-overview']);
-        expect(visibleReports(['financial-overview', 'profit-by', 'arpc', 'by-company']).map((r) => r.name)).toHaveLength(3);
+        expect(visibleReports(['financial-overview', 'profit-by', 'arpc', 'by-company']).map((r) => r.name)).toHaveLength(4);
         expect(buyer.persona).not.toBe(exchange.persona);
     });
 });
@@ -128,6 +129,18 @@ describe('arpc', () => {
         expect(view.cellClass(50, '2026-10_high')).toBe('text-success');
         expect(view.cellClass(30, '2026-10_high')).toBe('');
         expect(view.topHeaders.filter((h) => h.colspan === 3)).toHaveLength(1);
+    });
+});
+
+describe('by-company', () => {
+    it('asks for one row per company with its three metrics', () => {
+        expect(request(byCompany, exchange)).toMatchObject({ dimensions: ['companyId', 'companyName', 'sides'], metrics: ['sold', 'bought', 'netProfit'], filters: [] });
+    });
+
+    it('keeps a missing side empty, never 0', () => {
+        const view = byCompany.present(byCompany.defaults(), exchange, [], [{ companyId: 1, companyName: 'A', sides: ['buyer'], sold: null, bought: 5, netProfit: 2 }]);
+        expect(view.items[0]).toMatchObject({ sides: 'buyer', sold: null });
+        expect(view.emptyValue).toBe('—');
     });
 });
 

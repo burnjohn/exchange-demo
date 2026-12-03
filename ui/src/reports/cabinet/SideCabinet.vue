@@ -3,12 +3,9 @@
         :model="model"
         :filters="filters"
         :reload="reload"
-        :export-file="exportFile"
-        :export-failed="exportFailed"
         :context="side"
         :hero-label="`${copy.section}, ${model.periodLabel}`"
         @show-table="$refs.table.focus()"
-        @navigate="emit('navigate', $event)"
     >
         <template #figures>
             <HeroFigure
@@ -63,10 +60,7 @@ const props = defineProps({
     model: { type: Object, required: true },
     filters: { type: Object, required: true },
     reload: { type: Function, required: true },
-    exportFile: { type: Function, default: null },
-    exportFailed: { type: Boolean, default: false },
 });
-const emit = defineEmits(['navigate']);
 
 const copy = computed(() => SIDE_COPY[props.side]);
 const columns = computed(() => [

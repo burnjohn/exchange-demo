@@ -19,7 +19,6 @@ Format:
 ## docs/plans/2026-12-02-financial-report-redesign.md
 ### L0 contract
 - [ ] T1 OpenAPI: `week` in dateGroup; `by-company` report documented — AC-31, AC-16 — check: docker compose exec -T backend php artisan test --compact --filter=ReportRequestValidationTest
-- [ ] T1a OpenAPI `company-changes` (WC) — WC AC-1, AC-14 — check: --filter=ReportRequestValidationTest
 - [ ] T2 OpenAPI `Me.company.sides` — AC-26, AC-37 — check: --filter=OpenApiResponseTest
 - [ ] T3 contract.js: final names, week, filters, both-sided netBoughtSold, view-model gaps — AC-8, AC-14, AC-22, AC-25 — check: docker compose run --rm ui-tests contract
 - [ ] T4 fixtures + generator (generate.mjs:220) follow T1–T3 — AC-38 — check: scripts/verify.sh --scope ui
@@ -32,8 +31,6 @@ Format:
 - [ ] T10 cabinets: actor scope, allow-lists, 422, both-sided netBoughtSold, /me sides — AC-20, AC-21, AC-25, AC-31 — check: --filter=ByCompanyCabinetAccess
 - [ ] T11 by-company exports per persona — AC-33 — check: --filter=ExportMatchesScreen
 - [ ] T12 contract tests of new responses; backend scope green — AC-31 — check: scripts/verify.sh --scope backend
-- [ ] T12a company-changes use case + golden (WC) — WC AC-1–AC-7, AC-10, AC-11, AC-13 — check: --filter=CompanyChanges
-- [ ] T12b company-changes access 403 + contract test (WC) — WC AC-14 — check: scripts/verify.sh --scope backend
 ### L2 frontend wiring
 - [ ] T13 one data layer (httpTransport + actor from /me) — AC-38, AC-3 — check: docker compose exec -T ui npx vitest run tests src/api src/access
 - [ ] T14 app shell, routes per persona, forbidden, old by-company page removed — AC-26, AC-32, AC-37 — check: npx vitest run tests/router.test.js
@@ -41,15 +38,12 @@ Format:
 - [ ] T16 By period filters, week, Both reads netBoughtSold, view-model gaps — AC-16, AC-22, AC-25, AC-39 — check: npx vitest run src/stores
 - [ ] T17 exports from the screens — AC-33 — check: npx vitest run src/stores
 - [ ] T18 Storybook on the same provider; stories + screenshots green — AC-34–AC-36, AC-38 — check: scripts/verify.sh --scope ui
-- [ ] T18a share card on Totals (SC) — SC AC-1–AC-11 — check: npx vitest run src/reports/shareSlices.test.js src/components/ShareDonut
-- [ ] T18b What changed screen + route (WC) — WC AC-8, AC-9, AC-11, AC-12 — check: npx vitest run src/stores src/reports/exchange
 ### L3 e2e on the seed
 - [ ] T19 ui-tests e2e mode in verify.sh --full — AC-37 — check: docker compose run --rm ui-tests e2e
 - [ ] T20 e2e exchange Totals — AC-4, AC-6, AC-8, AC-11, AC-13, AC-14, AC-27
 - [ ] T21 e2e exchange By period — AC-16, AC-18, AC-39
 - [ ] T22 e2e cabinets + access + exports — AC-20–AC-22, AC-25, AC-26, AC-31–AC-33
 - [ ] T23 e2e keyboard + axe — AC-34, AC-35 — check: docker compose run --rm ui-tests e2e
-- [ ] T23a e2e share card + What changed — SC AC-4, WC AC-8, AC-9, AC-14 — check: docker compose run --rm ui-tests e2e
 ### L4 S6 other reports on the kit
 - [ ] T24 request snapshots of the 3 configs, taken first — AC-41, AC-42
 - [ ] T25 design note docs/design/other-reports-on-kit.md (person reviews) — AC-40

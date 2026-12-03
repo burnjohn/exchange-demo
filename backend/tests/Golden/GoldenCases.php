@@ -61,46 +61,13 @@ final class GoldenCases
         $payload = [
             'dateFrom' => '2026-01-01',
             'dateTo' => '2026-11-30',
-            'dimensions' => ['companyId', 'companyName', 'companySides'],
-            'metrics' => ['sspSpend', 'dspSpend', 'netProfit'],
+            'dimensions' => ['companyId', 'companyName', 'sides'],
+            'metrics' => ['sold', 'bought', 'netProfit'],
         ];
-
-        $sep = ['dateFrom' => '2026-09-01', 'dateTo' => '2026-11-30', 'dateFromComparison' => '2026-06-01', 'dateToComparison' => '2026-08-31', 'comparison' => true];
-        $year = ['dateFrom' => '2025-12-01', 'dateTo' => '2026-11-30'];
 
         return [
             'by-company-year' => ['report' => 'by-company', 'payload' => $payload],
             'export-by-company-csv' => ['report' => 'by-company', 'payload' => $payload, 'export' => true],
-            // New with the redesign (phase B): the Total with its comparison, 12 months, weeks.
-            'by-company-totals-comparison' => ['report' => 'by-company', 'payload' => [
-                ...$sep, 'dimensions' => [], 'metrics' => ['dspSpend', 'sspSpend', 'profit', 'margin', 'netProfitDeduction', 'netProfit', 'netBoughtSold'],
-            ]],
-            'by-company-months' => ['report' => 'by-company', 'payload' => [
-                ...$year, 'dimensions' => ['dateMonth'], 'dateGroup' => 'month', 'metrics' => ['dspSpend', 'sspSpend', 'profit', 'netProfitDeduction', 'netProfit'],
-            ]],
-            'by-company-weeks' => ['report' => 'by-company', 'payload' => [
-                ...$sep, 'dimensions' => ['dateWeek'], 'dateGroup' => 'week', 'metrics' => ['netProfit'],
-            ]],
-            // What changed on the seed (Sep - Nov against Jun - Aug); every kind that the seed has.
-            'company-changes' => ['report' => 'company-changes', 'payload' => ['period' => ['from' => '2026-09-01', 'to' => '2026-11-30'], 'compare' => 'previous']],
-            // The cabinets run the report as their own company (own side only).
-            'buyer-by-company-totals' => ['report' => 'by-company', 'actor' => ['persona' => 'buyer', 'company' => 'Falcon Programmatic'], 'payload' => [
-                ...$sep, 'dimensions' => [], 'metrics' => ['dspSpend', 'impressions', 'ecpmDsp'],
-            ]],
-            'seller-by-company-months' => ['report' => 'by-company', 'actor' => ['persona' => 'seller', 'company' => 'BlueOrbit Media'], 'payload' => [
-                ...$year, 'dimensions' => ['dateMonth'], 'dateGroup' => 'month', 'metrics' => ['sspSpend', 'impressions', 'ecpmSsp'],
-            ]],
-            // The drill-down of BrightBid (id 2, both sides on the seed).
-            'by-company-endpoints' => ['report' => 'by-company', 'payload' => [
-                ...$sep, 'dimensions' => ['endpointId', 'endpointSide', 'endpointRegion', 'endpointProtocol'],
-                'metrics' => ['sspSpend', 'dspSpend', 'netBoughtSold', 'netProfit'],
-                'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => 2]], 'orderField' => 'netProfit', 'orderDirection' => 'desc',
-            ]],
-            'by-company-counterparts' => ['report' => 'by-company', 'payload' => [
-                'dateFrom' => '2026-09-01', 'dateTo' => '2026-11-30', 'dimensions' => ['counterpartCompanyId', 'counterpartCompanyName'], 'metrics' => ['dspSpend'],
-                'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => 2], ['name' => 'side', 'operator' => '=', 'value' => 'buyer']],
-                'orderField' => 'dspSpend', 'orderDirection' => 'desc',
-            ]],
         ];
     }
 

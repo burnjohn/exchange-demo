@@ -1,10 +1,9 @@
 ---
 spec: ../specs/2026-12-02-financial-report-redesign.md
-also: ../specs/2026-12-03-share-chart.md, ../specs/2026-12-03-what-changed.md (added 2026-12-03, task T-22)
 status: approved         # approved 2026-12-03 by the person; the plan is deleted after merge
 date: 2026-12-03
 mode: big
-base: 152c5f6          # moved onto main 2026-12-03 (task T-22); was 5af9e26
+base: 5af9e26
 ---
 
 # Plan: Financial report redesign, phase B (real data) + S6 (other reports on the kit)
@@ -235,32 +234,6 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     `backlog.md` delete this plan's whole section and the Follow-ups it closes (phase B, plan T13 one data
     layer, plan T4 `generate.mjs:220`), keep the file's header and unrelated follow-ups — check:
     `grep -c financial-report-redesign backlog.md` prints 0 and `ls docs/handoff` lists no phase-B note
-
-## Added 2026-12-03 (task T-22): share chart and What changed, on main 152c5f6
-
-The person approved running this plan on main 152c5f6 (since 5af9e26 main renamed `frontend/` → `ui/`, so
-`verify.sh --scope frontend` is now `--scope ui`) together with two more specs:
-[share chart](../specs/2026-12-03-share-chart.md) and [What changed](../specs/2026-12-03-what-changed.md). They go
-into the same lanes, same order; owned paths as above (L1 also owns `backend/routes/**`; L0 also owns this plan,
-`backlog.md`, `DECISIONS.md` and the two specs). Delivery: commits on `jarvis/T-22`, one draft PR opened by Jarvis
-(`open_pr`) instead of `scripts/ship.sh`; the person merges.
-
-- **L0 T1a** OpenAPI `company-changes` (request `period`, `compare=previous`, `manager`, `kind`; response
-  `previousPeriod`, `counts`, `items`; 403 for buyer/seller) in the YAML and `api-contract.md`; `contract.js`
-  names and fixtures for it in T3/T4 — WC AC-1, AC-14 — test: `ReportRequestValidationTest::test_company_changes_*`
-- **L1 T12a** `company-changes` use case: both windows from the by-company per-account sums (no new formula),
-  kinds loss / stopped / dropped / new / grew, 3 % **and** $1,000, order, manager, no previous period, previous
-  window cut to the same days, first/last deal date; golden `company-changes` — WC AC-1–AC-7, AC-10, AC-11, AC-13
-  — test: `tests/Feature/Reporting/CompanyChangesTest`
-- **L1 T12b** `company-changes` access (403 for buyer and seller) and its contract test — WC AC-14 — test:
-  `tests/Feature/Access/CompanyChangesAccessTest`, `OpenApiResponseTest::test_company_changes_*`
-- **L2 T18a** Share card on Totals: `src/reports/shareSlices.js` + kit `src/components/ShareDonut/` (the old
-  `ShareChart.vue` and `reports/shareChart.js` stay until T28; the Profit by pie keeps ≤ 20), read from the Totals
-  companies response, no new request — SC AC-1–AC-11 — test: `src/reports/shareSlices.test.js`, stories
-- **L2 T18b** What changed screen and exchange route, kind filter in the URL, "Open in the report" → Totals with
-  the company selected — WC AC-8, AC-9, AC-11, AC-12 — test: `src/stores/useCompanyChanges.test.js`, stories
-- **L3 T23a** e2e: share card and What changed on the seed — SC AC-4, WC AC-8, AC-9, AC-14 — test:
-  `tests/e2e/share-and-changes.spec.js`
 
 ## Contracts
 | Contract | File | Lane |
