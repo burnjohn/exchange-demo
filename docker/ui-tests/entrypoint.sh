@@ -7,12 +7,12 @@
 #   docker compose run --rm ui-tests trace              vitest run tests/traceability.test.js (needs docs/specs;
 #                                                       TRACE_STRICT=1 fails on a redesign AC without a story)
 #
-# `stories` and `screens` test the static build in frontend/storybook-static; build it first in the frontend
-# container: docker compose exec -T frontend npm run build-storybook -- --quiet
+# `stories` and `screens` test the static build in ui/storybook-static; build it first in the ui
+# container: docker compose exec -T ui npm run build-storybook -- --quiet
 # This image is glibc (Playwright's Chromium does not run on alpine), so it keeps its own node_modules volume.
 set -euo pipefail
 
-cd /var/www/frontend
+cd /var/www/ui
 PORT=6006
 URL="http://127.0.0.1:${PORT}"
 
@@ -29,19 +29,19 @@ install_deps() {
 
 serve_storybook() {
   [[ -f storybook-static/index.json ]] || {
-    echo "ui-tests: frontend/storybook-static is missing; run: docker compose exec -T frontend npm run build-storybook -- --quiet" >&2
+    echo "ui-tests: ui/storybook-static is missing; run: docker compose exec -T ui npm run build-storybook -- --quiet" >&2
     exit 2
   }
   npx http-server storybook-static -p "$PORT" -a 127.0.0.1 -s -c-1 &
   npx wait-on --timeout 60000 "${URL}/index.json"
 }
 
-# frontend/ is mounted read-only; Vite 5 writes a bundled copy next to the config it loads, so vitest gets a
-# copy of vitest.config.mjs in the writable node_modules volume and the frontend root as --root.
+# ui/ is mounted read-only; Vite 5 writes a bundled copy next to the config it loads, so vitest gets a
+# copy of vitest.config.mjs in the writable node_modules volume and the ui root as --root.
 vitest_run() {
   mkdir -p node_modules/.ui-tests
   cp vitest.config.mjs node_modules/.ui-tests/vitest.config.mjs
-  npx vitest run --config node_modules/.ui-tests/vitest.config.mjs --root /var/www/frontend "$@"
+  npx vitest run --config node_modules/.ui-tests/vitest.config.mjs --root /var/www/ui "$@"
 }
 
 cmd="${1:-}"

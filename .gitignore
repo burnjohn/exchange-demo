@@ -11,6 +11,6 @@ node_modules
 /backend/public/hot
 /backend/public/storage
 /backend/storage/*.key
-/frontend/dist
+/ui/dist
 *.sqlite*
 /backend/.deptrac.cache

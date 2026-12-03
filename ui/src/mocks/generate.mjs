@@ -2,7 +2,7 @@
 // §4–§6) and the seed's company names (database/seed/ReferenceDataSeeder.php). Requests come from the stores'
 // own builders (src/stores/requests.js), so the mock transport matches exactly what a store sends.
 //
-//   docker compose exec -T frontend npx vite-node src/mocks/generate.mjs
+//   docker compose exec -T ui npx vite-node src/mocks/generate.mjs
 //
 // Numbers are kept in whole dollars and written as decimal strings ("231400.00"), as legacy returns counters.
 // Where the canvas shows no number, it is derived so the invariants of tests/fixtures/invariants.test.js hold;

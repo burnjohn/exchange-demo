@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import path from 'node:path';
 import vue from '@vitejs/plugin-vue2';
 
-// The frontend is a plain Vite SPA (index.html + dist/). In development it sits behind the "web" nginx service,
+// The ui part is a plain Vite SPA (index.html + dist/). In development it sits behind the "web" nginx service,
 // which also sends /api to the backend.
 export default defineConfig({
     plugins: [
@@ -20,7 +20,7 @@ export default defineConfig({
         emptyOutDir: true,
     },
     server: {
-        // Runs inside the "frontend" container; the browser reaches it through nginx (or the published port).
+        // Runs inside the "ui" container; the browser reaches it through nginx (or the published port).
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
@@ -31,7 +31,7 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            // "@/..." is frontend/src.
+            // "@/..." is ui/src.
             '@': path.resolve(__dirname, 'src'),
         },
     },

@@ -14,8 +14,8 @@ Used only by Storybook (`.storybook/decorators/`) and tests. Components and scre
 Regenerate after changing the numbers or a request builder in `src/stores/requests.js`:
 
 ```
-docker compose exec -T frontend npx vite-node src/mocks/generate.mjs
-docker compose exec -T frontend npx vitest run tests/fixtures      # invariants (AC-10), cases (AC-12), access (AC-11)
+docker compose exec -T ui npx vite-node src/mocks/generate.mjs
+docker compose exec -T ui npx vitest run tests/fixtures      # invariants (AC-10), cases (AC-12), access (AC-11)
 docker compose run --rm ui-tests contract                         # every fixture against openapi.yaml (AC-9)
 ```
 

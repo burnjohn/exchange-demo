@@ -5,7 +5,7 @@ namespace Tests\Architecture;
 use PHPUnit\Framework\TestCase;
 
 /**
- * AC3: the repository is three parts (backend/, frontend/, database/) with a compose service per part.
+ * AC3: the repository is three parts (backend/, ui/, database/) with a compose service per part.
  * Paths are resolved from the repository root as the backend container sees it (/var/www) or on the host.
  */
 class LayoutTest extends TestCase
@@ -20,7 +20,7 @@ class LayoutTest extends TestCase
     public function test_each_part_has_its_manifest(): void
     {
         $this->assertFileExists($this->root.'/backend/composer.json');
-        $this->assertFileExists($this->root.'/frontend/package.json');
+        $this->assertFileExists($this->root.'/ui/package.json');
     }
 
     public function test_database_part_has_its_folders(): void
@@ -41,18 +41,18 @@ class LayoutTest extends TestCase
     {
         $compose = (string) file_get_contents($this->root.'/docker-compose.yml');
 
-        foreach (['backend', 'frontend', 'web', 'mysql', 'clickhouse'] as $service) {
+        foreach (['backend', 'ui', 'web', 'mysql', 'clickhouse'] as $service) {
             $this->assertMatchesRegularExpression('/^    '.$service.':$/m', $compose, "service $service is missing");
         }
     }
 
-    public function test_the_frontend_container_mounts_only_the_frontend_part(): void
+    public function test_the_ui_container_mounts_only_the_ui_part(): void
     {
         $compose = (string) file_get_contents($this->root.'/docker-compose.yml');
 
-        preg_match('/^    frontend:\n(.*?)(?=^    \w+:\n|^\w+:)/ms', $compose, $block);
-        $this->assertNotEmpty($block, 'frontend service block not found');
-        $this->assertStringContainsString('./frontend:/var/www/frontend', $block[1]);
-        $this->assertDoesNotMatchRegularExpression('#-\s+\./(?!frontend:)[^:\s]*:#', $block[1], 'the frontend service mounts something besides frontend/');
+        preg_match('/^    ui:\n(.*?)(?=^    \w+:\n|^\w+:)/ms', $compose, $block);
+        $this->assertNotEmpty($block, 'ui service block not found');
+        $this->assertStringContainsString('./ui:/var/www/ui', $block[1]);
+        $this->assertDoesNotMatchRegularExpression('#-\s+\./(?!ui:)[^:\s]*:#', $block[1], 'the ui service mounts something besides ui/');
     }
 }

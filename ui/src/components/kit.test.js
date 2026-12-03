@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 // The kit is the component folders of the redesign; the SPA's own components (flat .vue files here and DatePicker/)
-// predate it and follow frontend/AGENTS.md's SPA rules instead.
+// predate it and follow ui/AGENTS.md's SPA rules instead.
 const KIT = (path) => !path.startsWith('./DatePicker/');
 const pick = (all) => Object.fromEntries(Object.entries(all).filter(([path]) => KIT(path)));
 const modules = pick(import.meta.glob('./*/**/*.vue', { eager: true }));

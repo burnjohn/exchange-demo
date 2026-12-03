@@ -24,7 +24,7 @@ class NoLegacyTest extends TestCase
     public function test_the_legacy_folders_are_gone(): void
     {
         $this->assertDirectoryDoesNotExist($this->root.'/backend/legacy');
-        $this->assertDirectoryDoesNotExist($this->root.'/frontend/legacy');
+        $this->assertDirectoryDoesNotExist($this->root.'/ui/legacy');
         $this->assertFileDoesNotExist($this->root.'/backend/routes/web-api.php');
     }
 

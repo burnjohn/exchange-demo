@@ -75,8 +75,8 @@ phpunit:
     reports:
       junit: junit.xml
 
-# Static Storybook of the report UI (Storybook spec AC-3): open frontend/storybook-static/index.html from the
-# job's artifacts in a browser, no dev environment needed. Same Node as the frontend compose service.
+# Static Storybook of the report UI (Storybook spec AC-3): open ui/storybook-static/index.html from the
+# job's artifacts in a browser, no dev environment needed. Same Node as the ui compose service.
 # The browser checks (axe, reduced motion, screenshots) run in scripts/verify.sh through the ui-tests service.
 storybook:
   stage: build
@@ -84,11 +84,11 @@ storybook:
   cache:
     key:
       files:
-        - frontend/package-lock.json
+        - ui/package-lock.json
     paths:
       - .cache/npm
   script:
-    - cd frontend
+    - cd ui
     - npm ci --cache ../.cache/npm --prefer-offline --no-audit --no-fund
     - npm run build-storybook -- --quiet
     - test -s storybook-static/index.json
@@ -96,5 +96,5 @@ storybook:
     name: storybook-$CI_COMMIT_SHORT_SHA
     expose_as: Storybook
     paths:
-      - frontend/storybook-static/
+      - ui/storybook-static/
     expire_in: 30 days

@@ -4,7 +4,7 @@ import { FIXTURE_CASES, REQUIRED_COMPANIES } from '../../src/mocks/catalog.js';
 import { FIXTURES } from '../../src/mocks/fixtures/index.js';
 import { cents, company, fixturesOf, one, rows } from './helpers.js';
 
-// database/seed/ReferenceDataSeeder.php SSP_COMPANIES + DSP_COMPANIES (the frontend container cannot read it).
+// database/seed/ReferenceDataSeeder.php SSP_COMPANIES + DSP_COMPANIES (the ui container cannot read it).
 const SEED = ['BlueOrbit Media', 'Pixelwave Publishing', 'Vertex Sports', 'StreamNest TV', 'Appetite Games', 'NorthPeak News',
     'Granite Finance Daily', 'Lumen Apps', 'Harbor Mobile', 'CloudCast Radio', 'Bytewise Studio', 'Echo Podcasts',
     'Sunbeam Lifestyle', 'Kiwi Local', 'Apex Demand', 'BrightBid', 'Falcon Programmatic', 'Kinetic Video Ads', 'Cobalt DSP',
