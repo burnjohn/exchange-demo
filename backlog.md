@@ -24,7 +24,7 @@ Format:
 - [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope ui — VERIFY OK scope=frontend full=0
 
 ## Follow-ups
-- [ ] Redesign: a UI check of the redesigned app (skill `ui-check`, replaces the dropped e2e lane L3) and the Storybook screenshot baselines (the exchange header gained "Financial overview"; rewrite them in `ui-tests screens --update`)
+- [ ] Redesign: a UI check of the redesigned app (skill `ui-check`, replaces the dropped e2e lane L3)
 - [ ] By region: Export still downloads the company table (exportOf in src/stores/exports.js has no region request); rows have no Δ or 12-month line (the region report has no comparison)
 - [ ] Review #12: `verify.sh:123` counts layout checks as screenshots ("132" = 108 screenshots + 24 layout checks)
 - [x] Product (RPT-04), decided 2026-12-03: Total stays Σ over all deals (spec AC-11): should the Total row follow the loss-making filter? Today: "Total, 21 companies" with Σ from all deals. If yes: a filtered totals fixture (catalog, L0)
