@@ -31,6 +31,8 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 L3a (implementer): `AppButton` instead of `Button`; extra size token `hero-both` from the Both canvas; kit.test.js compiles every kit SFC — by: orchestrator (accepted)
 - 2026-12-03 L3a (implementer): focus ring colour, hero Δ in ink both directions, "Lost" pill style, no-data copy without "Data starts in …" while `dataStartsLabel` is empty — why: canvas silent or data missing — by: orchestrator (accepted; design review in the PR)
 
+- 2026-12-03 L3a (implementer): compact money always in K with grouping ($1,312.9K), as the canvas; first-period sentence from the Seller canvas, not the shorter §6 copy; forbidden link target is a prop of the screen — by: orchestrator (accepted; design review in the PR)
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
