@@ -11,42 +11,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#EEF0F4}
+body{margin:0}
 *{box-sizing:border-box}
-a{color:#3B2FE3}a:hover{color:#251BA8}
+.app{--bg:#EEF0F4;--surface:#FFFFFF;--ink:#16182A;--text2:#454B5F;--muted:#555B6E;--line:#E1E4EB;--line2:#C5CAD6;--line3:#D5D9E2;--grid:#DADDE5;--soft:#F3F4F8;--ring:#CDD2DC;--b:#3B2FE3;--b-hover:#251BA8;--b-soft:#C9C5F8;--s:#E8970C;--s-soft:#F6D9A3;--loss:#B3261E;--loss-deep:#9E2410;--loss-bg:#FBE0DA;--pb-bg:#E3E0FF;--pb-fg:#2A20B8;--ps-bg:#FCE6BC;--ps-fg:#6E4300;--na:#8A90A2;--spark:#9AA0B4;--sub-row:#F7F8FB;--row-hover:#F6F7FA;--sub-hover:#F1F2F7;--sel-row:#ECEAFF;--line4:#E6E8EE;--axis:#B4B9C6;--btn-hover:#8F96A8;--b1:#2A20B8;--b2:#3B2FE3;--b3:#5B51EA;--b4:#7C74EF;--b5:#9E98F4;--b6:#BFBBF8;--s1:#8A5400;--s2:#B06C00;--s3:#E8970C;--s4:#EEAE45;--s5:#F3C57C;--s6:#F8DCAE;color-scheme:light}
+.app.dark{--bg:#0B1020;--surface:#141A2E;--ink:#E9ECF5;--text2:#C1C8DA;--muted:#9AA3BC;--line:#262E4A;--line2:#3A4466;--line3:#1F2740;--grid:#2A3350;--soft:#1B2238;--ring:#3A4466;--b:#8587FF;--b-hover:#B0B2FF;--b-soft:#3A3C7A;--s:#F0A030;--s-soft:#6B4A17;--loss:#FF7A6E;--loss-deep:#FF9C8F;--loss-bg:#4A1E1A;--pb-bg:#2A2C6B;--pb-fg:#C9CBFF;--ps-bg:#4A3410;--ps-fg:#FFD48A;--na:#6F7895;--spark:#5E6785;--sub-row:#171E33;--row-hover:#182036;--sub-hover:#1D2540;--sel-row:#23264F;--line4:#262E4A;--axis:#4A5578;--btn-hover:#6F7895;--b1:#A9ABFF;--b2:#8D8FFF;--b3:#7375F0;--b4:#5D5FD6;--b5:#4A4CB5;--b6:#3A3C8F;--s1:#FFD48A;--s2:#F8BD5A;--s3:#F0A030;--s4:#C98420;--s5:#9C6718;--s6:#714B12;color-scheme:dark}
+.seg button{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+.selw{position:relative;display:inline-flex}
+.selw .select{appearance:none;-webkit-appearance:none;padding:0 40px 0 14px;min-width:172px;cursor:pointer}
+.selw .select:hover{border-color:var(--btn-hover)}
+.selw svg{position:absolute;right:14px;top:50%;margin-top:-8px;pointer-events:none;color:var(--muted)}
+a{color:var(--b)}a:hover{color:var(--b-hover)}
 button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid #3B2FE3;outline-offset:2px}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums lining-nums}
 .wide{font-variation-settings:'wdth' 125}
-.seg{display:flex;gap:2px;padding:3px;background:#E1E4EB;border-radius:7px;flex-wrap:wrap}
-.seg button,.seg a{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:#454B5F;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
-.seg .on{background:#FFFFFF;color:#16182A;font-weight:600;box-shadow:0 0 0 1px #CDD2DC}
-.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#555B6E}
-.select{min-height:40px;padding:0 12px;border:1px solid #C5CAD6;border-radius:6px;background:#FFFFFF;font-size:14px;color:#16182A}
-.btn{min-height:40px;padding:0 14px;border:1px solid #C5CAD6;border-radius:6px;background:#FFFFFF;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:#16182A;text-decoration:none}
-.nav a{text-decoration:none;padding:21px 2px;font-size:14.5px;color:#555B6E;border-bottom:2px solid transparent}
-.nav a.on{color:#16182A;font-weight:600;border-bottom-color:#16182A}
+.seg{display:flex;gap:2px;padding:3px;background:var(--line);border-radius:7px;flex-wrap:wrap}
+.seg button,.seg a{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.seg .on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.select{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);font-size:14px;color:var(--ink)}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.nav a{text-decoration:none;padding:21px 2px;font-size:14.5px;color:var(--muted);border-bottom:2px solid transparent}
+.nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .grid{--cols:minmax(220px,1.6fr) repeat(6,minmax(92px,1fr)) 112px 92px;min-width:1080px}
-.tr{display:grid;grid-template-columns:var(--cols);border-bottom:1px solid #E1E4EB}
-.th{font-size:12.5px;color:#555B6E;font-weight:500;padding:12px;text-align:right}
+.tr{display:grid;grid-template-columns:var(--cols);border-bottom:1px solid var(--line)}
+.th{font-size:12.5px;color:var(--muted);font-weight:500;padding:12px;text-align:right}
 .td{padding:0 12px;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;min-height:58px}
 .cell{margin:3px 0;padding:0 10px;border-radius:4px;justify-content:flex-end}
 .pill{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;line-height:1.2}
-.pill-b{background:#E3E0FF;color:#2A20B8}
-.pill-s{background:#FCE6BC;color:#6E4300}
-.badge-new{background:#E3E0FF;color:#2A20B8}
-.down{color:#B3261E}
-.kpi{display:flex;flex-direction:column;gap:6px;padding:0 36px 0 0;margin-right:36px;border-right:1px solid #E1E4EB}
+.pill-b{background:var(--pb-bg);color:var(--pb-fg)}
+.pill-s{background:var(--ps-bg);color:var(--ps-fg)}
+.badge-new{background:var(--pb-bg);color:var(--pb-fg)}
+.down{color:var(--loss)}
+.kpi{display:flex;flex-direction:column;gap:6px;padding:0 36px 0 0;margin-right:36px;border-right:1px solid var(--line)}
 p{line-height:1.45}
 .kpi:last-child{border-right:0}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #EEF0F4; color: #16182A; font-family: 'Archivo', system-ui, sans-serif;">
+<div class="{{themeCls}}" style="min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif;">
 
-  <header style="border-bottom: 1px solid #D5D9E2;">
+  <header style="border-bottom: 1px solid var(--line3);">
     <div style="max-width: 1392px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px;">
-      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #16182A;">
-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 12.5a11 11 0 0 1 22 0z" fill="#3B2FE3"></path><path d="M3 15.5h22a11 11 0 0 1-22 0z" fill="#E8970C"></path></svg>
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 12.5a11 11 0 0 1 22 0z" style="fill: var(--b);"></path><path d="M3 15.5h22a11 11 0 0 1-22 0z" style="fill: var(--s);"></path></svg>
         <span class="wide" style="font-weight: 800; font-size: 18px; letter-spacing: -0.01em;">Exchange</span>
       </a>
       <nav class="nav" aria-label="Reports" style="display: flex; gap: 24px; flex-wrap: wrap;">
@@ -55,14 +62,15 @@ p{line-height:1.45}
         <a href="#">ARPC</a>
       </nav>
       <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0;">
-        <span style="font-size: 13px; color: #555B6E;">View as</span>
+        <span style="font-size: 13px; color: var(--muted);">View as</span>
         <div class="seg" role="group" aria-label="Persona">
           <a href="Main.dc.html" class="on" aria-current="page">Exchange</a>
           <a href="Buyer.dc.html">Buyer</a>
           <a href="Seller.dc.html">Seller</a>
           <a href="Both.dc.html">Both sides</a>
         </div>
-        <span style="font-size: 12px; font-weight: 600; color: #6E4300; background: #FCE6BC; border-radius: 4px; padding: 4px 8px;">Demo</span>
+        <span style="font-size: 12px; font-weight: 600; color: var(--ps-fg); background: var(--ps-bg); border-radius: 4px; padding: 4px 8px;">Demo</span>
+        <div class="seg" role="group" aria-label="Theme"><button type="button" class="{{lightCls}}" aria-pressed="{{lightPressed}}" onClick="{{pickLight}}">Light</button><button type="button" class="{{darkCls}}" aria-pressed="{{darkPressed}}" onClick="{{pickDark}}">Dark</button></div>
       </div>
     </div>
   </header>
@@ -77,15 +85,15 @@ p{line-height:1.45}
       </div>
     </div>
     <label class="field">Period
-      <select class="select"><option>Jun – Nov 2026</option><option>Sep – Nov 2026</option><option>Year to date</option></select>
+      <span class="selw"><select class="select"><option>Jun – Nov 2026</option><option>Sep – Nov 2026</option><option>Year to date</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
     </label>
     <label class="field">Group by
-      <select class="select"><option>Month</option><option>Week</option><option>Day</option></select>
+      <span class="selw"><select class="select"><option>Month</option><option>Week</option><option>Day</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
     </label>
     <label class="field">Account manager
-      <select class="select"><option>All managers</option><option>Olivia Carter</option></select>
+      <span class="selw"><select class="select"><option>All managers</option><option>Olivia Carter</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
     </label>
-    <label style="display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #16182A;"> Show loss-making</label>
+    <label style="display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--ink);"> Show loss-making</label>
     <div style="margin-left: auto; display: flex; gap: 8px;">
       <button type="button" class="btn">Copy link</button>
       <button type="button" class="btn">Export</button>
@@ -93,26 +101,26 @@ p{line-height:1.45}
   </section>
 
   <section aria-label="Exchange result for Jun to Nov 2026" style="max-width: 1392px; margin: 0 auto; padding: 0 24px;">
-    <div style="background: #FFFFFF; border-radius: 10px; padding: clamp(20px, 3vw, 30px) clamp(20px, 3.4vw, 40px); display: flex; flex-wrap: wrap; row-gap: 22px; align-items: flex-end;">
+    <div style="background: var(--surface); border-radius: 10px; padding: clamp(20px, 3vw, 30px) clamp(20px, 3.4vw, 40px); display: flex; flex-wrap: wrap; row-gap: 22px; align-items: flex-end;">
       <div class="kpi">
-        <span style="font-size: 14px; color: #555B6E;">Net profit, Jun – Nov 2026</span>
+        <span style="font-size: 14px; color: var(--muted);">Net profit, Jun – Nov 2026</span>
         <span class="wide num" style="white-space: nowrap; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.02em;">$519.7K</span>
-        <span style="font-size: 13.5px; color: #454B5F;"><b>▲ 15.7%</b> vs Dec – May</span>
+        <span style="font-size: 13.5px; color: var(--text2);"><b>▲ 15.7%</b> vs Dec – May</span>
       </div>
       <div class="kpi">
-        <span style="font-size: 14px; color: #555B6E;"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #3B2FE3; margin-right: 8px;"></span>Bought from us</span>
+        <span style="font-size: 14px; color: var(--muted);"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--b); margin-right: 8px;"></span>Bought from us</span>
         <span class="wide num" style="font-size: 28px; font-weight: 700;">$2.56M</span>
-        <span style="font-size: 13.5px; color: #454B5F;">▲ 16.2%</span>
+        <span style="font-size: 13.5px; color: var(--text2);">▲ 16.2%</span>
       </div>
       <div class="kpi">
-        <span style="font-size: 14px; color: #555B6E;"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #E8970C; margin-right: 8px;"></span>Sold to us</span>
+        <span style="font-size: 14px; color: var(--muted);"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--s); margin-right: 8px;"></span>Sold to us</span>
         <span class="wide num" style="font-size: 28px; font-weight: 700;">$1.83M</span>
-        <span style="font-size: 13.5px; color: #454B5F;">▲ 15.5%</span>
+        <span style="font-size: 13.5px; color: var(--text2);">▲ 15.5%</span>
       </div>
       <div class="kpi">
-        <span style="font-size: 14px; color: #555B6E;">Margin</span>
+        <span style="font-size: 14px; color: var(--muted);">Margin</span>
         <span class="wide num" style="font-size: 28px; font-weight: 700;">28.4%</span>
-        <span style="font-size: 13.5px; color: #454B5F;">▲ 0.4 pp</span>
+        <span style="font-size: 13.5px; color: var(--text2);">▲ 0.4 pp</span>
       </div>
     </div>
   </section>
@@ -121,7 +129,7 @@ p{line-height:1.45}
     <div style="display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-end; justify-content: space-between;">
       <div>
         <h2 class="wide" style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.01em;">{{title}}</h2>
-        <p style="margin: 6px 0 0; font-size: 14px; color: #555B6E;">One metric at a time, months as columns. Up to 13 periods fit; for more, group by month or narrow the period.</p>
+        <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted);">One metric at a time, months as columns. Up to 13 periods fit; for more, group by month or narrow the period.</p>
       </div>
       <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
         <div class="seg" role="group" aria-label="Metric">
@@ -136,9 +144,9 @@ p{line-height:1.45}
       </div>
     </div>
 
-    <div style="background: #FFFFFF; border-radius: 10px; overflow-x: auto; padding: 4px 8px;">
+    <div style="background: var(--surface); border-radius: 10px; overflow-x: auto; padding: 4px 8px;">
       <div role="table" aria-label="{{title}}" class="grid">
-        <div role="row" class="tr" style="border-bottom-color: #C5CAD6;">
+        <div role="row" class="tr" style="border-bottom-color: var(--line2);">
           <div role="columnheader" class="th" style="text-align: left;">Company</div>
           <sc-for list="{{heads}}" as="h" hint-placeholder-count="6"><div role="columnheader" class="th">{{h}}</div></sc-for>
           <div role="columnheader" class="th">Total</div>
@@ -163,7 +171,7 @@ p{line-height:1.45}
             </div>
           </div>
         </sc-for>
-        <div role="row" class="tr" style="border-bottom: 0; background: #F3F4F8; font-weight: 700;">
+        <div role="row" class="tr" style="border-bottom: 0; background: var(--soft); font-weight: 700;">
           <div role="cell" class="td" style="justify-content: flex-start;">Total, 24 companies</div>
           <sc-for list="{{totals}}" as="t" hint-placeholder-count="6"><div role="cell" class="td num">{{t}}</div></sc-for>
           <div role="cell" class="td num">{{grand}}</div>
@@ -172,7 +180,7 @@ p{line-height:1.45}
       </div>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; font-size: 13px; color: #555B6E;">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; font-size: 13px; color: var(--muted);">
       <span style="display: flex; align-items: center; gap: 8px;">{{legendLo}}
         <span aria-hidden="true" style="display: flex; gap: 2px;">
           <sc-for list="{{legend}}" as="lg" hint-placeholder-count="5"><span style="display: block; width: 26px; height: 14px; border-radius: 3px; background: {{lg}};"></span></sc-for>
@@ -182,13 +190,23 @@ p{line-height:1.45}
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1240}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { metric: 'profit' };
   }
+  _theme() { return (this.state && this.state.theme) || this.props.theme || 'light'; }
   renderVals() {
+    const dark = this._theme() === 'dark';
+    return Object.assign(this._vals(), {
+      themeCls: dark ? 'app dark' : 'app',
+      lightCls: dark ? '' : 'on', darkCls: dark ? 'on' : '',
+      lightPressed: dark ? 'false' : 'true', darkPressed: dark ? 'true' : 'false',
+      pickLight: () => this.setState({ theme: 'light' }), pickDark: () => this.setState({ theme: 'dark' }),
+    });
+  }
+  _vals() {
     const MON = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
     const EXB = [362,338,349,371,385,398,410,418,420,428.6,437.1,447.2];
     const EXS = [262,246,252,266,276,285,294.1,299.6,301.2,306.9,312.4,319.4];
@@ -250,12 +268,12 @@ class Component extends DCLogic {
         name: c.name, isBuyer: !!c.bought, isSeller: !!c.sold,
         cells: cols.map((m) => {
           const v = arr[m];
-          if (none) return { v: '—', bg: 'transparent', fg: '#8A90A2' };
-          if (Math.abs(v) < 0.05 && (c.start || 0) > m) return { v: '—', bg: 'transparent', fg: '#8A90A2' };
-          return { v: d.key === 'N' ? fs(v) : fk(v), bg: shade(v, m), fg: v < -0.05 && d.key === 'P' ? '#9E2410' : '#16182A' };
+          if (none) return { v: '—', bg: 'transparent', fg: 'var(--na)' };
+          if (Math.abs(v) < 0.05 && (c.start || 0) > m) return { v: '—', bg: 'transparent', fg: 'var(--na)' };
+          return { v: d.key === 'N' ? fs(v) : fk(v), bg: shade(v, m), fg: v < -0.05 && d.key === 'P' ? 'var(--loss-deep)' : 'var(--ink)' };
         }),
         total: none ? '—' : (d.key === 'N' ? fs(cur) : fk(cur)),
-        totFg: cur < -0.05 && d.key === 'P' ? '#B3261E' : '#16182A',
+        totFg: cur < -0.05 && d.key === 'P' ? 'var(--loss)' : 'var(--ink)',
         isNew, isPlain: !isNew,
         d: none || d.key === 'N' ? '—' : (dv >= 0 ? '▲ ' : '▼ ') + Math.abs(dv).toFixed(1) + '%',
         dCls: dv < 0 && !none && d.key !== 'N' ? 'down' : '',
@@ -266,7 +284,7 @@ class Component extends DCLogic {
     const prevV = d.ex ? [0, 1, 2, 3, 4, 5].reduce((s, m) => s + d.ex[m], 0) : null;
     const metrics = Object.keys(DEF).map((k) => ({ label: DEF[k].label, cls: k === M ? 'on' : '', pressed: k === M ? 'true' : 'false', pick: () => this.setState({ metric: k }) }));
     const legend = d.kind === 'div'
-      ? ['rgba(' + d.neg + ',0.30)', 'rgba(' + d.neg + ',0.12)', '#EEF0F4', 'rgba(' + d.pos + ',0.12)', 'rgba(' + d.pos + ',0.30)']
+      ? ['rgba(' + d.neg + ',0.30)', 'rgba(' + d.neg + ',0.12)', 'var(--bg)', 'rgba(' + d.pos + ',0.12)', 'rgba(' + d.pos + ',0.30)']
       : [0.05, 0.11, 0.18, 0.26, 0.34].map((a) => 'rgba(' + d.pos + ',' + a + ')');
     return {
       title: d.title + ', Jun – Nov 2026',

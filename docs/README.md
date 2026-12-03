@@ -15,6 +15,8 @@ where everything else lives and when to read it.
 | [specs/2026-12-02-migration-to-target-architecture.md](specs/2026-12-02-migration-to-target-architecture.md) | You work on the refactoring: steps R0–R8, their order, acceptance criteria and which numbers may change |
 | [specs/2026-12-02-financial-report-redesign.md](specs/2026-12-02-financial-report-redesign.md) | What the redesigned report and cabinets must do: slices S1–S5, acceptance criteria, report definitions on OpenAPI v1, assumptions A1–A8; connected to the real API after R4–R6 (phase B) |
 | [specs/2026-12-02-report-ui-storybook.md](specs/2026-12-02-report-ui-storybook.md) | You build the UI kit and the redesigned screens in Storybook on contract mocks (phase A of the redesign, now) |
+| [specs/2026-12-03-share-chart.md](specs/2026-12-03-share-chart.md) | Draft: share chart of buyers and sellers on the Totals screen (RPT-05), frontend only |
+| [specs/2026-12-03-what-changed.md](specs/2026-12-03-what-changed.md) | Draft: "What changed" vs the previous period (INS-01–03), new named report `company-changes` |
 | [design/README.md](design/README.md) | You need the design: the live canvas link, its source in `design/canvas/`, and the concept docs (what each screen shows and why) |
 | [process/workflow.md](process/workflow.md) | You run any task: stages, agents, gates, `verify.sh`, `ship.sh`, `/goal`, `backlog.md`, `DECISIONS.md` |
 | [specs/_template.md](specs/_template.md), [plans/_template.md](plans/_template.md) | You write a spec or a plan |

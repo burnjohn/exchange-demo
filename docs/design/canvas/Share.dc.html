@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exchange · Share of buyers and sellers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.app{--bg:#EEF0F4;--surface:#FFFFFF;--ink:#16182A;--text2:#454B5F;--muted:#555B6E;--line:#E1E4EB;--line2:#C5CAD6;--line3:#D5D9E2;--grid:#DADDE5;--soft:#F3F4F8;--ring:#CDD2DC;--b:#3B2FE3;--b-hover:#251BA8;--b-soft:#C9C5F8;--s:#E8970C;--s-soft:#F6D9A3;--loss:#B3261E;--loss-deep:#9E2410;--loss-bg:#FBE0DA;--pb-bg:#E3E0FF;--pb-fg:#2A20B8;--ps-bg:#FCE6BC;--ps-fg:#6E4300;--na:#8A90A2;--spark:#9AA0B4;--sub-row:#F7F8FB;--row-hover:#F6F7FA;--sub-hover:#F1F2F7;--sel-row:#ECEAFF;--line4:#E6E8EE;--axis:#B4B9C6;--btn-hover:#8F96A8;--b1:#2A20B8;--b2:#3B2FE3;--b3:#5B51EA;--b4:#7C74EF;--b5:#9E98F4;--b6:#BFBBF8;--s1:#8A5400;--s2:#B06C00;--s3:#E8970C;--s4:#EEAE45;--s5:#F3C57C;--s6:#F8DCAE;color-scheme:light}
+.app.dark{--bg:#0B1020;--surface:#141A2E;--ink:#E9ECF5;--text2:#C1C8DA;--muted:#9AA3BC;--line:#262E4A;--line2:#3A4466;--line3:#1F2740;--grid:#2A3350;--soft:#1B2238;--ring:#3A4466;--b:#8587FF;--b-hover:#B0B2FF;--b-soft:#3A3C7A;--s:#F0A030;--s-soft:#6B4A17;--loss:#FF7A6E;--loss-deep:#FF9C8F;--loss-bg:#4A1E1A;--pb-bg:#2A2C6B;--pb-fg:#C9CBFF;--ps-bg:#4A3410;--ps-fg:#FFD48A;--na:#6F7895;--spark:#5E6785;--sub-row:#171E33;--row-hover:#182036;--sub-hover:#1D2540;--sel-row:#23264F;--line4:#262E4A;--axis:#4A5578;--btn-hover:#6F7895;--b1:#A9ABFF;--b2:#8D8FFF;--b3:#7375F0;--b4:#5D5FD6;--b5:#4A4CB5;--b6:#3A3C8F;--s1:#FFD48A;--s2:#F8BD5A;--s3:#F0A030;--s4:#C98420;--s5:#9C6718;--s6:#714B12;color-scheme:dark}
+.seg button{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+.selw{position:relative;display:inline-flex}
+.selw .select{appearance:none;-webkit-appearance:none;padding:0 40px 0 14px;min-width:172px;cursor:pointer}
+.selw .select:hover{border-color:var(--btn-hover)}
+.selw svg{position:absolute;right:14px;top:50%;margin-top:-8px;pointer-events:none;color:var(--muted)}
+a{color:var(--b)}a:hover{color:var(--b-hover)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.wide{font-variation-settings:'wdth' 125}
+.seg{display:flex;gap:2px;padding:3px;background:var(--line);border-radius:7px;flex-wrap:wrap}
+.seg button,.seg a{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.seg .on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.select{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);font-size:14px;color:var(--ink)}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:var(--btn-hover)}
+.nav a{text-decoration:none;padding:21px 2px;font-size:14.5px;color:var(--muted);border-bottom:2px solid transparent}
+.nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+p{line-height:1.45}
+.lg{display:grid;grid-template-columns:18px minmax(0,1fr) 96px 64px minmax(80px,140px);column-gap:14px;align-items:center;min-height:46px;padding:0 12px;border-bottom:1px solid var(--line);font-size:14.5px;border-radius:4px}
+.lg:hover{background:var(--soft)}
+.lgname{border:0;background:none;padding:6px 0;font-size:14.5px;text-align:left;cursor:default;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg.hi{background:var(--soft)}
+.lgh{display:grid;grid-template-columns:18px minmax(0,1fr) 96px 64px minmax(80px,140px);column-gap:14px;padding:0 12px 10px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line2)}
+.sw{display:block;width:14px;height:14px;border-radius:3px}
+.state{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px dashed var(--line2);border-radius:8px}
+</style>
+</helmet>
+<div class="{{themeCls}}" style="min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif;">
+
+  <header style="border-bottom: 1px solid var(--line3);">
+    <div style="max-width: 1392px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px;">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 12.5a11 11 0 0 1 22 0z" style="fill: var(--b);"></path><path d="M3 15.5h22a11 11 0 0 1-22 0z" style="fill: var(--s);"></path></svg>
+        <span class="wide" style="font-weight: 800; font-size: 18px; letter-spacing: -0.01em;">Exchange</span>
+      </a>
+      <nav class="nav" aria-label="Reports" style="display: flex; gap: 24px; flex-wrap: wrap;">
+        <a href="Main.dc.html" class="on" aria-current="page">Financial report</a>
+        <a href="#">Profit by</a>
+        <a href="#">ARPC</a>
+      </nav>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0;">
+        <span style="font-size: 13px; color: var(--muted);">View as</span>
+        <div class="seg" role="group" aria-label="Persona">
+          <a href="Main.dc.html" class="on" aria-current="page">Exchange</a>
+          <a href="Buyer.dc.html">Buyer</a>
+          <a href="Seller.dc.html">Seller</a>
+          <a href="Both.dc.html">Both sides</a>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: var(--ps-fg); background: var(--ps-bg); border-radius: 4px; padding: 4px 8px;">Demo</span>
+        <div class="seg" role="group" aria-label="Theme"><button type="button" class="{{lightCls}}" aria-pressed="{{lightPressed}}" onClick="{{pickLight}}">Light</button><button type="button" class="{{darkCls}}" aria-pressed="{{darkPressed}}" onClick="{{pickDark}}">Dark</button></div>
+      </div>
+    </div>
+  </header>
+
+  <section aria-label="Filters" style="max-width: 1392px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 16px;">
+    <label class="field">Period
+      <span class="selw"><select class="select"><option>Sep – Nov 2026</option><option>Last 6 months</option><option>Year to date</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+    </label>
+    <label class="field">Account manager
+      <span class="selw"><select class="select"><option>All managers</option><option>Olivia Carter</option><option>Liam Brooks</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+    </label>
+    <div style="margin-left: auto; display: flex; gap: 8px;">
+      <button type="button" class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>Export</button>
+    </div>
+  </section>
+
+  <main style="max-width: 1392px; margin: 0 auto; padding: 0 24px 56px; display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between;">
+      <div>
+        <h2 class="wide" style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.01em;">{{title}}</h2>
+        <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted); max-width: 76ch;">{{sub}}</p>
+      </div>
+      <div class="seg" role="group" aria-label="Side of the trade">
+        <button type="button" class="{{bCls}}" aria-pressed="{{bPressed}}" onClick="{{pickB}}">Bought from us, by buyer</button>
+        <button type="button" class="{{sCls}}" aria-pressed="{{sPressed}}" onClick="{{pickS}}">Sold to us, by seller</button>
+      </div>
+    </div>
+
+    <div style="background: var(--surface); border-radius: 10px; padding: clamp(22px, 3.4vw, 40px); display: flex; flex-wrap: wrap; gap: 36px 56px; align-items: center;">
+      <div style="flex: 0 0 auto; margin: 0 auto; position: relative; width: 260px; height: 260px;">
+        <svg width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="{{chartAria}}">
+          <sc-for list="{{slices}}" as="s" hint-placeholder-count="7">
+            <path d="{{s.d}}" style="fill: {{s.c}}; stroke: var(--surface); stroke-width: 2; opacity: {{s.op}};"></path>
+          </sc-for>
+        </svg>
+        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none;">
+          <span class="num wide" style="font-size: 30px; font-weight: 800; letter-spacing: -0.02em;">{{centerV}}</span>
+          <span style="font-size: 13px; color: var(--muted); max-width: 130px; line-height: 1.35;">{{centerL}}</span>
+        </div>
+      </div>
+
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
+        <p aria-live="polite" class="num" style="margin: 0 0 4px; min-height: 22px; font-size: 14px; color: var(--text2);">{{readout}}</p>
+        <div role="table" aria-label="{{tableAria}}" style="display: flex; flex-direction: column; overflow-x: auto;">
+          <div role="row" class="lgh"><span role="columnheader"></span><span role="columnheader">{{colName}}</span><span role="columnheader" style="text-align: right;">{{colAmount}}</span><span role="columnheader" style="text-align: right;">Share</span><span role="columnheader">Δ share vs Jun – Aug</span></div>
+          <sc-for list="{{slices}}" as="s" hint-placeholder-count="7">
+            <div role="row" class="{{s.cls}}" onMouseEnter="{{s.hover}}" onMouseLeave="{{clearHi}}">
+              <span role="cell"><span class="sw" style="background: {{s.c}};"></span></span>
+              <span role="cell" style="min-width: 0;"><button type="button" class="lgname" onFocus="{{s.hover}}" onBlur="{{clearHi}}" style="font-weight: {{s.fw}}; color: {{s.fg}};">{{s.name}}</button></span>
+              <span role="cell" class="num" style="text-align: right;">{{s.amount}}</span>
+              <span role="cell" class="num" style="text-align: right; font-weight: 700;">{{s.share}}</span>
+              <span role="cell" class="num" style="font-size: 13.5px; color: {{s.dFg}};">{{s.delta}}</span>
+            </div>
+          </sc-for>
+          <div role="row" class="lgh" style="border-bottom: 0; padding-top: 12px; font-size: 14.5px; color: var(--ink); font-weight: 700;"><span role="cell"></span><span role="cell">Total, {{count}}</span><span role="cell" class="num" style="text-align: right;">{{total}}</span><span role="cell" class="num" style="text-align: right;">100%</span><span role="cell"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin: 0; font-size: 13px; color: var(--muted); max-width: 96ch; line-height: 1.5;">Slices add up to the total: the 6 largest are named, the rest are in Other. A company on both sides is a buyer in one chart and a seller in the other. Net profit has no share chart: a deal counts in both its buyer's and its seller's row, so company profits overlap and do not add up to the exchange's net profit.</p>
+
+    <section aria-label="Other states" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px;">
+      <div class="state">
+        <span style="font-size: 12.5px; font-weight: 600; color: var(--muted);">State · 6 sellers or fewer (filter: Olivia Carter)</span>
+        <p style="margin: 0; font-size: 14px;">One slice per seller and no Other slice. Shares still add up to 100%.</p>
+      </div>
+      <div class="state">
+        <span style="font-size: 12.5px; font-weight: 600; color: var(--muted);">State · nothing in the period</span>
+        <p style="margin: 0; font-size: 14px;">No chart. The card says: “No purchases from buyers in Sep – Nov 2026. Try a longer period.”</p>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { side: 'b', hi: -1 };
+  }
+  _theme() { return (this.state && this.state.theme) || this.props.theme || 'light'; }
+  renderVals() {
+    const dark = this._theme() === 'dark';
+    return Object.assign(this._vals(), {
+      themeCls: dark ? 'app dark' : 'app',
+      lightCls: dark ? '' : 'on', darkCls: dark ? 'on' : '',
+      lightPressed: dark ? 'false' : 'true', darkPressed: dark ? 'true' : 'false',
+      pickLight: () => this.setState({ theme: 'light' }), pickDark: () => this.setState({ theme: 'dark' }),
+    });
+  }
+  _vals() {
+    const fk = (v) => { const a = Math.abs(v); return a >= 1000 ? '$' + (a / 1000).toFixed(2) + 'M' : '$' + a.toFixed(1) + 'K'; };
+    const SIDES = {
+      b: {
+        total: 1312.9, n: 14, prevOther: 18.9,
+        rows: [['Apex Demand', 231.4, 17.1], ['BrightBid', 228.4, 16.5], ['Falcon Programmatic', 219.0, 16.9], ['Kinetic Video Ads', 172.5, 12.8], ['Cobalt DSP', 156.1, 12.2], ['Orbitra DSP', 64.2, 5.2]],
+        ramp: ['var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)', 'var(--b5)', 'var(--b6)'],
+        title: 'Who buys from us: share of the period',
+        sub: 'What each buyer paid the exchange in Sep – Nov 2026, as a share of everything bought. Hover a row or a slice to see its numbers.',
+        who: 'buyers', whoOne: 'buyer', col: 'Buyer', amt: 'Bought from us', verb: 'bought',
+      },
+      s: {
+        total: 938.7, n: 12, prevOther: 26.0,
+        rows: [['BlueOrbit Media', 190.6, 20.9], ['Pixelwave Publishing', 164.0, 17.1], ['Vertex Sports', 142.8, 15.9], ['NorthPeak News', 98.3, 11.2], ['BrightBid', 61.2, 6.0], ['StreamNest TV', 48.0, 0]],
+        ramp: ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'],
+        title: 'Who sells to us: share of the period',
+        sub: 'What the exchange paid each seller in Sep – Nov 2026, as a share of everything sold to us. Hover a row or a slice to see its numbers.',
+        who: 'sellers', whoOne: 'seller', col: 'Seller', amt: 'Sold to us', verb: 'sold',
+      },
+    };
+    const side = this.state.side;
+    const D = SIDES[side];
+    const named = D.rows.reduce((a, r) => a + r[1], 0);
+    const other = D.total - named;
+    const nOther = D.n - D.rows.length;
+    const items = D.rows.map((r, k) => ({ name: r[0], v: r[1], prev: r[2], c: D.ramp[k], isOther: false }));
+    if (nOther > 0) items.push({ name: 'Other (' + nOther + ' ' + D.who + ')', v: other, prev: D.prevOther, c: 'var(--line2)', isOther: true });
+    const C = 130, R = 124, r = 76;
+    const pt = (rad, a) => [(C + rad * Math.sin(a)).toFixed(2), (C - rad * Math.cos(a)).toFixed(2)];
+    let acc = 0;
+    const hi = this.state.hi;
+    const slices = items.map((it, k) => {
+      const a0 = acc / D.total * Math.PI * 2;
+      acc += it.v;
+      const a1 = acc / D.total * Math.PI * 2;
+      const big = a1 - a0 > Math.PI ? 1 : 0;
+      const o0 = pt(R, a0), o1 = pt(R, a1), i1 = pt(r, a1), i0 = pt(r, a0);
+      const d = 'M' + o0.join(' ') + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + o1.join(' ') + ' L' + i1.join(' ') + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + i0.join(' ') + ' Z';
+      const share = it.v / D.total * 100;
+      const isNew = !it.isOther && it.prev === 0;
+      const dpp = share - it.prev;
+      return {
+        d, c: it.c, name: it.name,
+        op: hi < 0 || hi === k ? 1 : 0.35,
+        cls: hi === k ? 'lg hi' : 'lg',
+        fw: it.isOther ? 400 : 600, fg: it.isOther ? 'var(--muted)' : 'var(--ink)',
+        amount: fk(it.v), share: share.toFixed(1) + '%',
+        delta: isNew ? 'New this period' : (dpp >= 0.05 ? '▲ ' : dpp <= -0.05 ? '▼ ' : '') + Math.abs(dpp).toFixed(1) + ' pp',
+        dFg: dpp <= -0.05 && !isNew ? 'var(--loss)' : 'var(--text2)',
+        hover: () => this.setState({ hi: k }),
+        line: it.name + ': ' + D.verb + ' ' + fk(it.v) + ', ' + share.toFixed(1) + '% of ' + fk(D.total),
+      };
+    });
+    const top = slices[0];
+    return {
+      slices,
+      title: D.title, sub: D.sub,
+      bCls: side === 'b' ? 'on' : '', sCls: side === 's' ? 'on' : '',
+      bPressed: side === 'b' ? 'true' : 'false', sPressed: side === 's' ? 'true' : 'false',
+      pickB: () => this.setState({ side: 'b', hi: -1 }), pickS: () => this.setState({ side: 's', hi: -1 }),
+      clearHi: () => this.setState({ hi: -1 }),
+      centerV: hi >= 0 ? slices[hi].share : fk(D.total),
+      centerL: hi >= 0 ? slices[hi].name : D.amt + ', ' + D.n + ' ' + D.who,
+      readout: hi >= 0 ? slices[hi].line : 'Largest ' + D.whoOne + ': ' + top.line,
+      chartAria: D.amt + ' by ' + D.whoOne + ', Sep to Nov 2026: ' + slices.map((s) => s.name + ' ' + s.share).join(', '),
+      tableAria: D.amt + ' by ' + D.whoOne + ', Sep to Nov 2026',
+      colName: D.col, colAmount: D.amt, total: fk(D.total), count: D.n + ' ' + D.who,
+    };
+  }
+}
+</script>
+</body>
+</html>

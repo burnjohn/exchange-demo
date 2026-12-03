@@ -10,7 +10,16 @@
 | The build spec | [../specs/2026-12-02-financial-report-redesign.md](../specs/2026-12-02-financial-report-redesign.md) | Acceptance criteria, report shapes, assumptions A1–A8 |
 
 Screens in [canvas/](canvas/): `Main` (exchange, by company, Totals), `Period` (exchange, By period), `Buyer`,
-`Seller` (a new seller), `Both` (a company on both sides). `canvas.json` holds their layout and the notes.
+`Seller` (a new seller), `Both` (a company on both sides). Proposed features, each with a draft spec:
+`Share` (share chart of buyers and sellers, [spec](../specs/2026-12-03-share-chart.md)) and `Changes` ("What
+changed" vs the previous period, [spec](../specs/2026-12-03-what-changed.md)). `canvas.json` holds their
+layout and the notes.
+
+**Light and dark.** Every screen uses CSS variables (`--bg`, `--surface`, `--ink`, `--muted`, `--b` for bought,
+`--s` for sold, `--loss`…) defined twice on the root: `.app` (light) and `.app.dark`. The header has a Light /
+Dark switch; the canvas also has a Theme tweak. Dark keeps the same roles; ultramarine and saffron are lighter so
+they pass contrast on the navy ground. The redesign spec still lists dark theme as a non-goal: building it
+needs its own spec.
 
 When the design changes, update the live canvas and copy its files into `canvas/` in the same PR, so the two
 never drift. If they disagree, `canvas/` in `main` wins.
