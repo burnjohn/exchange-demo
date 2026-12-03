@@ -14,3 +14,11 @@
   start, or a fetch still pending at story end is missed.
 - 2026-12-03 `echo "$out" | grep -q …` under `set -o pipefail` fails at random on long output: grep -q exits on the
   first match, echo gets SIGPIPE (141) and the pipeline is red. Use `grep -q … <<<"$out"`.
+- 2026-12-03 `<script setup>` hoists `defineProps()` out of `setup()`: a prop validator that references a local
+  constant compiles in nothing but the Storybook (Vite) build fails. Keep such constants in a plain `<script>`
+  block; `src/components/kit.test.js` imports every kit `.vue` so Vitest catches it first.
+- 2026-12-03 Vue 2 condenses template whitespace: `wrapper.text()` over sibling `<p>`s has no spaces, and a closing
+  tag on its own line leaves a trailing space inside an inline element ("0.3 pp )"). Keep inline closing tags tight.
+- 2026-12-03 axe treats `label-content-name-mismatch` (aria-label without the visible text) and opacity-dimmed text
+  (contrast) as serious: grey stale data with `filter: grayscale()` and a frame, not opacity; `<output>` is a
+  `status` landmark, so it collides with a component's own `role="status"` in story queries.
