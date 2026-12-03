@@ -3,7 +3,7 @@ spec: ../specs/2026-12-02-financial-report-redesign.md
 status: approved         # approved 2026-12-03 by the person; the plan is deleted after merge
 date: 2026-12-03
 mode: big
-base: <set by run-plan>  # a217aac when the plan was written
+base: 5af9e26
 ---
 
 # Plan: Financial report redesign, phase B (real data) + S6 (other reports on the kit)
