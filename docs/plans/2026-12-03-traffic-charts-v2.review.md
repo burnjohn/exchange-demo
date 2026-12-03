@@ -1,6 +1,6 @@
-# Review: traffic charts v2
+# Review: traffic charts v2, round 1
 
-## Round 1/3 (base 3053274, head d62177a) — FIX NEEDED
+Round 1/3, base 3053274, head d62177a.
 
 No Must findings; every AC (AC-1 … AC-30) is done with evidence. Hard rules hold: no existing golden snapshot
 changed, no baseline growth, owned paths OK, `wins` defined once in `MetricRegistry`, dimensions allow-listed,
@@ -17,7 +17,11 @@ scope from the actor, concentration only for the exchange.
 | 7 | Consider | Concentration card month labels crowd; "Nov 2026" clipped at 1440 px | `screens-exchange-traffic--all-1440.png` |
 | 8 | Consider | AC-17 impressions reconciliation has no unpaid inventory, so it cannot catch the raw-vs-monthly drift | `TrafficReconciliationTest.php:73-82` |
 
-## Round 2/3 (fix diff d62177a..50d6a01) — PASS
+Verdict: FIX NEEDED
+
+# Review: traffic charts v2, round 2
+
+Round 2/3, fix diff d62177a..50d6a01.
 
 No Must. Should #1–#3 fixed: `companyOptions` drops non-integer `companyId` (`ui/src/stores/traffic.js:62-65`,
 test in `useTraffic.test.js`); the both-sided two-manager test (`TrafficTest.php:196`, 800 vs 600 requests, would
@@ -31,3 +35,5 @@ when the share is below 100. The renamed `FewBuyers` story now shows the company
 | 10 | Consider | A named month with no buyer spend reads "5 largest buyers brought 0.0% … (5 accounts without a company)" | `ui/src/reports/traffic.js:478-483` |
 
 Both need a count of company-less accounts in the top 5 in the contract to be exact; not reached by the demo seed.
+
+Verdict: PASS
