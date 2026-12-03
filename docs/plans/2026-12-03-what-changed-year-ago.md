@@ -106,7 +106,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 ### L2 — frontend
 - **Runs:** after L0, parallel with L1
 - **Owned paths:** `ui/src/stores/changes.js`, `ui/src/stores/useCompanyChanges*.js`, `ui/src/stores/periods.js`,
-  `ui/src/reports/exchange/WhatChanged*`, `ui/src/reports/exchange/urlState.js`, `ui/src/reports/screenHeader.js`,
+  `ui/src/reports/exchange/WhatChanged*`, `ui/src/reports/exchange/exchangeCopy.js`, `ui/src/reports/exchange/urlState.js`, `ui/src/reports/screenHeader.js`,
   `ui/src/components/AppHeader/**`, `ui/src/mocks/mockTransport*.js`, `ui/src/mocks/generate.mjs`, `ui/src/mocks/fixtures/changes-year*.json`, `ui/tests/whatChanged.test.js`,
   `ui/tests/urlState.test.js`, `ui/tests/router.test.js`, `ui/tests/ui/__screenshots__/**`, `ui/INSIGHTS.md`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`

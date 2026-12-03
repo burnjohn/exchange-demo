@@ -15,6 +15,14 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 T2: `changes-year` fixture: request Sep 1–Nov 30 2026, `previousPeriod` 2025-10-01..2025-11-30 (cut start), `coveredFrom` 2025-10-01; current figures represent Oct–Nov only; deal dates inside the covered days — why: AC-7 cuts both windows — by: L0 implementer
 - 2026-12-03 T2: `changes-year-no-data` is Dec 2025–Feb 2026 vs 2024-12-01..2025-02-28, no `coveredFrom`, items as `changes-no-previous` — by: L0 implementer
 - 2026-12-03 T2: the year fixtures were hand-built; T13 (L2) makes `generate.mjs` produce them so a rerun does not wipe them — by: orchestrator
+- 2026-12-03 T5: `coveredFrom` = the first day with any deal on the whole exchange inside the year-ago period (manager filter ignored); later than the period start → both windows are cut, else no `coveredFrom` — why: the covered days must not change with the manager — by: L1 implementer
+- 2026-12-03 T3: after a cut the period starts at `coveredFrom` + 1 year (Feb 29 → Feb 28), never after the period end; a period ending on the last day of February maps to the last day of February a year back, any other Feb 29 to Feb 28 — by: L1 implementer
+- 2026-12-03 T5: the first deal day comes from the by-company report by day over the baseline (no new SQL, no metric expression) — by: L1 implementer
+- 2026-12-03 T4: an unknown `compare` given to the use case directly behaves as `previous`; HTTP answers 422 — by: L1 implementer
+- 2026-12-03 T7: with `coveredFrom` the heading, card bars and option name the whole year-ago period (Sep–Nov 2025, the period shifted 12 months on the client); the notice names the uncovered part ("Data from 1 Oct 2025: Sep 2025 is not compared", days when not the 1st); without `coveredFrom` the label comes from the response's `previousPeriod` — why: AC-5 names the whole baseline; `previousPeriod` is the cut window — by: L2 implementer
+- 2026-12-03 T9: "Compare with" sits after "Period"; the URL carries `compare=year` only; `previous`, unknown and array values mean previous; the request coerces anything but `year` to `previous` — by: L2 implementer
+- 2026-12-03 T7: new copy `LEAD_YEAR`/`FOOT_YEAR` ("against their own same period last year") and the Compare with tooltip, in `exchangeCopy.js` (added to L2's owned paths) — by: L2 implementer
+- 2026-12-03 T11: the Partly covered and Compare-with switch stories are `layout` (play) stories, not screenshots; header nav story on the exchange only, other personas pinned by `exchangeHeader` unit tests — by: L2 implementer
 
 ## Previous run (financial-report-redesign, phase B + S6)
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: spec approved as is, with A1–A8 — by: person

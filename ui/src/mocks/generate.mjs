@@ -10,7 +10,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHANGES_COMPARE_PREVIOUS, CHANGE_KIND_ORDER, DIMENSIONS as D, FILTERS, METRICS as M, REPORTS } from '../api/contract.js';
+import { CHANGES_COMPARE_PREVIOUS, CHANGES_COMPARE_YEAR, CHANGE_KIND_ORDER, DIMENSIONS as D, FILTERS, METRICS as M, REPORTS } from '../api/contract.js';
 import { FIXTURE_CASES } from './catalog.js';
 import { daysBetween, lastDay, lastFullMonths, resolvePeriod } from '../stores/periods.js';
 import * as R from '../stores/requests.js';
@@ -389,7 +389,7 @@ const changesRequest = (rng, extra = {}) => ({
 
 function addChanges(id, request, companies, cur, prev, previous) {
     const items = changesOf(companies, cur, prev);
-    const response = { previousPeriod: { ...previous, hasData: prev !== null }, counts: countsOf(items), items };
+    const response = { previousPeriod: { ...previous, hasData: prev !== null }, compare: request.compare, counts: countsOf(items), items };
     files.set(`${id}.json`, { report: REPORTS.COMPANY_CHANGES, actor: actorOf(id), request, response });
 }
 
@@ -401,6 +401,67 @@ addChanges('changes-empty', changesRequest(range, { manager: 4 }), ofManager(4),
     // Dec 2025–Feb 2026: the series starts in Dec 2025, so Sep–Nov 2025 has nothing to compare with.
     const early = { from: `${MONTHS[0]}-01`, to: lastDay(MONTHS[2]), compFrom: '2025-09-01', compTo: '2025-11-30' };
     addChanges('changes-no-previous', changesRequest(early), COMPANIES, [0, 1, 2], null, previousOf(early));
+}
+
+// What changed against the same period last year (spec 2026-12-03-what-changed-year-ago). The monthly series has no
+// 2025 month before December, so the year-ago figures are derived from `changes-all` with fixed ratios, and the
+// two windows are cut to the covered days (AC-7): the seed has data from 2025-10-01, so Oct–Nov 2026 is compared
+// with Oct–Nov 2025. The ratios are hand-set; the kind rules of the spec still hold (asserted below).
+{
+    const fixed = (v) => (v === null ? null : Math.round(v));
+    const scaled = (v, f) => (v === null ? null : fixed(v * f));
+    const CURRENT = 0.68;
+    const source = files.get('changes-all.json');
+    const items = source.response.items.map((it) => {
+        const n = { ...it };
+        for (const key of ['netProfit', 'bought', 'sold']) n[key] = scaled(it[key], CURRENT);
+        if (it.kind === 'stopped') {
+            n.lastDealOn = it.name.startsWith('Glide') ? '2025-10-31' : '2025-11-30';
+            n.netProfitPrevious = scaled(it.netProfitPrevious, 0.7);
+            n.boughtPrevious = scaled(it.boughtPrevious, 0.7);
+            n.soldPrevious = scaled(it.soldPrevious, 0.7);
+        } else if (it.kind === 'new') {
+            n.firstDealOn = it.firstDealOn.replace('2026-09', '2026-10');
+        } else if (it.kind === 'loss') {
+            n.netProfitPrevious = 900;
+            n.boughtPrevious = null;
+            n.soldPrevious = scaled(it.soldPrevious, 0.7);
+        } else {
+            for (const [key, before] of [['netProfit', 'netProfitPrevious'], ['bought', 'boughtPrevious'], ['sold', 'soldPrevious']]) {
+                if (it[key] === null) { n[before] = null; continue; }
+                const ratio = (it[key] ? it[before] / it[key] : 1) * (it.kind === 'grew' ? 0.97 : 1.04);
+                n[before] = fixed(n[key] * ratio);
+            }
+            n.netProfitPrevious = it.kind === 'grew'
+                ? Math.min(fixed(n.netProfit * 0.78), n.netProfit - 1100)
+                : Math.max(fixed(n.netProfit * 1.25), n.netProfit + 1100);
+        }
+        return n;
+    });
+    const change = (i) => i.netProfit - i.netProfitPrevious;
+    for (const i of items) {
+        if (i.kind === 'dropped' && !(change(i) <= -THRESHOLD.dollars && change(i) / i.netProfitPrevious <= -THRESHOLD.percent)) throw new Error(`year fixture: ${i.name} did not drop`);
+        if (i.kind === 'grew' && !(change(i) >= THRESHOLD.dollars && change(i) / i.netProfitPrevious >= THRESHOLD.percent)) throw new Error(`year fixture: ${i.name} did not grow`);
+    }
+    items.sort((a, b) => CHANGE_KIND_ORDER.indexOf(a.kind) - CHANGE_KIND_ORDER.indexOf(b.kind) || Math.abs(change(b)) - Math.abs(change(a)) || a.name.localeCompare(b.name));
+    files.set('changes-year.json', {
+        report: REPORTS.COMPANY_CHANGES, actor: actorOf('changes-year'),
+        request: { period: { from: range.from, to: range.to }, compare: CHANGES_COMPARE_YEAR },
+        response: {
+            previousPeriod: { from: '2025-10-01', to: '2025-11-30', hasData: true },
+            compare: CHANGES_COMPARE_YEAR, coveredFrom: '2025-10-01', counts: countsOf(items), items,
+        },
+    });
+    // Dec 2025–Feb 2026 against Dec 2024–Feb 2025: nothing a year earlier, so the same list as `changes-no-previous`.
+    const early = files.get('changes-no-previous.json');
+    files.set('changes-year-no-data.json', {
+        report: REPORTS.COMPANY_CHANGES, actor: actorOf('changes-year-no-data'),
+        request: { period: early.request.period, compare: CHANGES_COMPARE_YEAR },
+        response: {
+            previousPeriod: { from: '2024-12-01', to: '2025-02-28', hasData: false },
+            compare: CHANGES_COMPARE_YEAR, counts: early.response.counts, items: early.response.items,
+        },
+    });
 }
 
 // By period with the toggle and the manager filter (redesign AC-39). The Total ignores the loss-making filter,

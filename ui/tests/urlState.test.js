@@ -56,4 +56,19 @@ describe('AC-13 / what-changed AC-9: the screens\' parameters round trip through
         expect(parseChangesQuery({ kind: 'bogus' })).toEqual({ kind: 'all', query: {} });
         expect(exchangeLink({ company: 12, period: 'sep-nov-2026' })).toBe('/finance/financialreport/by-company?period=sep-nov-2026&company=12');
     });
+
+    it('year-ago AC-8: compare=year is in the URL, previous is not; an unknown value is previous; kind and manager stay', async () => {
+        const { changesStateToQuery, parseChangesQuery } = await import('../src/reports/exchange/urlState');
+        expect(changesStateToQuery({ kind: 'grew', managerId: 2, compare: 'year' })).toEqual({ compare: 'year', kind: 'grew', manager: '2' });
+        expect(changesStateToQuery({ compare: 'previous' })).toEqual({});
+        expect(parseChangesQuery({ compare: 'year', kind: 'grew', manager: '2' })).toEqual({ kind: 'grew', query: { managerId: 2, compare: 'year' } });
+        expect(parseChangesQuery({ compare: 'week' })).toEqual({ kind: 'all', query: {} });
+        expect(parseChangesQuery({ compare: ['year', 'previous'] }).query.compare).toBe('year');
+        expect(parseChangesQuery({ compare: 'previous' }).query).toEqual({});
+    });
+
+    it('year-ago AC-9, AC-10: "Open in the report" carries no compare', async () => {
+        const { exchangeLink } = await import('../src/reports/exchange/urlState');
+        expect(exchangeLink({ company: 12, period: 'sep-nov-2026', managerId: 1, compare: 'year' })).toBe('/finance/financialreport/by-company?period=sep-nov-2026&manager=1&company=12');
+    });
 });

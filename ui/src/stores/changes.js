@@ -1,10 +1,10 @@
 // What changed (spec 2026-12-03-what-changed): request → `company-changes` response → cards. The sentence on each
 // card is built here from the item's fields (the API returns no copy); every number in it is a field of the
 // response, the one arithmetic is a difference and a percent change between two returned values.
-import { CHANGE_KIND_ORDER, CHANGES_COMPARE_PREVIOUS, REPORTS } from '../api/contract.js';
+import { CHANGE_KIND_ORDER, CHANGES_COMPARE_PREVIOUS, CHANGES_COMPARE_YEAR, REPORTS } from '../api/contract.js';
 import { compactMoney } from './format.js';
 import { delta, num } from './mapping.js';
-import { currentMonth, monthLabel, periodOptions, resolvePeriod } from './periods.js';
+import { addMonths, currentMonth, monthLabel, periodOptions, rangeLabel, resolvePeriod } from './periods.js';
 import { MANAGERS } from './exchange.js';
 
 const MINUS = '−';
@@ -16,18 +16,18 @@ const KIND = Object.freeze({
     grew: { label: 'Grew', title: '▲ Net profit grew', bad: false },
 });
 
-/** Filters of the screen: the period key, the account manager and the kind shown ('all' or a kind). */
+/** Filters of the screen: the period key, the baseline, the account manager and the kind shown ('all' or a kind). */
 export function changesFilters(today, overrides = {}) {
     const [first] = periodOptions(today);
     const set = Object.fromEntries(Object.entries(overrides).filter(([, v]) => v !== undefined));
-    return { period: first.value, managerId: null, kind: 'all', ...set, options: { periods: periodOptions(today), managers: MANAGERS } };
+    return { period: first.value, compare: CHANGES_COMPARE_PREVIOUS, managerId: null, kind: 'all', ...set, options: { periods: periodOptions(today), managers: MANAGERS } };
 }
 
 /** @returns {import('../api/contract.js').CompanyChangesRequest} */
-export function changesRequest(range, { managerId = null, kind = 'all' } = {}) {
+export function changesRequest(range, { managerId = null, kind = 'all', compare = CHANGES_COMPARE_PREVIOUS } = {}) {
     return {
         period: { from: range.from, to: range.to },
-        compare: CHANGES_COMPARE_PREVIOUS,
+        compare: compare === CHANGES_COMPARE_YEAR ? CHANGES_COMPARE_YEAR : CHANGES_COMPARE_PREVIOUS,
         ...(managerId !== null ? { manager: managerId } : {}),
         ...(kind !== 'all' ? { kind } : {}),
     };
@@ -104,13 +104,42 @@ export function cardOf(raw, previousLabel) {
     };
 }
 
+const isYear = (compare) => compare === CHANGES_COMPARE_YEAR;
+const monthsOf = (period) => rangeLabel(period.from.slice(0, 7), period.to.slice(0, 7));
+
+/** The label of the baseline before any answer: the client only formats dates here. */
+const clientLabel = (range, compare) => (isYear(compare) ? range.yearLabel : range.previousLabel);
+
+/** Options of "Compare with"; the chosen one is named by the answer when there is one (`active`). */
+export function compareOptions(range, compare, active = null) {
+    const label = (value) => (active && value === compare ? active : clientLabel(range, value));
+    return [
+        { value: CHANGES_COMPARE_PREVIOUS, label: `Previous period (${label(CHANGES_COMPARE_PREVIOUS)})` },
+        { value: CHANGES_COMPARE_YEAR, label: `Same period last year (${label(CHANGES_COMPARE_YEAR)})` },
+    ];
+}
+
+const dayBefore = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+
+/** "Data from 1 Oct 2025: Sep 2025 is not compared" (year-ago spec AC-7), or null. */
+function partialNotice(range, coveredFrom) {
+    if (!coveredFrom || coveredFrom <= range.yearFrom) return null;
+    const missing = coveredFrom.endsWith('-01')
+        ? rangeLabel(range.yearFrom.slice(0, 7), addMonths(coveredFrom.slice(0, 7), -1))
+        : `${dayLabel(range.yearFrom)} – ${dayLabel(dayBefore(coveredFrom))}`;
+    return `Data from ${dayLabel(coveredFrom)}: ${missing} is not compared`;
+}
+
 export function changesSkeleton(today, filters, status) {
     const range = resolvePeriod(filters.period, today);
     return {
         status: { periodLabel: range.label, ...status },
         periodLabel: range.label,
-        previousLabel: range.previousLabel,
+        previousLabel: clientLabel(range, filters.compare),
+        compare: isYear(filters.compare) ? CHANGES_COMPARE_YEAR : CHANGES_COMPARE_PREVIOUS,
+        compareOptions: compareOptions(range, filters.compare),
         hasPrevious: true,
+        partialNotice: null,
         kinds: [], cards: [], nothingMoved: false, filters,
     };
 }
@@ -125,14 +154,21 @@ export async function loadCompanyChanges(client, { today, filters }) {
         { value: 'all', label: 'All', count: all },
         ...CHANGE_KIND_ORDER.map((kind) => ({ value: kind, label: KIND[kind].label, count: counts[kind] || 0 })),
     ];
+    // The baseline is the response's (AC-5); when it is only partly covered the cards cover the compared days, the
+    // heading keeps the whole baseline period, which is the year-ago label (AC-7).
+    const compare = isYear(page.compare || filters.compare) ? CHANGES_COMPARE_YEAR : CHANGES_COMPARE_PREVIOUS;
+    const previousLabel = page.coveredFrom || !page.previousPeriod ? clientLabel(range, compare) : monthsOf(page.previousPeriod);
     return {
         status: { state: 'ready', periodLabel: range.label },
         periodLabel: range.label,
-        previousLabel: range.previousLabel,
+        previousLabel,
+        compare,
+        compareOptions: compareOptions(range, compare, previousLabel),
+        partialNotice: partialNotice(range, page.coveredFrom),
         hasPrevious: Boolean(page.previousPeriod && page.previousPeriod.hasData),
         partialMonth: range.to.slice(0, 7) === currentMonth(today),
         kinds,
-        cards: page.items.map((item) => cardOf(item, range.previousLabel)),
+        cards: page.items.map((item) => cardOf(item, previousLabel)),
         nothingMoved: all === 0,
         filters,
     };

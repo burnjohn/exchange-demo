@@ -82,6 +82,84 @@ export const NoPreviousPeriod = {
     },
 };
 
+// Against the same period last year (year-ago spec). The seed has 14 months, so Sep–Nov 2025 is covered from 1 Oct.
+const yearReady = (canvasElement) => waitFor(() => expect(canvasElement).toHaveTextContent('What changed vs Sep–Nov 2025'), { timeout: 4000 });
+
+export const YearAgo = {
+    name: 'Year ago · AC-1, AC-5',
+    tags: ['screen'],
+    args: { query: { compare: 'year' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await yearReady(canvasElement);
+        await expect(canvas.getByRole('combobox', { name: 'Compare with' })).toHaveTextContent('Same period last year (Sep–Nov 2025)');
+        await expect(canvasElement).toHaveTextContent('against their own same period last year');
+        const [first] = await cards(canvasElement);
+        await expect(first).toHaveTextContent('Sep–Nov 2025');
+    },
+};
+
+export const YearAgoSwitch = {
+    name: 'Compare with: both baselines are offered and the choice reloads the list · AC-1',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await ready(canvasElement);
+        const select = canvas.getByRole('combobox', { name: 'Compare with' });
+        await expect(select).toHaveTextContent('Previous period (Jun–Aug 2026)');
+        await userEvent.click(select);
+        await expect(canvas.getByRole('option', { name: 'Previous period (Jun–Aug 2026)' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('option', { name: 'Same period last year (Sep–Nov 2025)' }));
+        await yearReady(canvasElement);
+    },
+};
+
+export const YearAgoPartlyCovered = {
+    name: 'Year ago, partly covered · AC-7',
+    tags: ['layout'],
+    args: { query: { compare: 'year' } },
+    play: async ({ canvasElement }) => {
+        await yearReady(canvasElement);
+        await waitFor(() => expect(canvasElement.querySelector('[data-test="partial-baseline"]')).toHaveTextContent('Data from 1 Oct 2025: Sep 2025 is not compared'), { timeout: 4000 });
+    },
+};
+
+export const YearAgoNoData = {
+    name: 'Year ago, no data · AC-6',
+    tags: ['screen'],
+    args: { query: { compare: 'year' } },
+    parameters: { scenario: 'no-data' },
+    play: async ({ canvasElement }) => {
+        await waitFor(() => expect(canvasElement.querySelector('[data-test="no-previous"]')).toHaveTextContent('No data for Sep–Nov 2025 to compare with. Only new and loss-making companies are listed.'), { timeout: 4000 });
+        await expect(canvasElement.querySelector('[data-test="partial-baseline"]')).toBeNull();
+    },
+};
+
+export const OpenInReportYearAgo = {
+    name: 'Open in the report, year ago · AC-9',
+    tags: ['layout'],
+    args: { query: { compare: 'year' } },
+    play: async ({ canvasElement }) => {
+        await yearReady(canvasElement);
+        const link = within((await cards(canvasElement))[0]).getByRole('link', { name: /^Open in the report/ });
+        // The report opens on the current period, whatever the baseline: no `compare` in the link.
+        await expect(link.getAttribute('href')).toMatch(/^\/finance\/financialreport\/by-company\?company=\d+$/);
+    },
+};
+
+export const HeaderNav = {
+    name: 'Header nav · AC-11',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        await ready(canvasElement);
+        const nav = within(canvasElement).getByRole('navigation', { name: 'Reports' });
+        const links = within(nav).getAllByRole('link');
+        await expect(links.slice(0, 2).map((l) => l.textContent.trim())).toEqual(['Financial report', 'What changed']);
+        await expect(within(nav).getByRole('link', { name: 'What changed' })).toHaveAttribute('aria-current', 'page');
+        await expect(within(nav).getByRole('link', { name: 'Financial report' })).not.toHaveAttribute('aria-current');
+    },
+};
+
 export const Loading = {
     name: 'Loading skeleton · AC-3',
     tags: ['screen'],

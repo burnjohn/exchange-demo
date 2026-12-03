@@ -155,6 +155,21 @@ describe('mock transport: What changed and the week, filter and both-sided rules
         await expect(createMockTransport({ scenario: 'error' }).run('company-changes', changes.request, EXCHANGE)).rejects.toMatchObject({ status: 500 });
     });
 
+    it('year-ago spec: compare=year is answered from the year fixtures; the scenarios drop coveredFrom when nothing is covered', async () => {
+        const year = fixture('changes-year');
+        const page = await t.run('company-changes', year.request, EXCHANGE);
+        expect(page).toMatchObject({ compare: 'year', coveredFrom: '2025-10-01' });
+        const dropped = await t.run('company-changes', { ...year.request, kind: 'dropped' }, EXCHANGE);
+        expect(dropped.items.every((i) => i.kind === 'dropped')).toBe(true);
+        expect(dropped.counts).toEqual(year.response.counts);
+        const none = await createMockTransport({ scenario: 'no-data' }).run('company-changes', year.request, EXCHANGE);
+        expect(none.previousPeriod.hasData).toBe(false);
+        expect(none).not.toHaveProperty('coveredFrom');
+        const noData = await t.run('company-changes', fixture('changes-year-no-data').request, EXCHANGE);
+        expect(noData.previousPeriod.hasData).toBe(false);
+        await expect(t.run('company-changes', { ...year.request, compare: 'previous' }, EXCHANGE)).resolves.toMatchObject({ compare: 'previous' });
+    });
+
     it('the loss-making filter leaves a Total as it is and filters a company list', async () => {
         const totals = fixture('exchange-by-period-month', 2);
         const filter = [{ name: 'netProfit', operator: '>', value: 0 }];

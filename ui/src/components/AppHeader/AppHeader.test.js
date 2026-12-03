@@ -37,6 +37,20 @@ describe('AppHeader', () => {
         expect(links.at(1).attributes('aria-current')).toBeUndefined();
     });
 
+    it('year-ago AC-11: the exchange nav keeps its order and marks What changed as the current page', () => {
+        const w = header({
+            persona: 'exchange',
+            personaLabel: 'Exchange',
+            nav: [
+                { label: 'Financial report', to: '/a', current: false },
+                { label: 'What changed', to: '/w', current: true },
+                { label: 'ARPC', to: '/b', current: false },
+            ],
+        });
+        expect(w.findAll('nav a').wrappers.map((a) => a.text())).toEqual(['Financial report', 'What changed', 'ARPC']);
+        expect(w.findAll('nav a[aria-current="page"]').wrappers.map((a) => a.text())).toEqual(['What changed']);
+    });
+
     it('routed links emit navigate instead of loading a page', async () => {
         const w = header({ persona: 'buyer', personaLabel: 'Buyer', company: 'Apex Demand', routed: true, nav: [{ label: 'My purchases', to: '/me/purchases', current: true }] });
         await w.find('nav a').trigger('click');

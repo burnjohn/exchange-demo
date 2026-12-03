@@ -5,7 +5,7 @@
 import { MANAGERS } from '../../stores/exchange.js';
 import { periodOptions } from '../../stores/periods.js';
 import { PERIOD_METRICS } from '../../stores/requests.js';
-import { CHANGE_KIND_ORDER } from '../../api/contract.js';
+import { CHANGE_KIND_ORDER, CHANGES_COMPARE_YEAR } from '../../api/contract.js';
 
 export const EXCHANGE_PATH = '/finance/financialreport/by-company';
 export const CHANGES_PATH = '/finance/financialreport/what-changed';
@@ -51,18 +51,20 @@ export function exchangeStateToQuery({ mode = 'totals', selected = null, ...stat
 /** Keeps a period key only when the screen offers it for `today`. */
 export const validPeriod = (period, today) => (period && periodOptions(today).some((o) => o.value === period) ? period : undefined);
 
-/** @returns {{ kind: string, query: { period?: string, managerId?: number } }} props of WhatChanged */
+/** @returns {{ kind: string, query: { period?: string, managerId?: number, compare?: 'year' } }} props of WhatChanged */
 export function parseChangesQuery(raw = {}) {
     const query = {};
     const period = one(raw.period);
     if (typeof period === 'string' && period) query.period = period;
     const managerId = managerOf(raw.manager);
     if (managerId !== null) query.managerId = managerId;
+    if (one(raw.compare) === CHANGES_COMPARE_YEAR) query.compare = CHANGES_COMPARE_YEAR; // anything else is "previous"
     return { kind: CHANGE_KIND_ORDER.includes(one(raw.kind)) ? one(raw.kind) : 'all', query };
 }
 
-export function changesStateToQuery({ kind = 'all', period, managerId } = {}) {
+export function changesStateToQuery({ kind = 'all', period, managerId, compare } = {}) {
     const out = {};
+    if (compare === CHANGES_COMPARE_YEAR) out.compare = CHANGES_COMPARE_YEAR;
     if (kind !== 'all') out.kind = kind;
     if (period) out.period = period;
     if (managerId !== undefined && managerId !== null) out.manager = String(managerId);

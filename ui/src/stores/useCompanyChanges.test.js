@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createReportClient } from '../api/reportClient.js';
 import { createMockTransport } from '../mocks/mockTransport.js';
-import { cardOf, changesFilters, changesRequest, loadCompanyChanges, sentenceOf } from './changes.js';
+import { cardOf, changesFilters, changesRequest, changesSkeleton, compareOptions, loadCompanyChanges, sentenceOf } from './changes.js';
 import { resolvePeriod } from './periods.js';
 
 const today = '2026-12-02';
@@ -91,5 +91,50 @@ describe('the sentence of a card is built from the item\'s fields', () => {
         expect(loss).toMatchObject({ previousWidth: 100, currentWidth: 33.3, loss: true, currentValue: '−$600', bad: true, deltaText: '−$2.4K (▼ 133.3%) vs Jun–Aug 2026' });
         expect(cardOf({ ...base, kind: 'new', netProfit: 11900 }, prev)).toMatchObject({ previousValue: '—', deltaText: 'New: nothing to compare with', bad: false });
         expect(cardOf({ ...base, kind: 'stopped', netProfitPrevious: 8400 }, prev)).toMatchObject({ currentValue: 'No deals', deltaText: '−$8.4K vs Jun–Aug 2026' });
+    });
+});
+
+describe('year-ago spec: the baseline of the comparison', () => {
+    const range = resolvePeriod('sep-nov-2026', today);
+
+    it('AC-1: the options name both baselines before any answer; Previous period is the default', () => {
+        expect(filters().compare).toBe('previous');
+        expect(compareOptions(range, 'previous')).toEqual([
+            { value: 'previous', label: 'Previous period (Jun–Aug 2026)' },
+            { value: 'year', label: 'Same period last year (Sep–Nov 2025)' },
+        ]);
+        const skeleton = changesSkeleton(today, filters({ compare: 'year' }), { state: 'loading' });
+        expect(skeleton.compareOptions.map((o) => o.label)).toEqual(['Previous period (Jun–Aug 2026)', 'Same period last year (Sep–Nov 2025)']);
+        expect(skeleton.previousLabel).toBe('Sep–Nov 2025');
+    });
+
+    it('AC-2: the request carries compare=year; anything else is previous', () => {
+        expect(changesRequest(range, { compare: 'year' })).toEqual({ period: { from: '2026-09-01', to: '2026-11-30' }, compare: 'year' });
+        expect(changesRequest(range, { compare: 'week' }).compare).toBe('previous');
+    });
+
+    it('AC-5, AC-7: partly covered baseline: heading and cards name the whole baseline, the notice says what is not compared', async () => {
+        const vm = await load({ compare: 'year' });
+        expect(vm.compare).toBe('year');
+        expect(vm.previousLabel).toBe('Sep–Nov 2025');
+        expect(vm.hasPrevious).toBe(true);
+        expect(vm.partialNotice).toBe('Data from 1 Oct 2025: Sep 2025 is not compared');
+        expect(vm.compareOptions[1].label).toBe('Same period last year (Sep–Nov 2025)');
+        expect(vm.cards.map((c) => c.kind)).toContain('grew');
+        expect(vm.cards[0].deltaText).toContain('vs Sep–Nov 2025');
+    });
+
+    it('the previous baseline has no partial notice', async () => {
+        const vm = await load();
+        expect(vm.partialNotice).toBeNull();
+        expect(vm.compare).toBe('previous');
+        expect(vm.compareOptions[0].label).toBe('Previous period (Jun–Aug 2026)');
+    });
+
+    it('AC-6: no data a year ago: the baseline is named, only New and Turned loss-making are listed', async () => {
+        const none = await load({ compare: 'year' }, 'no-data');
+        expect(none.hasPrevious).toBe(false);
+        expect(none.partialNotice).toBeNull();
+        expect(none.cards).toEqual([]);
     });
 });

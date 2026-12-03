@@ -77,7 +77,7 @@ export function periodOptions(today) {
 /**
  * Resolves a period key into the selected range and the comparison range of the same length.
  * @returns {{ key: string, months: string[], from: string, to: string, compFrom: string, compTo: string,
- *   label: string, previousLabel: string }}
+ *   yearFrom: string, yearTo: string, label: string, previousLabel: string, yearLabel: string }}
  */
 export function resolvePeriod(key, today) {
     let months;
@@ -96,7 +96,11 @@ export function resolvePeriod(key, today) {
         to: lastDay(last),
         compFrom: `${prevFirst}-01`,
         compTo: lastDay(prevLast),
+        yearFrom: `${addMonths(first, -12)}-01`,
+        yearTo: lastDay(addMonths(last, -12)),
         label: rangeLabel(first, last),
         previousLabel: rangeLabel(prevFirst, prevLast),
+        // Only the label of "Same period last year (…)" before a request; the baseline of an answer comes from the response.
+        yearLabel: rangeLabel(addMonths(first, -12), addMonths(last, -12)),
     };
 }

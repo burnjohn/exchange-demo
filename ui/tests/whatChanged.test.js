@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { fixedClock, provideActor } from '../src/access/actor.js';
 import { provideTransport } from '../src/api/reportClient.js';
 import { createMockTransport } from '../src/mocks/mockTransport.js';
+import SelectField from '../src/components/SelectField/SelectField.vue';
 import WhatChanged from '../src/reports/exchange/WhatChanged.vue';
+import { exchangeHeader } from '../src/reports/screenHeader.js';
 
 const flush = async () => { for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0)); };
 const EXCHANGE = { persona: 'exchange', company: null };
@@ -64,5 +66,55 @@ describe('WhatChanged', () => {
         const w = await open({}, { actor: { persona: 'buyer', company: { id: 1, name: 'Apex Demand' } } });
         expect(w.text()).toContain('This report is not available for Buyer · Apex Demand.');
         expect(w.find('[data-test="change-card"]').exists()).toBe(false);
+    });
+
+    it('year-ago AC-1: "Compare with" offers both baselines with their months, Previous period is the default', async () => {
+        const w = await open();
+        const field = w.findAll('.field').wrappers.find((f) => f.text().includes('Compare with'));
+        expect(field).toBeTruthy();
+        expect(field.text()).toContain('Previous period (Jun–Aug 2026)');
+        const select = w.findAllComponents(SelectField).wrappers.find((c) => c.props('label') === 'Compare with');
+        expect(select.props('tip')).toBeTruthy();
+        expect(select.props('options').map((o) => o.label)).toEqual(['Previous period (Jun–Aug 2026)', 'Same period last year (Sep–Nov 2025)']);
+    });
+
+    it('year-ago AC-1, AC-5, AC-7, AC-8: switching the baseline reloads, names Sep–Nov 2025, says what is not compared and goes to the URL; kind and manager stay', async () => {
+        const w = await open({ kind: 'dropped' });
+        const select = w.findAllComponents(SelectField).wrappers.find((c) => c.props('label') === 'Compare with');
+        select.vm.$emit('change', 'year');
+        await flush();
+        const screen = w.findComponent(WhatChanged);
+        expect(screen.emitted('sync-query').at(-1)[0]).toEqual({ compare: 'year', kind: 'dropped' });
+        expect(w.text()).toContain('What changed vs Sep–Nov 2025');
+        expect(w.text()).toContain('against their own same period last year');
+        expect(w.find('[data-test="partial-baseline"]').text()).toBe('Data from 1 Oct 2025: Sep 2025 is not compared');
+        expect(w.find('[data-test="no-previous"]').exists()).toBe(false);
+        expect(w.findAll('[data-test="change-card"]').length).toBeGreaterThan(0);
+        // AC-9: the link to the report never carries the baseline
+        const links = w.findAll('[data-test="open"]').wrappers.map((l) => l.attributes('href'));
+        expect(links.every((href) => /^\/finance\/financialreport\/by-company\?company=\d+$/.test(href))).toBe(true);
+    });
+
+    it('year-ago AC-8: opening compare=year reproduces the screen', async () => {
+        const w = await open({ query: { compare: 'year' } });
+        expect(w.text()).toContain('What changed vs Sep–Nov 2025');
+        expect(w.find('[data-test="partial-baseline"]').exists()).toBe(true);
+    });
+
+    it('year-ago AC-6: no data a year ago says so; no partial notice', async () => {
+        const w = await open({ query: { compare: 'year' } }, { scenario: 'no-data' });
+        expect(w.find('[data-test="no-previous"]').text()).toContain('No data for Sep–Nov 2025 to compare with.');
+        expect(w.find('[data-test="partial-baseline"]').exists()).toBe(false);
+    });
+
+    it('year-ago AC-11: the exchange nav lists What changed after Financial report, current on that screen; cabinets do not get it', () => {
+        const labels = (header) => header.nav.map((n) => n.label);
+        const nav = exchangeHeader(EXCHANGE, 'changes');
+        expect(labels(nav).slice(0, 2)).toEqual(['Financial report', 'What changed']);
+        expect(nav.nav.filter((n) => n.current).map((n) => n.label)).toEqual(['What changed']);
+        expect(exchangeHeader(EXCHANGE, 'report').nav.filter((n) => n.current).map((n) => n.label)).toEqual(['Financial report']);
+        for (const persona of ['buyer', 'seller', 'both']) {
+            expect(labels(exchangeHeader({ persona, company: { id: 1, name: 'X' } }, 'changes'))).not.toContain('What changed');
+        }
     });
 });

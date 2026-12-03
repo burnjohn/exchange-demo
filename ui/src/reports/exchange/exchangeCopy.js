@@ -61,6 +61,9 @@ export const SHARE_HIDDEN_NOTE = 'The total counts the companies in the table. L
 export const CHANGES_COPY = Object.freeze({
     LEAD: 'Companies whose net profit moved by 3% and $1K or more against their own previous period, plus new, stopped and loss-making companies. Most urgent first.',
     FOOT: 'Each company is compared with itself, never with the average. Bars in a card share one scale. A partial month is compared with the same days of the previous period. Exchange only: buyer and seller cabinets never show this list.',
+    /** The same two texts when the baseline is the same period last year (year-ago spec AC-5). */
+    LEAD_YEAR: 'Companies whose net profit moved by 3% and $1K or more against their own same period last year, plus new, stopped and loss-making companies. Most urgent first.',
+    FOOT_YEAR: 'Each company is compared with itself, never with the average. Bars in a card share one scale. A partial month is compared with the same days of the same period last year. Exchange only: buyer and seller cabinets never show this list.',
     /** The message of an empty list (AC-12 for All, a kind-specific one when only that kind is empty). */
     nothing: (model, kind) => {
         if (!model.hasPrevious && kind === 'all') return `No data for ${model.previousLabel} to compare with. No new or loss-making companies either.`;

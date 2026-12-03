@@ -22,18 +22,19 @@ Format:
 - [x] T1 (narrow checks green: vitest tests/contract, ui-tests contract 84 passed; verify.sh --scope ui not OK, see hand-off) OpenAPI `compare: previous|year`, `compare` echo, `coveredFrom`; api-contract.md; contract.js — AC-2, AC-6, AC-7, AC-8 — check: docker compose exec -T ui npx vitest run tests/contract
 - [x] T2 (narrow checks green) Fixtures `changes-year`, `changes-year-no-data`, `compare` in `changes-*`; catalog — AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/fixtures tests/contract && docker compose run --rm ui-tests contract
 ### L1 backend
-- [ ] T3 Domain `YearAgoPeriod` + cut to covered days — AC-3, AC-4, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=YearAgoPeriodTest
-- [ ] T4 Request `compare` previous|year, 403 for buyer/seller — AC-8, AC-12 — check: docker compose exec -T backend php artisan test --compact --filter='ReportRequestValidationTest|CompanyChangesAccessTest'
-- [ ] T5 `RunCompanyChanges` year baseline, coverage, echo — AC-2, AC-3, AC-6, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=CompanyChanges
-- [ ] T6 OpenApiResponseTest year case; golden `company-changes-year`; `company-changes` +1 line — AC-2, AC-7 — check: docker compose exec -T backend php artisan test --compact --testsuite=Golden && scripts/verify.sh --scope backend
+- [x] T3 Domain `YearAgoPeriod` + cut to covered days — AC-3, AC-4, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=YearAgoPeriodTest — VERIFY OK scope=backend full=0
+- [x] T4 Request `compare` previous|year, 403 for buyer/seller — AC-8, AC-12 — check: docker compose exec -T backend php artisan test --compact --filter='ReportRequestValidationTest|CompanyChangesAccessTest' — VERIFY OK scope=backend full=0
+- [x] T5 `RunCompanyChanges` year baseline, coverage, echo — AC-2, AC-3, AC-6, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=CompanyChanges — VERIFY OK scope=backend full=0
+- [x] T6 OpenApiResponseTest year case; golden `company-changes-year`; `company-changes` +1 line — AC-2, AC-7 — check: docker compose exec -T backend php artisan test --compact --testsuite=Golden && scripts/verify.sh --scope backend — VERIFY OK scope=backend full=0
 ### L2 frontend
-- [ ] T7 View model: compare filter, option labels, baseline copy, notices — AC-1, AC-2, AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js src/stores
-- [ ] T8 URL state `compare=year`, fallback; links without compare — AC-8, AC-9, AC-10 — check: docker compose exec -T ui npx vitest run tests/urlState.test.js
-- [ ] T9 Screen: "Compare with" SelectField, reload, URL — AC-1, AC-8 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js
-- [ ] T10 Header nav "What changed" (exchange only) — AC-11 — check: docker compose exec -T ui npx vitest run src/components/AppHeader tests/whatChanged.test.js
-- [ ] T11 Mock transport + stories (· AC-1, AC-5, AC-6, AC-7, AC-9, AC-11) — check: make storybook-build && docker compose run --rm ui-tests stories && docker compose run --rm -e TRACE_STRICT=1 ui-tests trace
-- [ ] T13 generate.mjs produces changes-year* (L0 hand-wrote them) — AC-6, AC-7 — check: docker compose exec -T ui node src/mocks/generate.mjs && docker compose exec -T ui npx vitest run tests/fixtures tests/contract
-- [ ] T12 Screenshot baselines inside ui-tests — AC-5, AC-11 — check: scripts/verify.sh --scope ui
+- [x] T7 (vitest 748 passed; stories: only the 3 pre-existing failures; verify.sh --scope ui = VERIFY FAILED: ui-tests stories (exit 1), same 3 tests as L0) View model: compare filter, option labels, baseline copy, notices — AC-1, AC-2, AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js src/stores
+- [x] T8 (narrow checks green) URL state `compare=year`, fallback; links without compare — AC-8, AC-9, AC-10 — check: docker compose exec -T ui npx vitest run tests/urlState.test.js
+- [x] T9 (narrow checks green) Screen: "Compare with" SelectField, reload, URL — AC-1, AC-8 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js
+- [x] T10 (narrow checks green) Header nav "What changed" (exchange only) — AC-11 — check: docker compose exec -T ui npx vitest run src/components/AppHeader tests/whatChanged.test.js
+- [x] T11 (narrow checks green) Mock transport + stories (· AC-1, AC-5, AC-6, AC-7, AC-9, AC-11) — check: make storybook-build && docker compose run --rm ui-tests stories && docker compose run --rm -e TRACE_STRICT=1 ui-tests trace
+- [x] T13 (narrow checks green) generate.mjs produces changes-year* (L0 hand-wrote them) — AC-6, AC-7 — check: docker compose exec -T ui node src/mocks/generate.mjs && docker compose exec -T ui npx vitest run tests/fixtures tests/contract
+- [ ] T12 (PNGs rewritten in ui-tests for exchange screens; see hand-off) Screenshot baselines inside ui-tests — AC-5, AC-11 — check: scripts/verify.sh --scope ui
+- Hand-off 2026-12-03 (L2): done T7-T11, T13; T12 baselines rewritten for the exchange screens and the 6 new What changed PNGs (year-ago, year-ago-no-data); not VERIFY OK because the stories stage has 3 pre-existing failures; blocked: no; watch out: the cabinet (buyer/seller/both) screenshots at HEAD fail in this container (content 10px taller than the baseline, native selects in the filter row), unrelated to L2, I left them at HEAD; screens --update would rewrite them
 
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend

@@ -78,10 +78,14 @@ function findChanges(candidates, request) {
     return base ? { ...clone(base.response), items: base.response.items.filter((item) => item.kind === kind) } : null;
 }
 
-/** `company-changes` answered for the scenarios: nothing listed; `no-data` also has no previous period. */
-function emptyChanges(response, hasData) {
+/** `company-changes` answered for the scenarios: nothing listed; `no-data` also has no baseline period (and so no `coveredFrom`). */
+function emptyChanges(response, hasData, request) {
     const counts = Object.fromEntries(Object.keys(response.counts).map((kind) => [kind, 0]));
-    return { ...response, previousPeriod: { ...response.previousPeriod, hasData }, counts, items: [] };
+    const { coveredFrom, ...rest } = response; // no data at all: no covered days either
+    const previousPeriod = { ...response.previousPeriod, hasData };
+    // A baseline without data is the whole year-ago period, not the covered days of the fixture.
+    if (!hasData && response.compare === 'year') previousPeriod.from = `${Number(request.period.from.slice(0, 4)) - 1}${request.period.from.slice(4)}`;
+    return { ...(hasData ? response : rest), previousPeriod, counts, items: [] };
 }
 
 function find(fixtures, name, request, actor) {
@@ -132,8 +136,8 @@ export function createMockTransport({ scenario = 'ready', fixtures = FIXTURES } 
                 return Promise.reject({ status: 404, body: { message: `No fixture for ${name} as ${actor.cabinet || actor.persona}${actor.company ? ` ${actor.company.id}` : ''}: ${JSON.stringify(canonical(request))}` } });
             }
             if (name === REPORTS.COMPANY_CHANGES) {
-                if (scenario === 'no-data') return Promise.resolve(emptyChanges(response, false));
-                return Promise.resolve(scenario === 'empty' ? emptyChanges(response, response.previousPeriod.hasData) : response);
+                if (scenario === 'no-data') return Promise.resolve(emptyChanges(response, false, request));
+                return Promise.resolve(scenario === 'empty' ? emptyChanges(response, response.previousPeriod.hasData, request) : response);
             }
             if (scenario === 'no-data') return Promise.resolve(withRows(response, []));
             const periods = [DIMENSIONS.DATE_MONTH, DIMENSIONS.DATE_WEEK, DIMENSIONS.DATE];
