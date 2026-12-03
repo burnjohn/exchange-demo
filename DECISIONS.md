@@ -33,6 +33,10 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 
 - 2026-12-03 L3a (implementer): compact money always in K with grouping ($1,312.9K), as the canvas; first-period sentence from the Seller canvas, not the shorter §6 copy; forbidden link target is a prop of the screen — by: orchestrator (accepted; design review in the PR)
 
+- 2026-12-03 L0 contract: `CompanyRow.net` is present for one-sided companies (missing side = 0), as the canvas and the fixtures already do; only the comment said null — by: orchestrator
+- 2026-12-03 L3b (implementer): chart months are HTML flex buttons, not SVG rects — why: real controls for AC-35; "SVG" in the plan meant "no network chart library" — by: orchestrator (accepted)
+- 2026-12-03 L3b (implementer): canvas deviations for AA — missing side in secondary ink (canvas #8A90A2 fails AA), visible grey-zero legend swatch, shading via color-mix() on tokens — by: orchestrator (accepted; design review in the PR)
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
