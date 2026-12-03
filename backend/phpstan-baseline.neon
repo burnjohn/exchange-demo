@@ -1,6 +1,12 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Offset ''day'' on array\{day\: string, baseline\: array\{from\: string, to\: string\}, metric\: string, threshold\: float, items\: list\<array\<string, mixed\>\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Application/Insights/ExportAnomalies.php
+
+		-
 			message: '#^Call to an undefined method Tinderbox\\Clickhouse\\Client\:\:select\(\)\.$#'
 			identifier: method.notFound
 			count: 1

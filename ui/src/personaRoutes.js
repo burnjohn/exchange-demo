@@ -6,6 +6,7 @@ import { reports } from '@/reports';
 export const PATHS = Object.freeze({
     EXCHANGE: '/finance/financialreport/by-company',
     CHANGES: '/finance/financialreport/what-changed',
+    ANOMALIES: '/finance/insights/anomalies',
     BOTH: '/cabinet',
     BUYER: '/cabinet/purchases',
     SELLER: '/cabinet/sales',
@@ -29,7 +30,7 @@ export function redirectFor(path, actor) {
     const home = homePath(actor);
     const cabinet = Object.values(PATHS).filter((p) => p.startsWith('/cabinet'));
     if (cabinet.includes(path)) return CABINET_PATHS[actor.persona].includes(path) ? null : home;
-    if (path === PATHS.EXCHANGE || path === PATHS.CHANGES) return null;
+    if (path === PATHS.EXCHANGE || path === PATHS.CHANGES || path === PATHS.ANOMALIES) return null;
     if (OLD_REPORT_PATHS.includes(path)) return actor.persona === 'exchange' ? null : home;
     return path === home ? null : home; // '/' and unknown paths
 }

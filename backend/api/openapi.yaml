@@ -25,6 +25,8 @@ tags:
     description: Lists for filter controls
   - name: companies
     description: Company identity, links and suggestions
+  - name: insights
+    description: Anomalies against a company's own baseline, and their acknowledgements
 security:
   - persona: []
 paths:
@@ -326,6 +328,127 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/LinkSuggestion'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /insights/anomalies:
+    post:
+      tags: [insights]
+      operationId: detectAnomalies
+      summary: Companies whose figure on a day is far from their own 28-day baseline
+      description: |
+        Spec 2026-12-03-anomaly-insights. The exchange sees every company and any of the three metrics; a seller
+        only its own supply account and `sspSpend`, a buyer only its own demand account and `dspSpend` (else 422).
+        `companyId` is an exchange-only filter (422 for a buyer or seller).
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnomaliesRequest'
+      responses:
+        '200':
+          description: The anomalies of the day, largest change first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anomalies'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /insights/anomalies/export:
+    post:
+      tags: [insights]
+      operationId: exportAnomalies
+      summary: The anomaly list as CSV (same request, same items, same access)
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnomaliesRequest'
+      responses:
+        '200':
+          description: CSV file `anomalies-<day>.csv`
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /insights/anomalies/acknowledge:
+    post:
+      tags: [insights]
+      operationId: acknowledgeAnomaly
+      summary: Acknowledge an anomaly with a note (exchange only)
+      description: |
+        Acknowledging the same company, day and metric again replaces the note and answers 200. The author is the
+        actor, set by the server. Buyer and seller get 403.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [companyId, day, metric, note]
+              properties:
+                companyId: { type: integer, minimum: 1 }
+                day: { type: string, format: date }
+                metric: { $ref: '#/components/schemas/AnomalyMetric' }
+                note: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200':
+          description: The stored acknowledgement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Acknowledgement'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /insights/acknowledgements:
+    get:
+      tags: [insights]
+      operationId: listAcknowledgements
+      summary: Acknowledgements, newest first, optionally those whose note contains a text (exchange only)
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+        - name: search
+          in: query
+          required: false
+          description: Case-insensitive text to find in the note. Always bound as a parameter, never put into SQL text.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Acknowledgements
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Acknowledgement'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
@@ -703,6 +826,60 @@ components:
           type: string
           format: date
           description: The date of its last deal, only for `stopped`
+    AnomalyMetric:
+      type: string
+      enum: [dspSpend, sspSpend, netProfit]
+    AnomaliesRequest:
+      type: object
+      additionalProperties: false
+      required: [day, metric]
+      properties:
+        day: { type: string, format: date }
+        metric: { $ref: '#/components/schemas/AnomalyMetric' }
+        threshold: { type: number, minimum: 10, maximum: 500, default: 50 }
+        companyId: { type: integer, minimum: 1, description: Exchange only (one company). }
+    Anomalies:
+      type: object
+      required: [day, baseline, metric, threshold, items]
+      properties:
+        day: { type: string, format: date }
+        baseline:
+          type: object
+          required: [from, to]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+        metric: { $ref: '#/components/schemas/AnomalyMetric' }
+        threshold: { type: number }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnomalyItem'
+    AnomalyItem:
+      type: object
+      required: [companyId, name, metric, value, baselineMean, changePercent, direction, acknowledgement]
+      properties:
+        companyId: { type: integer }
+        name: { type: string }
+        metric: { $ref: '#/components/schemas/AnomalyMetric' }
+        value: { type: number }
+        baselineMean: { type: number }
+        changePercent: { type: number }
+        direction: { type: string, enum: [spike, drop] }
+        acknowledgement:
+          oneOf:
+            - $ref: '#/components/schemas/Acknowledgement'
+            - type: 'null'
+    Acknowledgement:
+      type: object
+      required: [companyId, day, metric, note, acknowledgedBy, acknowledgedAt]
+      properties:
+        companyId: { type: integer }
+        day: { type: string, format: date }
+        metric: { $ref: '#/components/schemas/AnomalyMetric' }
+        note: { type: string }
+        acknowledgedBy: { type: string }
+        acknowledgedAt: { type: string, format: date-time }
     Filter:
       type: object
       required: [name, operator]
