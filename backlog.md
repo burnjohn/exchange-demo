@@ -23,9 +23,9 @@ Format:
 - [x] T3 traffic fixtures + catalog + invariants — AC-8, AC-16, AC-17, AC-24, AC-27 — check: docker compose exec -T ui npx vitest run tests/fixtures/traffic.test.js && docker compose run --rm ui-tests contract — 85 fixtures vs openapi OK; stories 133 passed with --maxWorkers=1, screens 176 passed, trace OK (verify.sh --scope ui itself fails only on story timeouts under machine load ~40; see report)
 - Hand-off 2026-12-03: L0 lane done (T1–T3). Contract notes for L1–L3: `response.side` is the funnel's side (`exchange` only for the whole exchange or a manager; the company's side when the exchange sends companyId+side); heatmap `values` are SUMS and `daysPerWeekday` is Monday-first; `other` is a top-level nullable `{count,value,previous}`; `concentration` has `months`, `top5BuyersMonth`, `top5Buyers`; a one-sided buyer/seller sends no `side`; traffic requests are written in `ui/src/mocks/traffic.mjs` (stores must build the same); `traffic-partial.1` is Dec 1–3, `.2` Dec 1–2 (stories' clock is 2026-12-02); `reference-device-types` is `{report:'reference/device-types'}`.
 ### L1 database
-- [ ] T4 demo slices: impressions ≤ wins ≤ bids — AC-29 — check: docker compose exec -T backend php artisan test --compact --filter=SeedCasesTest
-- [ ] T5 demo slices: 2–5 countries per seller, more than 8 overall — AC-29 — check: --filter=SeedCasesTest
-- [ ] T6 demo device mix, every heatmap cell, slices add up; goldens untouched — AC-29, AC-30 — check: --filter=SeedCasesTest; make golden; scripts/verify.sh --scope db
+- [x] T4 demo slices: impressions ≤ wins ≤ bids — AC-29 — check: docker compose exec -T backend php artisan test --compact --filter=SeedCasesTest — VERIFY OK scope=db
+- [x] T5 demo slices: 2–5 countries per seller, more than 8 overall — AC-29 — check: --filter=SeedCasesTest — VERIFY OK scope=db
+- [x] T6 demo device mix, every heatmap cell, slices add up; goldens untouched — AC-29, AC-30 — check: --filter=SeedCasesTest; make golden; scripts/verify.sh --scope db — VERIFY OK scope=db
 ### L2 backend
 - [ ] T7 wins metric in the registry, compiled per table — AC-28 — check: --filter='MetricParity|MetricRegistry'
 - [ ] T8 Domain Traffic: steps per side, weekday counts, top 8 + Other, top-5, device names — AC-8, AC-13, AC-16, AC-18, AC-22 — check: --filter=TrafficTest

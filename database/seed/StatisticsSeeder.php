@@ -44,6 +44,30 @@ class StatisticsSeeder extends Seeder
         '' => 100,
     ];
 
+    /**
+     * Countries a seller can add to its home country in the demo slices.
+     *
+     * @var list<string>
+     */
+    private const array COUNTRY_POOL = ['USA', 'GBR', 'DEU', 'FRA', 'CAN', 'AUS', 'IRL', 'NLD', 'POL', 'ESP', 'ITA', 'SGP', 'JPN', 'BRA', 'MEX'];
+
+    /** Weights of a seller's countries, the home country first; a seller with fewer countries uses the first ones. */
+    private const array COUNTRY_WEIGHTS = [0.55, 0.2, 0.15, 0.07, 0.03];
+
+    /**
+     * Device type code => weight, by traffic type (1 display, 2 video): 1 Mobile / tablet, 2 Desktop,
+     * 3 Connected TV, 4 Phone.
+     *
+     * @var array<int, array<int, float>>
+     */
+    private const array DEVICE_WEIGHTS = [
+        1 => [1 => 0.2, 2 => 0.3, 3 => 0.05, 4 => 0.45],
+        2 => [1 => 0.1, 2 => 0.15, 3 => 0.55, 4 => 0.2],
+    ];
+
+    /** @var array<int, array<string, float>> */
+    private array $sellerCountries = [];
+
     /** Runtime config key that `workshop:setup` sets; 1 (the default) keeps the golden data unchanged. */
     public const string SLICES_CONFIG_KEY = 'workshop.statistics_slices_per_day';
 
@@ -122,6 +146,7 @@ class StatisticsSeeder extends Seeder
                     'sspId' => $sspEndpoint->id,
                     'dspId' => $dspEndpoint->id,
                     'country' => $sspCompany->country,
+                    'sellerCountries' => $this->sellerCountries($sspCompany->id, $sspCompany->country),
                     'from' => $dspCompany->integration_date->max($sspCompany->integration_date),
                     'to' => $this->getMinDate($dspCompany->date_lost, $sspCompany->date_lost),
                     'isPassive' => $dspCompany->status === CompanyStatus::Passive || $sspCompany->status === CompanyStatus::Passive,
@@ -182,8 +207,10 @@ class StatisticsSeeder extends Seeder
     }
 
     /**
-     * Splits one day's row into rows for several distinct hours and random device types. The spend shares follow
-     * an evening-peak curve with some noise; counts are derived from each slice's spend like in makeRow().
+     * Splits one day's row into rows for several distinct hours. The spend shares follow an evening-peak curve with
+     * some noise; money, requests, bids, impressions and clicks add up to the day's row. Each slice gets a device
+     * and a country by weight, and wins between its impressions and its bids. The new draws come from their own
+     * seeded Randomizer: the golden seed (one slice) never reaches this method.
      *
      * @param  array<string, mixed>  $row
      * @param  array<string, mixed>  $pair
@@ -198,28 +225,100 @@ class StatisticsSeeder extends Seeder
         $weights = array_map(fn (int $hour): float => (0.3 + 0.7 * (1 + cos(($hour - 20) / 24 * 2 * M_PI)) / 2) * $this->random(0.7, 1.3), $hours);
         $weightSum = array_sum($weights);
         $day = CarbonImmutable::parse($row['YMD']);
+        $shares = array_map(fn (float $weight): float => $weight / $weightSum, $weights);
+
+        $counts = [];
+        foreach (['requests', 'bids', 'impressions', 'clicks'] as $count) {
+            $counts[$count] = $this->split((int) $row[$count], $shares);
+        }
+        $deviceWeights = self::DEVICE_WEIGHTS[$pair['trafficType']] ?? self::DEVICE_WEIGHTS[1];
 
         $result = [];
+        $sspSpendLeft = $row['sspSpend'];
+        $dspSpendLeft = $row['dspSpend'];
         foreach ($hours as $i => $hour) {
-            $share = $weights[$i] / $weightSum;
-            $dspSpend = round($row['dspSpend'] * $share, 4);
-            $impressions = (int) round($dspSpend / $pair['ecpm'] * 1000);
+            $last = $i === array_key_last($hours);
+            $sspSpend = $last ? round($sspSpendLeft, 4) : round($row['sspSpend'] * $shares[$i], 4);
+            $dspSpend = $last ? round($dspSpendLeft, 4) : round($row['dspSpend'] * $shares[$i], 4);
+            $sspSpendLeft -= $sspSpend;
+            $dspSpendLeft -= $dspSpend;
+
+            $impressions = $counts['impressions'][$i];
+            $bids = $counts['bids'][$i];
+            $wins = (int) round($impressions / $randomizer->getFloat(0.90, 0.98));
 
             $result[] = [
                 ...$row,
                 'YMDH' => $day->setTime($hour, 0)->toDateTimeString(),
-                'deviceType' => mt_rand(1, 4),
-                'requests' => $impressions * mt_rand(8, 20),
-                'bids' => (int) round($impressions * $this->random(1.5, 3)),
-                'wins' => $impressions,
+                'deviceType' => $this->pickWeighted($randomizer, $deviceWeights),
+                'country' => $this->pickWeighted($randomizer, $pair['sellerCountries'] ?? [$row['country'] => 1.0]),
+                'requests' => $counts['requests'][$i],
+                'bids' => $bids,
+                'wins' => max($impressions, min($bids, $wins)),
                 'impressions' => $impressions,
-                'clicks' => (int) round($impressions * $this->random(0.001, 0.004)),
-                'sspSpend' => round($row['sspSpend'] * $share, 4),
+                'clicks' => $counts['clicks'][$i],
+                'sspSpend' => $sspSpend,
                 'dspSpend' => $dspSpend,
             ];
         }
 
         return $result;
+    }
+
+    /**
+     * A seller's countries and their weights: two to five, the home country first and the largest. Chosen once per
+     * seller from a Randomizer keyed by the seller id, so the global random stream is not touched.
+     *
+     * @return array<string, float>
+     */
+    private function sellerCountries(int $sellerId, string $home): array
+    {
+        if (isset($this->sellerCountries[$sellerId])) {
+            return $this->sellerCountries[$sellerId];
+        }
+
+        $randomizer = new Randomizer(new Mt19937($sellerId));
+        $others = array_values(array_diff(self::COUNTRY_POOL, [$home]));
+        $countries = [$home, ...array_slice($randomizer->shuffleArray($others), 0, $randomizer->getInt(2, 5) - 1)];
+        $weights = array_slice(self::COUNTRY_WEIGHTS, 0, count($countries));
+        $sum = array_sum($weights);
+
+        return $this->sellerCountries[$sellerId] = array_combine($countries, array_map(fn (float $w): float => $w / $sum, $weights));
+    }
+
+    /**
+     * @param  array<int|string, float>  $weights
+     */
+    private function pickWeighted(Randomizer $randomizer, array $weights): int|string
+    {
+        $point = $randomizer->getFloat(0, array_sum($weights));
+        foreach ($weights as $key => $weight) {
+            $point -= $weight;
+            if ($point < 0) {
+                return $key;
+            }
+        }
+
+        return array_key_last($weights);
+    }
+
+    /**
+     * Splits a whole number by shares so that the parts add up to the total; the last part takes the remainder.
+     *
+     * @param  list<float>  $shares
+     * @return list<int>
+     */
+    private function split(int $total, array $shares): array
+    {
+        $parts = [];
+        $left = $total;
+        foreach ($shares as $i => $share) {
+            $part = $i === array_key_last($shares) ? $left : min($left, (int) floor($total * $share));
+            $parts[] = $part;
+            $left -= $part;
+        }
+
+        return $parts;
     }
 
     private function getMinDate(?Carbon $first, ?Carbon $second): ?Carbon
