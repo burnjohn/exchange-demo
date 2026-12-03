@@ -7,7 +7,7 @@ Lasting architecture choices become ADRs, product behavior becomes PDRs (see
 
 Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <orchestrator | person>`
 
-## Current run (financial-report-redesign, phase B + S6)
+## Earlier run (financial-report-redesign, phase B + S6)
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: spec approved as is, with A1–A8 — by: person
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: Financial overview, Profit by and ARPC move onto the new kit and the old components are deleted (new slice S6, AC-40–AC-44) — why: "legacy components are not needed" — by: person
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: the Total row stays Σ over all deals whatever the loss-making toggle (RPT-04, AC-11) — by: person
