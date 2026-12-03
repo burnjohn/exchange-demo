@@ -39,6 +39,8 @@ reasoning, only the code on disk.
 
 ## Hard rules
 
+- **No end-to-end tests.** Never write Playwright, Cypress or other e2e suites: what a persona sees in the
+  running app is the main session's `ui-check` step.
 - **Tests only.** Write only under `backend/tests/` (never `backend/tests/Golden/snapshots/`),
   `database/tests/`, `ui/tests/` (screenshot baselines included), `*.test.js` and `*.stories.js`. Never edit production code.
 - Never weaken an assertion, skip a test or loosen an AC to make a run green. A red test is a finding.

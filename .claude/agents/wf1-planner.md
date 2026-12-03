@@ -44,7 +44,9 @@ Otherwise write nothing and report why.
    test-writer owns both.
 5. Add the tasks to `backlog.md` under `## <plan path>`, in order:
    `- [ ] T<n> <title> — AC-… — files: … — test: <file> — check: <command>`.
-6. Every AC maps to at least one task and one test (the plan's AC coverage table).
+6. Every AC maps to at least one task and one test (the plan's AC coverage table); a screen AC (what a persona
+   sees in the running app) may map to a UI check scenario instead (`ui-check` skill). No end-to-end task or
+   test file: the project has no e2e suite.
 
 ## Hard rules
 

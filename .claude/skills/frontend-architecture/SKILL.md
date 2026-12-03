@@ -242,8 +242,8 @@ export default mergeConfig(base, defineConfig({
 What to test, in order of value: (1) `lib/` pure functions (url-codec round-trip, formatting);
 (2) report stores with the API mocked at the `api/` boundary (status transitions, stale response ignored,
 URL sync); (3) one integration test per report: mount `Page.vue` with a testing pinia, assert
-columns from config and the empty/error states; (4) the contract test; (5) Playwright for one
-persona-switch journey per persona (UC scenarios), not in unit runs. Do not test that the UI
+columns from config and the empty/error states; (4) the contract test. A persona-switch journey in the
+real app is not a test here: the main session walks it with the `ui-check` skill (no end-to-end suite). Do not test that the UI
 computes the right margin: it must not compute it.
 
 ## Review Checklist
