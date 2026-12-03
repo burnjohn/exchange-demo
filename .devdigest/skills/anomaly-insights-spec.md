@@ -1,0 +1,1 @@
+../../docs/specs/2026-12-03-anomaly-insights.md
