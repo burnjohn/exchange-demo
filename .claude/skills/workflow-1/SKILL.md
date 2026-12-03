@@ -30,7 +30,7 @@ Request: $ARGUMENTS
 | 4 | Tests, per task | `wf1-test-writer` × N (one per task) | tests, task ticked in `backlog.md` |
 | — | Integration | you | `scripts/verify.sh --full --plan <plan>` output |
 | 5 | Review, ≤ 3 rounds | `wf1-reviewer` + `wf1-verifier` | `docs/plans/<plan>.review.md` |
-| 6 | Before push | `wf1-pr-self-review` | GO / NO-GO |
+| 6 | Before push | `wf1-pr-self-review` | `docs/plans/<plan>.self-review.md` (GO / NO-GO) |
 | 7 | Push and PR | `scripts/ship.sh --plan <plan>` | PR, CI watch |
 
 ## 1. Spec
@@ -64,7 +64,8 @@ Count the agents you start; the count is part of the comparison.
 
 ## Integration
 
-Run `scripts/verify.sh --full --plan <plan>` yourself. Red → a new task in `backlog.md` for the failing part,
+Run `scripts/verify.sh --full --plan <plan>` yourself, on a clean tree, and note the commit it ran on
+(`git rev-parse HEAD`) as `verified: <sha>`: the output itself carries no commit. Red → a new task in `backlog.md` for the failing part,
 then stages 3–4 for it.
 
 ## 5. Review: reviewer + verifier, at most 3 rounds
@@ -93,7 +94,8 @@ You count the rounds; never a fourth.
 ## 6. PR self-review
 
 Start `wf1-pr-self-review` with the spec, plan, base ref, review file, the last `verify.sh --full` output
-and `DECISIONS.md`. `NO-GO` → its reasons become tasks (stages 3–4) and you run it again, at most twice;
+with its `verified: <sha>`, and `DECISIONS.md`. Save its report to `docs/plans/<plan>.self-review.md` and
+commit it; **never append it to `<plan>.review.md`** (`ship.sh` takes that file's last `Verdict:` line). `NO-GO` → its reasons become tasks (stages 3–4) and you run it again, at most twice;
 then the person decides. `GO` → stage 7.
 
 ## 7. Ship

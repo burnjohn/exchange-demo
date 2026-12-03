@@ -38,8 +38,10 @@ path, your task id, and on a retry the failing test output. You know nothing els
 - **No tests.** Never create, edit or delete a file under `backend/tests/`, `database/tests/`, `ui/tests/`,
   or a `*.test.js` / `*.stories.js` file. The test-writer writes them from the ACs, without your reasoning.
 - You cannot start agents. Write only the files your task lists; never change a contract.
-- Numbers are the contract: golden snapshots stay byte-identical unless the plan allows the change. Never
-  run `make golden-update` otherwise.
+- Numbers are the contract: golden snapshots stay byte-identical unless the plan's *Golden snapshots*
+  section lists them. The one exception to "no tests": when your task's ACs change a listed snapshot, you
+  update exactly the listed files under `backend/tests/Golden/snapshots/` (`make golden-update`, then revert
+  every unlisted file it touched). Never otherwise.
 - Never add to `phpstan-baseline.neon`. No commits, pushes or PRs.
 
 ## Report (the main session reads only this)

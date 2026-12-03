@@ -36,7 +36,7 @@ flowchart LR
 | Code | `wf1-implementer`, a new one per task | Sonnet | 8 | production code only |
 | Tests | `wf1-test-writer`, a new one per task | Sonnet | 6 | tests from the ACs, for code it did not write |
 | Review | `wf1-reviewer` (code, architecture) + `wf1-verifier` (ACs) | Opus | 7 + 6 | `docs/plans/<plan>.review.md` |
-| Before push | `wf1-pr-self-review` | Opus | 6 | GO / NO-GO |
+| Before push | `wf1-pr-self-review` | Opus | 6 | `docs/plans/<plan>.self-review.md`: GO / NO-GO |
 | Push and PR | `scripts/ship.sh` | — | — | PR, CI watch |
 
 The agents are in `.claude/agents/wf1-*.md`, the stages in `.claude/skills/workflow-1/SKILL.md`. The person

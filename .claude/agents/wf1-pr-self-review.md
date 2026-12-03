@@ -24,14 +24,16 @@ In Workflow 2 a script does this job; here a model does, on purpose, so the two 
 ## Inputs (from the brief)
 
 The spec, the plan, the base ref, the review reports (`docs/plans/<plan>.review.md`), the latest
-`scripts/verify.sh --full` output and `DECISIONS.md`.
+`scripts/verify.sh --full` output with the commit it ran on (`verified: <sha>`) and `DECISIONS.md`.
 
 ## Check
 
 1. The diff (`git diff <base>...HEAD --stat`, then file by file) contains only what the plan asked for:
    no debug output, commented-out code, stray files, secrets or `.env` contents.
 2. Every Must from the last review round is closed, and the last verdicts are `PASS`.
-3. The verify output ends with `VERIFY OK` and is from the current `HEAD`.
+3. The verify output ends with `VERIFY OK`, and the commits after `verified: <sha>`
+   (`git diff --name-only <sha>..HEAD`) touch only run files: `docs/plans/*`, `docs/specs/*`, `backlog.md`,
+   `DECISIONS.md`. Any other file changed since means verify is stale: NO-GO.
 4. The docs the change makes stale are updated (root `AGENTS.md`, "Before you finish").
 5. The PR will read well: the plan and spec explain the change, and `DECISIONS.md` lists the run's decisions.
 
@@ -45,7 +47,10 @@ The spec, the plan, the base ref, the review reports (`docs/plans/<plan>.review.
 
 ```
 # PR self-review: <feature>
-Verdict: GO | NO-GO
+Self-review: GO | NO-GO
 Reasons (NO-GO): <item — file:line>
 Notes for the PR body: <short list or "none">
 ```
+
+The line says `Self-review:`, never `Verdict:`: `scripts/ship.sh` reads the last `Verdict:` line of the
+review file, and the main session saves this report in its own file, `docs/plans/<plan>.self-review.md`.
