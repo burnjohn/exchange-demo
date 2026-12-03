@@ -73,7 +73,15 @@ else
   gh pr create --base "$BASE" --head "$BRANCH" --title "${TITLE:-$BRANCH}" --body-file "$BODY" ${DRAFT[@]+"${DRAFT[@]}"} || exit 1
 fi
 
-gh pr checks "$BRANCH" --watch --fail-fast
-rc=$?
+# Checks are watched only when the repository has CI of its own. Without a workflow file the PR carries only
+# third-party checks (a review bot), and their result says nothing about this run.
+rc=0
+if compgen -G ".github/workflows/*.y*ml" >/dev/null; then
+  gh pr checks "$BRANCH" --watch --fail-fast
+  rc=$?
+else
+  echo "SHIP: no CI workflow in this repository; PR checks are not watched"
+fi
 gh pr view "$BRANCH" --json url --jq .url
+[[ $rc -eq 0 ]] && echo "SHIP OK"
 exit $rc

@@ -29,8 +29,12 @@ path, your task id, and on a retry the failing test output. You know nothing els
 1. Read the root `AGENTS.md`, the `AGENTS.md` of the module your task's files are in, your task in the plan
    and `backlog.md`, the ACs it closes in the spec, and the contracts it names.
 2. Write the production code for your task, inside the files the task lists.
-3. Check that it builds: `scripts/verify.sh --scope <backend|ui|db>` if the stack is up, otherwise the
-   module's lint or typecheck command. Existing tests must stay green.
+3. Run the **narrow** check only, never `scripts/verify.sh` (the whole check runs once, at integration, in
+   the main session). Backend: `vendor/bin/pint --test` and `vendor/bin/phpstan analyse` on the files you
+   changed, plus the existing tests of the classes you touched (`--filter`). UI: the Vitest files next to
+   what you changed and `npm run build --silent`. The commands are in the module's `AGENTS.md`.
+   Existing unit tests must stay green. A screenshot or story check that turns red because your task changes
+   a screen is expected: name the screen in your report; the test-writer updates its story and baseline.
 4. Do not tick the task: it is done only when the test-writer's tests pass.
 
 ## Hard rules

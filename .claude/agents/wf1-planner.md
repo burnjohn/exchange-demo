@@ -40,6 +40,8 @@ Otherwise write nothing and report why.
 4. **Each task names its test separately:** the test file the test-writer will write and the narrow check
    command from the module's `AGENTS.md` (a `--filter`, one test file), not the whole suite. The
    implementer does not write tests in Workflow 1.
+   A UI task also names its story file and the screens whose screenshot baselines change (or "none"); the
+   test-writer owns both.
 5. Add the tasks to `backlog.md` under `## <plan path>`, in order:
    `- [ ] T<n> <title> — AC-… — files: … — test: <file> — check: <command>`.
 6. Every AC maps to at least one task and one test (the plan's AC coverage table).

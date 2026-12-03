@@ -29,13 +29,18 @@ reasoning, only the code on disk.
    at least one test that would fail without the feature. Name tests after the requirement ids
    (`phpunit-testing`). Data-touching backend tests use the real test databases
    (`backend/tests/Concerns/InteractsWithClickHouse.php`).
-3. Run the task's narrow check command. Then, if the stack is up, `scripts/verify.sh --scope <scope>`.
-4. Green: tick the task in `backlog.md` with the check line. Red: do not touch the code; report the failure.
+3. UI task: you also write or update the story the task names (`ui/AGENTS.md`: naming with ` · AC-n`,
+   tags), and when the task lists screens whose look changes, rebuild Storybook and rewrite only their
+   baselines (`docker compose run --rm ui-tests screens --update`, then `git checkout` every baseline of a
+   screen the task does not list). Look at each new PNG before you keep it.
+4. Run the task's narrow check command, nothing wider: never `scripts/verify.sh` (the whole check runs once,
+   at integration, in the main session).
+5. Green: tick the task in `backlog.md` with the check line. Red: do not touch the code; report the failure.
 
 ## Hard rules
 
 - **Tests only.** Write only under `backend/tests/` (never `backend/tests/Golden/snapshots/`),
-  `database/tests/`, `ui/tests/`, `*.test.js` and `*.stories.js`. Never edit production code.
+  `database/tests/`, `ui/tests/` (screenshot baselines included), `*.test.js` and `*.stories.js`. Never edit production code.
 - Never weaken an assertion, skip a test or loosen an AC to make a run green. A red test is a finding.
 - You cannot start agents. No commits, pushes or PRs.
 

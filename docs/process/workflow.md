@@ -65,7 +65,9 @@ The plan records the mode and why.
   written in L0 and committed before other lanes start. Executors never change a contract.
 - **Parallel only when lanes are really independent:** owned paths do not overlap and the lanes meet only
   through L0's contracts. Each parallel `implementer` runs with `isolation: worktree`. Otherwise lanes run
-  in order. More than 3 parallel lanes means several PRs.
+  in order. More than 3 parallel lanes means several PRs. **In this repository lanes always run in order:**
+  the compose project name is fixed and the containers mount the main checkout, so a worktree cannot run
+  `verify.sh` on its own code.
 - **The brief is files, not history:** `scripts/brief.sh <plan> <lane>` prints the lane block and the lane's
   backlog section; the main session adds nothing else.
 - **No agent starts agents.** `implementer` and `reviewer` have no `Agent` tool.

@@ -20,7 +20,7 @@ You own the run. Subagents do one lane or one review and return a short report. 
    /goal backlog.md has no open tasks for <plan> (contents shown);
    scripts/verify.sh --full --plan <plan> ended with VERIFY OK (output shown);
    the review report has no Must finding, OR 3 review rounds are used up;
-   scripts/ship.sh opened a PR and its checks are green (output shown).
+   scripts/ship.sh ended with SHIP OK (output shown).
    Budget: at most <N> lane-agents or <X> hours, then stop and write a report.
    ```
 
@@ -31,8 +31,9 @@ You own the run. Subagents do one lane or one review and return a short report. 
 
 - **L0 first, alone.** Run it (yourself or one `implementer`), commit it. Nothing else starts before the
   contract exists.
-- **Then the other lanes.** Independent lanes run in parallel, each `implementer` with
-  `isolation: worktree`. Lanes that share files, or one small lane, run in order.
+- **Then the other lanes, in order, in this checkout.** Do not use `isolation: worktree` here: the compose
+  project name is fixed and the containers mount the main checkout, so `verify.sh` in a worktree would test
+  other code. Commit after each lane.
 - **Brief = paths and the lane block, not history.** Generate it:
   `scripts/brief.sh <plan> <lane-id>`; it prints the lane's block from the plan and its open tasks from
   `backlog.md`. Add the spec path. Nothing else.
@@ -76,8 +77,8 @@ never start a fourth reviewer for the same branch.**
 
 ## Ship
 
-`scripts/ship.sh --plan <plan>`. It verifies, pushes, opens the PR from the files and watches CI. Never
-merge. If CI is red while `verify.sh` was green, fix the script, not the feature.
+`scripts/ship.sh --plan <plan>`. It verifies, pushes, opens the PR from the files and watches CI when the
+repository has a CI workflow; its last line is `SHIP OK`. Never merge. If CI is red while `verify.sh` was green, fix the script, not the feature.
 
 ## End
 
