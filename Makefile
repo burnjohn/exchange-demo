@@ -1,11 +1,12 @@
 .PHONY: up down restart logs fresh test golden golden-update shell build lint stan storybook storybook-build ui-tests screens-update
 
 ## Start everything: PHP, nginx, Vite dev server, MySQL, ClickHouse (first run also seeds demo data)
+## --remove-orphans: drops containers of services that no longer exist (the old `frontend`, now `ui`), which would hold their ports
 up:
-	docker compose up -d --build
+	docker compose up -d --build --remove-orphans
 
 down:
-	docker compose down
+	docker compose down --remove-orphans
 
 restart:
 	docker compose restart backend ui

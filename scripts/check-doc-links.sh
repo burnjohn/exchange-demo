@@ -59,7 +59,7 @@ while IFS= read -r file; do
     if [[ ! -e "$resolved" ]]; then
       echo "$file:$line: $target"
       broken=$((broken + 1))
-    elif [[ -n "$anchor" && -f "$resolved" && "$resolved" == *.md ]] && ! slugs "$resolved" | grep -qxF -- "$anchor"; then
+    elif [[ -n "$anchor" && -f "$resolved" && "$resolved" == *.md ]] && ! slugs "$resolved" | grep -xF -- "$anchor" >/dev/null; then
       echo "$file:$line: $target (no such heading)"
       broken=$((broken + 1))
     fi

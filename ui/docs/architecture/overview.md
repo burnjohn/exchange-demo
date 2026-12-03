@@ -48,9 +48,9 @@ it in that form yet.
 | `src/access/` | `store.js` (the acting persona and capabilities from `/me`), `PersonaSwitcher.vue`, `actor.js` (actor and clock for the redesigned screens) | — |
 | `src/api/` | `http.js` (the only axios instance and base path), `client.js` (calls of the SPA), `actor.js` (persona headers), `types.js` (shapes of `openapi.yaml` as JSDoc), `contract.js` (report names and persona rules for the screens), `reportClient.js` + `httpTransport.js` (the screens' data layer); [README](../../src/api/README.md) | **target:** a client generated from `openapi.yaml`; today it is hand-written, and only the mock fixtures are checked against the YAML |
 | `src/reports/` | One config per report page (`financialOverview.js`, `profitBy.js`, `arpc.js`, `byCompany.js`), the registry `index.js`, pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`, …); the redesigned screens in `exchange/` and `cabinet/` | — |
-| `src/components/` | Root: the SPA's shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and older widgets (`Multiselect`, `ChartPanel`, `DatePicker/`, …). One folder per kit component (`CompanyTable/`, `PeriodGrid/`, `MirroredBarChart/`, `CompanyPanel/`, `ReportState/`, …) with its stories | — |
+| `src/components/` | Root: the SPA's shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and older widgets (`Multiselect`, `ChartPanel`, `DatePicker/`, …). One folder per kit component (`CompanyTable/`, `PeriodGrid/`, `MirroredBarChart/`, `CompanyPanel/`, `ReportState/`, …) with its stories. Helper folders without stories: `charts/` (chart scale helpers, story data), `format/` (number and date formatting); `_Smoke/` is a Storybook smoke story | — |
 | `src/stores/` | Pinia `report.js` (open report, params, rows) and `reference.js` (filter lists) for the SPA; one composable per redesigned screen (`useExchangeTotals.js`, `useBuyerCabinet.js`, …) with `viewModels.js`, `mapping.js`, `requests.js` | — |
-| `src/design/` | Sass of the SPA (`app.scss`, `reports.scss`, …) and vendored widgets; the redesign's tokens (`tokens.css`, `tokens.js`, `base.css`) and the bundled Archivo font | — |
+| `src/design/` | Sass of the SPA (`app.scss`, `reports.scss`, …; per-report styles in `views/finance/financial-report/`) and vendored widgets (`vendor/`); the redesign's tokens (`tokens.css`, `tokens.js`, `base.css`) and the bundled Archivo font | — |
 | `src/mocks/` | Contract fixtures and a mock transport, used only by Storybook and tests ([README](../../src/mocks/README.md)) | not in the target layout (test support) |
 
 Next to `src/`: `.storybook/` (Storybook config and decorators), `tests/` (Vitest suites, the contract test of the
@@ -77,7 +77,7 @@ The persona and company come from `src/access` and travel as headers; the backen
 | Rule | Check | Target vs now |
 |---|---|---|
 | HTTP only through `src/api/` | `tests/importBoundary.test.js` | The target says "lint rule on imports"; it is a Vitest test |
-| Kit and screens import no mocks, transports or stores | `tests/boundaries.test.js` | — |
+| Kit components and screens import no mocks, transports or `*.json`; components never import stores (only screens use the data layer) | `tests/boundaries.test.js` | — |
 | Fixtures match `openapi.yaml` | `tests/contract/fixtures.contract.test.js` (in `ui-tests`) | — |
 | Every story renders, passes axe, works offline and with reduced motion; screens match baselines | `ui-tests stories`, `ui-tests screens` | — |
 | Every redesign AC has a story | `tests/traceability.test.js` | — |

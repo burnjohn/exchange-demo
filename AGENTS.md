@@ -49,7 +49,7 @@ Everything runs in Docker. Start with `make up`; the UI is at http://localhost:8
 | `make storybook` | Storybook of the report UI at http://localhost:6006, on mock data (no backend, database or network) |
 | `make ui-tests` | Static Storybook build, then in the `ui-tests` container: every story (render, play, axe, reduced motion, offline) and the screen screenshots |
 | `make screens-update` | Rewrite the screenshot baselines in `ui/tests/ui/__screenshots__/` (review the PNGs in the PR) |
-| `scripts/verify.sh [--scope backend\|frontend\|db] [--full]` | The one check for agents, pre-push and CI; ends with `VERIFY OK` (frontend: Vitest, build, Storybook build, story checks, screenshots, traceability) |
+| `scripts/verify.sh [--scope backend\|ui\|db] [--full]` | The one check for agents, pre-push and CI; ends with `VERIFY OK` (every scope first checks doc links; ui: Vitest, build, Storybook build, story checks, screenshots, traceability) |
 | `scripts/ship.sh --plan docs/plans/<plan>.md` | Verify, push, open the PR from the spec/plan/verify report, watch CI |
 
 Before saying "done", run `scripts/verify.sh` (`--full` before shipping) and show its last line. Only

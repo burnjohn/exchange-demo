@@ -1,7 +1,7 @@
 ---
 name: laravel-best-practices
 description: "Laravel 12 + PHP 8.4 conventions for this repo's backend — strict types, readonly DTOs and enums, FormRequest validation, thin controllers, API Resources, constructor injection, config over env(), Eloquent only in infrastructure, safe query building (no client strings in raw SQL), Pint and Larastan (baseline only shrinks), N+1 and chunking."
-when_to_use: "Writing or reviewing any PHP under app/, Modules/ or the future backend/src — a controller, FormRequest, DTO, enum, service, repository, Eloquent model, artisan command, ClickHouse query or config value; adding a validation rule; wiring a dependency; touching phpstan-baseline.neon; or the user asks how Laravel code should look here. NOT for layer boundaries and what belongs in which ring — that is the target architecture doc (docs/architecture/target-architecture.md); NOT for writing tests — that is phpunit-testing."
+when_to_use: "Writing or reviewing any PHP under app/, Modules/ or the future backend/src — a controller, FormRequest, DTO, enum, service, repository, Eloquent model, artisan command, ClickHouse query or config value; adding a validation rule; wiring a dependency; touching phpstan-baseline.neon; or the user asks how Laravel code should look here. NOT for layer boundaries and what belongs in which ring — that is the backend architecture doc (backend/docs/architecture/overview.md); NOT for writing tests — that is phpunit-testing."
 version: 1.0.0
 ---
 

@@ -87,10 +87,14 @@ under `/api/v1`), `config/`, `tests/`.
   account (buys traffic, DSP), or both. Names are display data only. How accounts and companies are stored:
   [database data model](../../../database/docs/architecture/data-model.md).
 - **Metric.** It is defined once in `MetricRegistry`: an expression over base measures (`dspSpend`, `sspSpend`,
-  …), a unit, how it aggregates, how it is weighted in totals, and a visibility class:
-  - `public`: visible to everyone;
-  - `own-side`: visible to the account owner;
-  - `exchange-only`: margin, profit, the other side's spend.
+  …), a unit, how it aggregates, how it is weighted in totals, and a visibility class
+  (`MetricVisibility`):
+  - `everyone`: visible to every persona;
+  - `buyer-side`: the buyer's own spend, visible to the buyer and the exchange;
+  - `seller-side`: the seller's own payout, visible to the seller and the exchange;
+  - `exchange-only`: profit, margin, share, SWYM and anything that reveals them.
+
+  Earlier target docs called these `public`, `own-side` and `exchange-only`; the names above are the ones in the code.
 
   `MetricCompiler` compiles it for each statistics table; `TableSelector` picks the table and routes a metric a
   table lacks to the next capable one.
