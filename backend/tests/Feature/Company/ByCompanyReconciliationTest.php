@@ -150,6 +150,91 @@ class ByCompanyReconciliationTest extends TestCase
         $this->assertStringContainsString('Moon Supply', (string) $csv);
     }
 
+    public function test_loss_making_companies_are_hidden_by_the_filter_but_the_total_ignores_it(): void
+    {
+        $this->addLossMaker();
+        $loss = ['name' => 'netProfit', 'operator' => '>', 'value' => 0];
+
+        $all = $this->postJson('/api/v1/reports/by-company', $this->payload(), $this->asExchange())->assertOk()->json('data');
+        $shown = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'filters' => [$loss]], $this->asExchange())->assertOk()->json('data');
+
+        $this->assertContains('Loss Supply', array_column($all, 'companyName'));
+        $this->assertNotContains('Loss Supply', array_column($shown, 'companyName'));
+        $this->assertNotContains('Gamma Demand', array_column($shown, 'companyName'));
+        $this->assertCount(count($all) - 2, $shown);
+
+        $total = ['dimensions' => [], 'metrics' => ['sspSpend', 'dspSpend', 'netProfit']];
+        $unfiltered = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), ...$total], $this->asExchange())->json('data');
+        $filtered = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), ...$total, 'filters' => [$loss]], $this->asExchange())->assertOk()->json('data');
+        $this->assertSame($unfiltered, $filtered);
+        $this->assertEquals(360, $filtered[0]['dspSpend']); // the loss-making deal is in the Total
+    }
+
+    public function test_the_manager_filter_limits_the_companies_and_the_total_to_that_manager(): void
+    {
+        $manager = DB::table('users')->insertGetId(['name' => 'Mia', 'email' => 'mia@example.test', 'role' => 'account-manager', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('ssp_companies')->where('id', $this->moon->id)->update(['account_manager_id' => $manager]);
+        $filter = [['name' => 'accountManagerId', 'operator' => '=', 'value' => $manager]];
+
+        $rows = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'filters' => $filter], $this->asExchange())->assertOk()->json('data');
+        $total = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'dimensions' => [], 'metrics' => ['sspSpend', 'dspSpend'], 'filters' => $filter], $this->asExchange())->assertOk()->json('data');
+        $none = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'filters' => [['name' => 'accountManagerId', 'operator' => '=', 'value' => $manager + 1]]], $this->asExchange())->assertOk()->json('data');
+
+        $this->assertSame(['Moon Supply'], array_column($rows, 'companyName'));
+        $this->assertEquals(150, $total[0]['sspSpend']);
+        $this->assertEquals(0, $total[0]['dspSpend']); // Moon only sells
+        $this->assertSame([], $none);
+    }
+
+    public function test_one_company_and_one_side_can_be_selected_by_id(): void
+    {
+        $byName = array_column($this->rows(), null, 'companyName');
+        $id = $byName['Sky Apex']['companyId'];
+
+        $company = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => $id]]], $this->asExchange())->assertOk()->json('data');
+        $many = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'filters' => [['name' => 'companyId', 'operator' => 'IN', 'value' => [$id, $byName['Moon Supply']['companyId']]]]], $this->asExchange())->assertOk()->json('data');
+        $sides = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'dimensions' => ['side'], 'metrics' => ['netProfit'], 'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => $id]]], $this->asExchange())->assertOk()->json('data');
+        $buyerOnly = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'dimensions' => ['side'], 'metrics' => ['netProfit'], 'filters' => [['name' => 'side', 'operator' => '=', 'value' => 'buyer']]], $this->asExchange())->assertOk()->json('data');
+
+        $this->assertSame(['Sky Apex'], array_column($company, 'companyName'));
+        $this->assertCount(2, $many);
+        $this->assertEquals(['buyer' => 20, 'seller' => 20], array_column($sides, 'netProfit', 'side'));
+        $this->assertSame(['buyer'], array_column($buyerOnly, 'side'));
+    }
+
+    public function test_the_figures_reconcile_to_the_cent(): void
+    {
+        $this->addLossMaker();
+        $metrics = ['sspSpend', 'dspSpend', 'profit', 'netProfitDeduction', 'netProfit', 'netBoughtSold'];
+
+        $total = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'dimensions' => [], 'metrics' => $metrics], $this->asExchange())->assertOk()->json('data.0');
+        $rows = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'metrics' => $metrics], $this->asExchange())->assertOk()->json('data');
+
+        // Σ sold = seller payout, Σ bought = buyer spend; bought - sold = gross; gross - deduction = net profit.
+        $this->assertEqualsWithDelta($total['sspSpend'], array_sum(array_column($rows, 'sspSpend')), 0.005);
+        $this->assertEqualsWithDelta($total['dspSpend'], array_sum(array_column($rows, 'dspSpend')), 0.005);
+        $this->assertEqualsWithDelta($total['dspSpend'] - $total['sspSpend'], $total['profit'], 0.005);
+        $this->assertEqualsWithDelta($total['profit'] - $total['netProfitDeduction'], $total['netProfit'], 0.005);
+        $this->assertEqualsWithDelta($total['profit'], $total['netBoughtSold'], 0.005);
+        foreach ($rows as $row) {
+            $this->assertEqualsWithDelta(($row['dspSpend'] ?? 0) - ($row['sspSpend'] ?? 0), $row['netBoughtSold'], 0.005, $row['companyName']);
+            $this->assertEqualsWithDelta($row['profit'] - $row['netProfitDeduction'], $row['netProfit'], 0.005, $row['companyName']);
+        }
+    }
+
+    /** A seller paid more than its buyer spent (10 % revenue share): both companies lose. */
+    private function addLossMaker(): void
+    {
+        $seller = SspCompany::factory()->create(['name' => 'Loss Supply']);
+        $buyer = DspCompany::factory()->create(['name' => 'Gamma Demand']);
+        $ssp = SettingsSsp::factory()->forCompany($seller)->create();
+        $dsp = \Exchange\Infrastructure\Persistence\Models\SettingsDsp::factory()->forCompany($buyer)->revenueShare(10)->create();
+        $this->company('Loss Supply', [['ssp_companies', $seller->id]]);
+        $this->company('Gamma Demand', [['dsp_companies', $buyer->id]]);
+        $this->insertStatistics([['YMD' => '2026-01-26', 'sspId' => $ssp->id, 'dspId' => $dsp->id, 'dspSpend' => 60, 'sspSpend' => 90]]);
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+    }
+
     /**
      * @return list<array<string, mixed>>
      */

@@ -53,10 +53,12 @@ final class ByCompanyStatistics
         }
         $grain = $periodDimension === null ? null : ($request->dateGroup ?? ByCompany::PERIOD_DIMENSIONS[$periodDimension]);
         $grouping = array_values(array_diff($request->dimensions, array_keys(ByCompany::PERIOD_DIMENSIONS)));
-        $filters = array_values(array_filter($request->filters, fn (ReportFilter $f): bool => $f->name !== 'netProfit'));
+        // The loss-making filter alone does not make a Total per company: the Total ignores it.
+        $filters = $request->filters;
+        $narrowing = array_filter($filters, fn (ReportFilter $f): bool => $f->name !== 'netProfit');
 
         $own = $request->scope !== null && array_intersect($request->metrics, ['netBoughtSold']) !== [];
-        $perCompany = $grouping !== [] || $filters !== [] || $own;
+        $perCompany = $grouping !== [] || $narrowing !== [] || $own;
 
         $comparison = null;
         if ($request->comparison) {
