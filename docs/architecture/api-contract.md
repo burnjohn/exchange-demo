@@ -123,13 +123,15 @@ the `by-company` per-account sums.
 | Request field | Notes |
 |---|---|
 | `period` | `{from, to}`, `YYYY-MM-DD` |
-| `compare` | `previous` (the only value): the previous period of the same length; cut to the same number of days when the period ends today |
+| `compare` | `previous` (default): the previous period of the same length. `year`: the same calendar dates one year earlier (a Feb 29 in either period ends the baseline on the last day of February). Either baseline is cut to the same number of days when the period ends today. Buyer and seller get **403** for both |
 | `manager` | Optional account manager id; limits the list and the counts |
 | `kind` | Optional: `loss`, `stopped`, `dropped`, `new`, `grew`; limits `items`, not `counts` |
 
 | Response field | Notes |
 |---|---|
-| `previousPeriod` | `{from, to, hasData}`; `hasData` is false when the previous period has no deals (then only `new` and `loss` appear) |
+| `previousPeriod` | The baseline period `{from, to, hasData}`, for either `compare` value; `hasData` is false when it has no deals (then only `new` and `loss` appear) |
+| `compare` | Echo of the baseline used (`previous` or `year`); always sent |
+| `coveredFrom` | Optional date, only when the baseline has data for part of its days: the comparison covers `coveredFrom` to the baseline end against the same days of the period (both windows cut), and the figures of the items cover those days |
 | `counts` | Items per kind: `loss`, `stopped`, `dropped`, `new`, `grew` |
 | `items` | `companyId`, `name`, `sides`, `kind`, `netProfit`, `netProfitPrevious`, `bought`, `boughtPrevious`, `sold`, `soldPrevious`, and `firstDealOn` (`new`) or `lastDealOn` (`stopped`) |
 

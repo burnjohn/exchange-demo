@@ -99,10 +99,15 @@ describe.skipIf(!present && !required)('contract.js against openapi.yaml', () =>
         expect(Object.keys(op.responses).sort()).toEqual(['200', '401', '403', '422']);
         const request = schemas.CompanyChangesRequest;
         expect(Object.keys(request.properties).sort()).toEqual(['compare', 'kind', 'manager', 'period']);
-        expect(request.properties.compare.enum).toEqual([C.CHANGES_COMPARE_PREVIOUS]);
+        expect(request.properties.compare.enum).toEqual([C.CHANGES_COMPARE_PREVIOUS, C.CHANGES_COMPARE_YEAR]);
+        expect(request.properties.compare.default).toBe(C.CHANGES_COMPARE_PREVIOUS);
+        expect(request.additionalProperties).toBe(false);
+        expect(schemas.CompanyChanges.required).toContain('compare');
+        expect(schemas.CompanyChanges.required).not.toContain('coveredFrom');
+        expect(schemas.CompanyChanges.properties.compare.enum).toEqual([C.CHANGES_COMPARE_PREVIOUS, C.CHANGES_COMPARE_YEAR]);
         expect(schemas.CompanyChangeKind.enum).toEqual([...C.CHANGE_KIND_ORDER]);
         expect(Object.keys(schemas.CompanyChanges.properties.counts.properties)).toEqual([...C.CHANGE_KIND_ORDER]);
-        expect(Object.keys(schemas.CompanyChanges.properties).sort()).toEqual(['counts', 'items', 'previousPeriod']);
+        expect(Object.keys(schemas.CompanyChanges.properties).sort()).toEqual(['compare', 'counts', 'coveredFrom', 'items', 'previousPeriod']);
         expect(Object.keys(schemas.CompanyChangeItem.properties).sort()).toEqual([
             'bought', 'boughtPrevious', 'companyId', 'firstDealOn', 'kind', 'lastDealOn', 'name', 'netProfit', 'netProfitPrevious',
             'sides', 'sold', 'soldPrevious',

@@ -91,6 +91,75 @@ describe('changes-all: Sep–Nov 2026 against Jun–Aug 2026 (AC-1)', () => {
     });
 });
 
+describe('year ago (spec 2026-12-03-what-changed-year-ago AC-2, AC-5, AC-6, AC-7)', () => {
+    const year = fixture('changes-year');
+    const noData = fixture('changes-year-no-data');
+    const dollars = (i) => Math.abs(change(i));
+
+    it('every fixture echoes `compare`: previous for the old ones, year for the new ones', () => {
+        for (const id of ['changes-all', 'changes-manager', 'changes-empty', 'changes-no-previous']) {
+            expect(fixture(id).response.compare, id).toBe('previous');
+        }
+        expect(year.request.compare).toBe('year');
+        expect(year.response.compare).toBe('year');
+        expect(noData.request.compare).toBe('year');
+        expect(noData.response.compare).toBe('year');
+    });
+
+    it('partly covered: Sep–Nov against Sep–Nov of last year, data from 2025-10-01, both windows cut (AC-7)', () => {
+        expect(year.request.period).toEqual({ from: '2026-09-01', to: '2026-11-30' });
+        expect(year.response.coveredFrom).toBe('2025-10-01');
+        expect(year.response.previousPeriod).toEqual({ from: '2025-10-01', to: '2025-11-30', hasData: true });
+    });
+
+    it('lists every kind, counts are the items per kind, in the order of the list (AC-2)', () => {
+        const { items, counts } = year.response;
+        expect(Object.keys(counts)).toEqual([...CHANGE_KIND_ORDER]);
+        for (const kind of CHANGE_KIND_ORDER) {
+            expect(counts[kind], kind).toBeGreaterThan(0);
+            expect(items.filter((i) => i.kind === kind), kind).toHaveLength(counts[kind]);
+        }
+        const key = (i) => [CHANGE_KIND_ORDER.indexOf(i.kind), -dollars(i), i.name];
+        const sorted = [...items].sort((a, b) => {
+            const [ka, kb] = [key(a), key(b)];
+            return ka[0] - kb[0] || ka[1] - kb[1] || ka[2].localeCompare(kb[2]);
+        });
+        expect(items.map((i) => i.name)).toEqual(sorted.map((i) => i.name));
+        expect(new Set(items.map((i) => i.companyId)).size).toBe(items.length);
+    });
+
+    it('follows the kind rules: 3 % and $1,000, loss, stopped and new on the covered days', () => {
+        for (const i of year.response.items) {
+            if (i.kind === 'loss') { expect(i.netProfit, i.name).toBeLessThan(0); expect(i.netProfitPrevious, i.name).toBeGreaterThanOrEqual(0); }
+            if (i.kind === 'dropped') { expect(change(i), i.name).toBeLessThanOrEqual(-1000); expect(change(i) / i.netProfitPrevious, i.name).toBeLessThanOrEqual(-0.03); }
+            if (i.kind === 'grew') { expect(change(i), i.name).toBeGreaterThanOrEqual(1000); expect(change(i) / i.netProfitPrevious, i.name).toBeGreaterThanOrEqual(0.03); }
+            if (i.kind === 'new') {
+                expect([i.netProfitPrevious, i.boughtPrevious ?? 0, i.soldPrevious ?? 0], i.name).toEqual([0, 0, 0]);
+                expect(i.firstDealOn, i.name).toMatch(/^2026-(10|11)-\d\d$/);
+            }
+            if (i.kind === 'stopped') {
+                expect([i.bought ?? 0, i.sold ?? 0], i.name).toEqual([0, 0]);
+                expect(i.lastDealOn, i.name).toMatch(/^2025-(10|11)-\d\d$/);
+            }
+            expect(i.bought === null, i.name).toBe(!i.sides.includes('buyer'));
+            expect(i.sold === null, i.name).toBe(!i.sides.includes('seller'));
+        }
+    });
+
+    it('no data a year earlier: says so, lists only new (and loss-making) companies (AC-6)', () => {
+        expect(noData.response.previousPeriod).toEqual({ from: '2024-12-01', to: '2025-02-28', hasData: false });
+        expect(noData.response.coveredFrom).toBeUndefined();
+        expect(noData.response.items.length).toBeGreaterThan(0);
+        expect(noData.response.items.every((i) => ['new', 'loss'].includes(i.kind))).toBe(true);
+        expect(noData.response.items.every((i) => i.netProfitPrevious === 0)).toBe(true);
+    });
+
+    it('both are for the exchange', () => {
+        expect(year.actor).toEqual({ persona: 'exchange', company: null });
+        expect(noData.actor).toEqual({ persona: 'exchange', company: null });
+    });
+});
+
 describe('the other changes fixtures', () => {
     it('one manager: a subset of the items, counts of that manager (AC-10)', () => {
         const f = fixture('changes-manager');

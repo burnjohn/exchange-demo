@@ -7,7 +7,13 @@ Lasting architecture choices become ADRs, product behavior becomes PDRs (see
 
 Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <orchestrator | person>`
 
-## Current run (financial-report-redesign, phase B + S6)
+## Current run (what-changed-year-ago, branch cmp/year-ago-wf2)
+- 2026-12-03 SPEC-2026-12-03-what-changed-year-ago AC-7: "compare the covered days only" cuts both windows (Sep–Nov 2026 vs Sep–Nov 2025 with data from 1 Oct 2025 → Oct 1–Nov 30 2026 vs Oct 1–Nov 30 2025); heading, period select and "Open in the report" keep the whole period — why: 3 months against 2 would make most companies "Grew" — by: person
+- 2026-12-03 SPEC-2026-12-03-what-changed-year-ago Contracts: the `compare` echo is always sent; the `company-changes` golden snapshot gains exactly `"compare": "previous"`, no number moves — why: the contract says "echoes the value used" — by: person
+- 2026-12-03 plan what-changed-year-ago: big mode, L0 then L1 and L2 in order in one checkout (not parallel worktrees) — why: fixed compose project name; run-plan says lanes run in this checkout — by: orchestrator
+- 2026-12-03 plan what-changed-year-ago: plan approved, run started; budget at most 6 lane-agents — by: person
+
+## Previous run (financial-report-redesign, phase B + S6)
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: spec approved as is, with A1–A8 — by: person
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: Financial overview, Profit by and ARPC move onto the new kit and the old components are deleted (new slice S6, AC-40–AC-44) — why: "legacy components are not needed" — by: person
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: the Total row stays Σ over all deals whatever the loss-making toggle (RPT-04, AC-11) — by: person

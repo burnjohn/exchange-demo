@@ -31,6 +31,8 @@ export const FIXTURE_CASES = Object.freeze([
     { id: 'changes-manager', actor: EXCHANGE, purpose: 'the same period for account manager 1' },
     { id: 'changes-empty', actor: EXCHANGE, purpose: 'account manager 4: nothing moved by 3 % and $1,000' },
     { id: 'changes-no-previous', actor: EXCHANGE, purpose: 'Dec 2025–Feb 2026: no data in the previous period, only New (and loss) are listed' },
+    { id: 'changes-year', actor: EXCHANGE, purpose: 'Sep–Nov 2026 vs the same months of 2025 (`compare: year`): data from 2025-10-01, so Oct–Nov are compared; every kind' },
+    { id: 'changes-year-no-data', actor: EXCHANGE, purpose: 'Dec 2025–Feb 2026 vs a year earlier (`compare: year`): no data, only New (and loss) are listed' },
     // Cabinets (canvas Buyer, Seller, Both)
     { id: 'buyer-apex-totals', actor: { persona: 'buyer', company: { id: 0, name: 'Apex Demand' } }, purpose: 'You bought + impressions + CPM with comparison' },
     { id: 'buyer-apex-months', actor: { persona: 'buyer', company: { id: 0, name: 'Apex Demand' } }, purpose: '12 months + Dec so far' },

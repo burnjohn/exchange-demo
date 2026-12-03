@@ -605,9 +605,11 @@ components:
               pattern: '^\d{4}-\d{2}-\d{2}$'
         compare:
           type: string
-          enum: [previous]
+          enum: [previous, year]
           default: previous
-          description: The previous period of the same length. The only value for now.
+          description: |
+            The baseline each company is compared with. `previous`: the previous period of the same length.
+            `year`: the period of the same calendar dates one year earlier (Sep - Nov 2026 against Sep - Nov 2025).
         manager:
           type: integer
           description: Account manager id; limits the list and the counts to that manager's companies
@@ -615,10 +617,13 @@ components:
           $ref: '#/components/schemas/CompanyChangeKind'
     CompanyChanges:
       type: object
-      required: [previousPeriod, counts, items]
+      required: [previousPeriod, compare, counts, items]
       properties:
         previousPeriod:
           type: object
+          description: |
+            The baseline period, for either `compare` value. When the baseline is only partly covered
+            (`coveredFrom`), both windows are cut to the covered days and `from` is `coveredFrom`.
           required: [from, to, hasData]
           properties:
             from:
@@ -627,10 +632,22 @@ components:
             to:
               type: string
               format: date
-              description: Cut to the same number of days as the period when the period ends today
+              description: |
+                Cut to the same number of days as the period when the period ends today; for `year`, a Feb 29
+                baseline end becomes the last day of February
             hasData:
               type: boolean
-              description: False when the previous period has no deals; then only `new` and `loss` can be listed
+              description: False when the baseline period has no deals; then only `new` and `loss` can be listed
+        compare:
+          type: string
+          enum: [previous, year]
+          description: The baseline used; always sent, echoes the request (`previous` when it was omitted)
+        coveredFrom:
+          type: string
+          format: date
+          description: |
+            Only when the baseline has data for part of its days: the first day with data. The comparison covers
+            this day to the end of the baseline, against the same days of the period.
         counts:
           type: object
           description: Items per kind for the period and manager, whatever `kind` was requested

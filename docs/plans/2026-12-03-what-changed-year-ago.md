@@ -3,7 +3,7 @@ spec: ../specs/2026-12-03-what-changed-year-ago.md
 status: approved         # approved by the person 2026-12-03; the plan is deleted after merge
 date: 2026-12-03
 mode: big
-base: 3d2fd19            # tag cmp-base-year-ago
+base: 838908b            # plan commit; tag cmp-base-year-ago = 3d2fd19
 ---
 
 # Plan: "What changed" against the same period last year
@@ -28,7 +28,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 ### L0 — contract
 - **Runs:** first, alone, committed before L1 and L2
 - **Owned paths:** `backend/api/openapi.yaml`, `docs/architecture/api-contract.md`, `ui/src/api/contract.js`,
-  `ui/src/mocks/fixtures/changes-year*.json`, `ui/src/mocks/catalog.js`, `ui/src/mocks/README.md`,
+  `ui/src/mocks/fixtures/changes-*.json`, `ui/src/mocks/catalog.js`, `ui/src/mocks/README.md`,
   `ui/tests/contract/**`, `ui/tests/fixtures/**`
 - **Skills:** `security`, `frontend-architecture`
 - **Gotchas:**

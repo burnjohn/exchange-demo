@@ -1,0 +1,288 @@
+{
+  "report": "company-changes",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "period": {
+      "from": "2025-12-01",
+      "to": "2026-02-28"
+    },
+    "compare": "year"
+  },
+  "response": {
+    "previousPeriod": {
+      "from": "2024-12-01",
+      "to": "2025-02-28",
+      "hasData": false
+    },
+    "compare": "year",
+    "counts": {
+      "loss": 0,
+      "stopped": 0,
+      "dropped": 0,
+      "new": 17,
+      "grew": 0
+    },
+    "items": [
+      {
+        "companyId": 2,
+        "name": "BrightBid",
+        "sides": [
+          "buyer",
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 51832,
+        "netProfitPrevious": 0,
+        "bought": 161600,
+        "boughtPrevious": 0,
+        "sold": 45100,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-05"
+      },
+      {
+        "companyId": 101,
+        "name": "BlueOrbit Media",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 49374,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 195776,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-04"
+      },
+      {
+        "companyId": 3,
+        "name": "Falcon Programmatic",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 44322,
+        "netProfitPrevious": 0,
+        "bought": 197855,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-06"
+      },
+      {
+        "companyId": 1,
+        "name": "Apex Demand",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 42140,
+        "netProfitPrevious": 0,
+        "bought": 180500,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-04"
+      },
+      {
+        "companyId": 103,
+        "name": "Vertex Sports",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 38746,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 159964,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-06"
+      },
+      {
+        "companyId": 102,
+        "name": "Pixelwave Publishing",
+        "sides": [
+          "buyer",
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 38539,
+        "netProfitPrevious": 0,
+        "bought": 35699,
+        "boughtPrevious": 0,
+        "sold": 153621,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-05"
+      },
+      {
+        "companyId": 4,
+        "name": "Kinetic Video Ads",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 32905,
+        "netProfitPrevious": 0,
+        "bought": 146356,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-07"
+      },
+      {
+        "companyId": 5,
+        "name": "Cobalt DSP",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 31741,
+        "netProfitPrevious": 0,
+        "bought": 148699,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-08"
+      },
+      {
+        "companyId": 106,
+        "name": "NorthPeak News",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 28131,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 116349,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-09"
+      },
+      {
+        "companyId": 9,
+        "name": "Evergreen Ads",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 18387,
+        "netProfitPrevious": 0,
+        "bought": 79944,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-12"
+      },
+      {
+        "companyId": 8,
+        "name": "Glide Media Buying",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 13203,
+        "netProfitPrevious": 0,
+        "bought": 66013,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-11"
+      },
+      {
+        "companyId": 105,
+        "name": "Appetite Games",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 6787,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 27703,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-08"
+      },
+      {
+        "companyId": 11,
+        "name": "Horizon Bidder",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 6143,
+        "netProfitPrevious": 0,
+        "bought": 32334,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2025-12-14"
+      },
+      {
+        "companyId": 108,
+        "name": "Lumen Apps",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 5700,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 20630,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-11"
+      },
+      {
+        "companyId": 109,
+        "name": "Harbor Mobile",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 3829,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 18229,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-12"
+      },
+      {
+        "companyId": 113,
+        "name": "Sunbeam Lifestyle",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 3025,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 13751,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-16"
+      },
+      {
+        "companyId": 112,
+        "name": "Echo Podcasts",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 1598,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 8877,
+        "soldPrevious": 0,
+        "firstDealOn": "2025-12-15"
+      }
+    ]
+  }
+}

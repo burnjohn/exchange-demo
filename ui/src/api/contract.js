@@ -222,8 +222,11 @@ export const CHANGE_KIND_ORDER = Object.freeze([
     CHANGE_KINDS.LOSS, CHANGE_KINDS.STOPPED, CHANGE_KINDS.DROPPED, CHANGE_KINDS.NEW, CHANGE_KINDS.GREW,
 ]);
 
-/** The only `compare` value for now: the previous period of the same length. */
+/** `compare`: the previous period of the same length (the default). */
 export const CHANGES_COMPARE_PREVIOUS = 'previous';
+
+/** `compare`: the period of the same calendar dates one year earlier (URL value `year`). */
+export const CHANGES_COMPARE_YEAR = 'year';
 
 /**
  * @typedef {'loss' | 'stopped' | 'dropped' | 'new' | 'grew'} ChangeKind
@@ -232,7 +235,7 @@ export const CHANGES_COMPARE_PREVIOUS = 'previous';
 /**
  * @typedef {object} CompanyChangesRequest  body of POST /reports/company-changes; `additionalProperties: false`
  * @property {{ from: string, to: string }} period   'YYYY-MM-DD'
- * @property {'previous'} [compare]
+ * @property {'previous' | 'year'} [compare]         default `previous`
  * @property {number} [manager]                      account manager id; limits items and counts
  * @property {ChangeKind} [kind]                     limits items, not counts
  */
@@ -255,7 +258,9 @@ export const CHANGES_COMPARE_PREVIOUS = 'previous';
 
 /**
  * @typedef {object} CompanyChanges  response of POST /reports/company-changes (not a paginator envelope)
- * @property {{ from: string, to: string, hasData: boolean }} previousPeriod   cut to the same days when the period ends today
+ * @property {{ from: string, to: string, hasData: boolean }} previousPeriod   the baseline period; cut as the period when it ends today, and to the covered days when `coveredFrom` is set
+ * @property {'previous' | 'year'} compare   the baseline used (echo; always sent)
+ * @property {string} [coveredFrom]          'YYYY-MM-DD', only when the baseline has data for part of its days
  * @property {Record<ChangeKind, number>} counts
  * @property {CompanyChangeItem[]} items     ordered by the server; the sentence of each is built in the UI from these fields
  */

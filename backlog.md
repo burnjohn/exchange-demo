@@ -8,6 +8,7 @@ Format:
 
 ```
 ## <plan path>
+- Hand-off 2026-12-03: done T1, T2 (narrow checks green; verify.sh --scope ui FAILED at ui-tests stories: 'By period: Week ... guard' play-test and 'Kit/Primitives/MultiSelect Countries with a group' axe violation, unrelated to changes-*); lane done; watch out: `ui/src/mocks/generate.mjs` (not L0-owned) deletes all fixture JSONs and throws on catalog cases it does not write, so it must learn `changes-year` / `changes-year-no-data` before anyone reruns it (they are hand-written, via a one-off script)
 ### L1 backend
 - [ ] T2 <title> — AC-2 — check: <narrow command>
 - [x] T1 <title> — VERIFY OK scope=backend (2026-12-02)
@@ -18,8 +19,8 @@ Format:
 
 ## docs/plans/2026-12-03-what-changed-year-ago.md
 ### L0 contract
-- [ ] T1 OpenAPI `compare: previous|year`, `compare` echo, `coveredFrom`; api-contract.md; contract.js — AC-2, AC-6, AC-7, AC-8 — check: docker compose exec -T ui npx vitest run tests/contract
-- [ ] T2 Fixtures `changes-year`, `changes-year-no-data`, `compare` in `changes-*`; catalog — AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/fixtures tests/contract && docker compose run --rm ui-tests contract
+- [x] T1 (narrow checks green: vitest tests/contract, ui-tests contract 84 passed; verify.sh --scope ui not OK, see hand-off) OpenAPI `compare: previous|year`, `compare` echo, `coveredFrom`; api-contract.md; contract.js — AC-2, AC-6, AC-7, AC-8 — check: docker compose exec -T ui npx vitest run tests/contract
+- [x] T2 (narrow checks green) Fixtures `changes-year`, `changes-year-no-data`, `compare` in `changes-*`; catalog — AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/fixtures tests/contract && docker compose run --rm ui-tests contract
 ### L1 backend
 - [ ] T3 Domain `YearAgoPeriod` + cut to covered days — AC-3, AC-4, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=YearAgoPeriodTest
 - [ ] T4 Request `compare` previous|year, 403 for buyer/seller — AC-8, AC-12 — check: docker compose exec -T backend php artisan test --compact --filter='ReportRequestValidationTest|CompanyChangesAccessTest'

@@ -72,7 +72,13 @@ docker compose run --rm ui-tests contract                         # every fixtur
   `changes-manager` (manager 1), `changes-empty` (manager 4), `changes-no-previous` (Dec 2025–Feb 2026, the series
   starts in Dec 2025, so `hasData: false`). A request with `kind` is answered from the one without it. Kinds follow
   the spec (3 % **and** $1,000; loss-making wins over new). `firstDealOn` is the 3rd–22nd of the first active month
-  and `lastDealOn` the last day of the last active month: the canvas has months only.
+  and `lastDealOn` the last day of the last active month: the canvas has months only. Every response carries
+  `compare` (`previous` here).
+- **`company-changes`, year ago** (spec 2026-12-03-what-changed-year-ago). `changes-year` (request `compare: year`,
+  Sep–Nov 2026): the seed keeps 14 months, so the baseline is covered from 2025-10-01: `coveredFrom`,
+  `previousPeriod` Oct 1–Nov 30 2025, and the figures of both windows cover Oct–Nov (both windows cut); every kind
+  present. `changes-year-no-data` (Dec 2025–Feb 2026, baseline Dec 2024–Feb 2025): `hasData: false`, only `new`.
+  Both are written by hand (not by `generate.mjs`): the monthly series has no 2025 months before December.
 - **Sparklines of endpoints** (`endpoints-*-months`): dimensions `endpointId` + `dateMonth`, metric `netProfit`; the
   company's monthly shape fitted so Sep–Nov and Jun–Aug add up to the endpoint row.
 - **Both cabinet, sold − bought** (`both-brightbid-net`): `netBoughtSold` alone, totals with comparison and 12

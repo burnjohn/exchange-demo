@@ -17,6 +17,7 @@
       "to": "2025-11-30",
       "hasData": false
     },
+    "compare": "previous",
     "counts": {
       "loss": 0,
       "stopped": 0,

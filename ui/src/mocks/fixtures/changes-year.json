@@ -1,0 +1,291 @@
+{
+  "report": "company-changes",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30"
+    },
+    "compare": "year"
+  },
+  "response": {
+    "previousPeriod": {
+      "from": "2025-10-01",
+      "to": "2025-11-30",
+      "hasData": true
+    },
+    "compare": "year",
+    "coveredFrom": "2025-10-01",
+    "counts": {
+      "loss": 1,
+      "stopped": 2,
+      "dropped": 4,
+      "new": 4,
+      "grew": 7
+    },
+    "items": [
+      {
+        "companyId": 108,
+        "name": "Lumen Apps",
+        "sides": [
+          "seller"
+        ],
+        "kind": "loss",
+        "netProfit": -408,
+        "netProfitPrevious": 900,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 9588,
+        "soldPrevious": 11375
+      },
+      {
+        "companyId": 8,
+        "name": "Glide Media Buying",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "stopped",
+        "netProfit": 0,
+        "netProfitPrevious": 10346,
+        "bought": 0,
+        "boughtPrevious": 51729,
+        "sold": null,
+        "soldPrevious": null,
+        "lastDealOn": "2025-10-31"
+      },
+      {
+        "companyId": 113,
+        "name": "Sunbeam Lifestyle",
+        "sides": [
+          "seller"
+        ],
+        "kind": "stopped",
+        "netProfit": 0,
+        "netProfitPrevious": 2871,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 0,
+        "soldPrevious": 13047,
+        "lastDealOn": "2025-11-30"
+      },
+      {
+        "companyId": 103,
+        "name": "Vertex Sports",
+        "sides": [
+          "seller"
+        ],
+        "kind": "dropped",
+        "netProfit": 23732,
+        "netProfitPrevious": 29665,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 97104,
+        "soldPrevious": 105116
+      },
+      {
+        "companyId": 106,
+        "name": "NorthPeak News",
+        "sides": [
+          "seller"
+        ],
+        "kind": "dropped",
+        "netProfit": 16048,
+        "netProfitPrevious": 20060,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 66844,
+        "soldPrevious": 73865
+      },
+      {
+        "companyId": 9,
+        "name": "Evergreen Ads",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "dropped",
+        "netProfit": 13257,
+        "netProfitPrevious": 16571,
+        "bought": 57640,
+        "boughtPrevious": 63173,
+        "sold": null,
+        "soldPrevious": null
+      },
+      {
+        "companyId": 109,
+        "name": "Harbor Mobile",
+        "sides": [
+          "seller"
+        ],
+        "kind": "dropped",
+        "netProfit": 2288,
+        "netProfitPrevious": 3388,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 10892,
+        "soldPrevious": 29082
+      },
+      {
+        "companyId": 6,
+        "name": "Delta Reach",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 9840,
+        "netProfitPrevious": 0,
+        "bought": 44730,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2026-10-09"
+      },
+      {
+        "companyId": 104,
+        "name": "StreamNest TV",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 8092,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 32640,
+        "soldPrevious": 0,
+        "firstDealOn": "2026-10-07"
+      },
+      {
+        "companyId": 7,
+        "name": "Ion Performance",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "new",
+        "netProfit": 4400,
+        "netProfitPrevious": 0,
+        "bought": 20949,
+        "boughtPrevious": 0,
+        "sold": null,
+        "soldPrevious": null,
+        "firstDealOn": "2026-10-10"
+      },
+      {
+        "companyId": 111,
+        "name": "Bytewise Studio",
+        "sides": [
+          "seller"
+        ],
+        "kind": "new",
+        "netProfit": 727,
+        "netProfitPrevious": 0,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 3633,
+        "soldPrevious": 0,
+        "firstDealOn": "2026-11-14"
+      },
+      {
+        "companyId": 2,
+        "name": "BrightBid",
+        "sides": [
+          "buyer",
+          "seller"
+        ],
+        "kind": "grew",
+        "netProfit": 47464,
+        "netProfitPrevious": 37022,
+        "bought": 155312,
+        "boughtPrevious": 139637,
+        "sold": 41616,
+        "soldPrevious": 38784
+      },
+      {
+        "companyId": 1,
+        "name": "Apex Demand",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "grew",
+        "netProfit": 35972,
+        "netProfitPrevious": 28058,
+        "bought": 157352,
+        "boughtPrevious": 143859,
+        "sold": null,
+        "soldPrevious": null
+      },
+      {
+        "companyId": 4,
+        "name": "Kinetic Video Ads",
+        "sides": [
+          "buyer"
+        ],
+        "kind": "grew",
+        "netProfit": 26112,
+        "netProfitPrevious": 20367,
+        "bought": 117300,
+        "boughtPrevious": 108207,
+        "sold": null,
+        "soldPrevious": null
+      },
+      {
+        "companyId": 105,
+        "name": "Appetite Games",
+        "sides": [
+          "seller"
+        ],
+        "kind": "grew",
+        "netProfit": 13106,
+        "netProfitPrevious": 10223,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 53495,
+        "soldPrevious": 41324
+      },
+      {
+        "companyId": 107,
+        "name": "Granite Finance Daily",
+        "sides": [
+          "seller"
+        ],
+        "kind": "grew",
+        "netProfit": 8070,
+        "netProfitPrevious": 6295,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 35086,
+        "soldPrevious": 27751
+      },
+      {
+        "companyId": 110,
+        "name": "CloudCast Radio",
+        "sides": [
+          "seller"
+        ],
+        "kind": "grew",
+        "netProfit": 6923,
+        "netProfitPrevious": 5400,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 27691,
+        "soldPrevious": 19684
+      },
+      {
+        "companyId": 112,
+        "name": "Echo Podcasts",
+        "sides": [
+          "seller"
+        ],
+        "kind": "grew",
+        "netProfit": 3348,
+        "netProfitPrevious": 2248,
+        "bought": null,
+        "boughtPrevious": null,
+        "sold": 18599,
+        "soldPrevious": 13227
+      }
+    ]
+  }
+}
