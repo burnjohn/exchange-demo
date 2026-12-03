@@ -43,6 +43,10 @@ Format:
 - [x] T3 both views use the helper — AC-5 — check: scripts/verify.sh --scope ui — VERIFY OK scope=frontend full=0
 - [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope ui — VERIFY OK scope=frontend full=0
 
+### L3 ui-tests repair
+- [ ] T14 Story plays and axe green (pre-existing failures on base) — check: make storybook-build && docker compose run --rm ui-tests stories
+- [ ] T15 Screenshot baselines rewritten and reviewed; cabinet 10 px drift explained — check: scripts/verify.sh --scope ui
+
 ## Follow-ups
 - [ ] Redesign, left out by the person on 2026-12-03: e2e on the seed (plan L3 T20–T23a, T29 e2e, T31) and the Storybook screenshot baselines (the exchange header gained "Financial overview"; rewrite them in `ui-tests screens --update`)
 - [ ] By region: Export still downloads the company table (exportOf in src/stores/exports.js has no region request); rows have no Δ or 12-month line (the region report has no comparison)

@@ -153,6 +153,28 @@ nav. Kinds, thresholds, order and formulas stay as they are.
     keep L0's shape (AC-7 cut windows, `coveredFrom`); no other fixture changes — AC-6, AC-7 — test:
     `ui/tests/fixtures/changes.test.js` — check: `docker compose exec -T ui node src/mocks/generate.mjs && git diff --stat ui/src/mocks/fixtures && docker compose exec -T ui npx vitest run tests/fixtures tests/contract`
 
+### L3 — ui-tests repair (added 2026-12-03, decided by the person)
+- **Runs:** after L2; its own commit `fix(ui-tests): pre-existing failures`
+- **Owned paths:** `ui/src/components/**/*.stories.js`, `ui/src/components/MultiSelect/**`, `ui/src/reports/**/*.stories.js`,
+  `ui/tests/ui/**`, `ui/INSIGHTS.md`
+- **Skills:** `vue2-best-practices`, `frontend-architecture`
+- **Gotchas:**
+  - These failures exist on the base `cmp-base-year-ago` (3d2fd19) before any of this run's code: 4 story tests
+    (Exchange report "By period: Week … guard" and "Switch to Month brings the grid back" plays call
+    `toHaveDisplayValue` on a `SelectField`, which is not a native select; "Persona from the toolbar" play;
+    MultiSelect "Countries with a group" has 1 axe violation) and 114/176 stale screenshot baselines
+    (backlog follow-up "rewrite the Storybook screenshot baselines").
+  - Fix the test, not the behaviour: a play asserts what the user sees (the SelectField's shown value); a real
+    product bug found on the way is reported, not fixed silently. An axe violation is fixed in the component
+    (accessible name, role), not by disabling the rule.
+  - Buyer, seller and both cabinets render 10 px taller from the filter row down than their baselines; find out
+    why (env drift vs a regression since the baselines were made) before rewriting them, and say which.
+  - Baselines only inside `ui-tests` (`docker compose run --rm ui-tests screens --update`); `make storybook-build` first.
+  - Do not change any What changed file (L2's work) or any non-story code outside `ui/src/components/MultiSelect/**`.
+- **Tasks:**
+  - T14 Story plays and axe green on the base failures — check: `make storybook-build && docker compose run --rm ui-tests stories`
+  - T15 Screenshot baselines rewritten and reviewed (cabinet drift explained) — check: `scripts/verify.sh --scope ui`
+
 ## Contracts
 | Contract | File | Lane |
 |---|---|---|
