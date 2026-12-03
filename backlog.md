@@ -104,6 +104,7 @@ Format:
 - [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
 
 ## Follow-ups
+- [ ] Phase B: one data layer — the redesign screens use api/reportClient.js + access/actor.js, the SPA uses api/client.js + access/store.js (R6); merge them when connecting the screens
 - [ ] Review #10: `src/mocks/generate.mjs:220` must call `exchangeCompaniesRequest(range, { showLossMaking: true })`, or regenerating fixtures breaks every Totals story (404)
 - [ ] Review #12: `verify.sh:123` counts layout checks as screenshots ("132" = 108 screenshots + 24 layout checks)
 - [ ] Product (RPT-04): should the Total row follow the loss-making filter? Today: "Total, 21 companies" with Σ from all deals. If yes: a filtered totals fixture (catalog, L0)

@@ -44,6 +44,10 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 review R1 fixes (implementer): "Clear filters" resets loss-making to hidden; Loss stories open with `args.query: {showLossMaking: true}`; panel reloads on period change only; stale endpoint answers dropped by a reload generation; `layout` stories checked after their play — by: orchestrator (accepted)
 - 2026-12-03 run: with loss-making hidden, the Total row keeps Σ from all deals (unfiltered totals) while the table lists 21 companies — why: footnote says Total is computed once from all deals; whether Total follows the filter is a product question (RPT-04) — by: orchestrator (open for the person)
 
+- 2026-12-03 run: main gained the R1–R8 migration (d967f05) during the run; merged into the branch (307fd9c), conflicts only in AGENTS.md ×2, frontend/INSIGHTS.md, vitest.config.mjs; plan base moved to d967f05 so owned paths measure only this branch — by: orchestrator
+- 2026-12-03 run: after the merge the SPA's components live in src/components, so the kit tests (no raw colour, compile + script setup) now cover only the kit folders and the redesigned screens; the SPA's own components keep their colours — why: this PR builds the kit in Storybook, it does not restyle the app — by: orchestrator
+- 2026-12-03 run: two data layers now sit side by side in frontend/src (the SPA's api/client.js + access/store.js from R6, and the redesign's api/reportClient.js + access/actor.js); unify them in phase B when the screens are connected — by: orchestrator (follow-up)
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person

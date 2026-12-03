@@ -3,7 +3,7 @@ spec: ../specs/2026-12-02-report-ui-storybook.md
 status: approved         # the person asked to plan and start implementing in one go (2026-12-02)
 date: 2026-12-02
 mode: big
-base: 094d7be
+base: d967f05   # main after R1–R8, merged in 307fd9c; was 094d7be
 ---
 
 # Plan: Report UI kit and screens in Storybook, on contract mocks
