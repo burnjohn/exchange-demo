@@ -42,6 +42,32 @@ UI-like columns tests one table. To pin the others, add such a column: see the `
 Validation does not catch it, because `columns` are not checked against the chosen model. R3/R4 must reject such columns per table
 (AC-14 in `docs/specs/2026-12-02-migration-to-target-architecture.md`).
 
+### 2026-12-03 — Fixed in R3: a metric a table lacks now routes or answers 422
+The entry above is resolved: `Infrastructure/ClickHouse/TableSelector` picks the first table that can serve every requested
+metric, else `MetricNotAvailable` → 422 (`TableRoutingTest`).
+
+### 2026-12-03 — The pivot transformer needs all four base metrics
+`StatisticGroupedByDateTransformer` reads `profitTotal` and friends; a pivoted request without `sspSpend`, `dspSpend`,
+`profit` and `netProfit` fails with "Undefined array key" (500). `ClickHouseStatisticsStore` therefore always adds them to the
+query and `AccessPolicy::strip` removes the unrequested ones for buyer/seller — do not drop either half.
+
 ## Tool and library notes
+
+### 2026-12-03 — Golden must run as its own suite
+The Golden suite shares ClickHouse with the other suites; running all suites in one PHPUnit process truncates data mid-run and
+golden fails spuriously (`fr-*-month-*` lose periods). Use `scripts/verify.sh` or `--testsuite=Golden`. `--filter=Company`
+also matches golden case names.
+
+### 2026-12-03 — ClickHouse `round` and JS `toFixed` disagree on ties
+ClickHouse rounds Float ties to even, JS `toFixed` rounds them up. A value computed on both sides (ARPC was) differs by a cent;
+compute a metric in one place only.
+
+### 2026-12-03 — `uniqueCompanies` counts accounts by name, approximately
+`MetricCompiler` (`Measure::uniqueCompanies`) uses `uniqCombined` over the account name, so two accounts with one name count
+once and the count is approximate. ARPC divides by it.
+
+### 2026-12-03 — `php artisan serve` drops environment variables
+Without `--no-reload` the served child process only gets a passthrough list (APP_ENV, PATH, …); everything else comes from
+`.env`. `DEMO_PERSONA_SWITCHER` set in the environment is then off and every request is 401.
 
 ## Open questions
