@@ -17,6 +17,7 @@ where everything else lives and when to read it.
 | [specs/2026-12-02-report-ui-storybook.md](specs/2026-12-02-report-ui-storybook.md) | You build the UI kit and the redesigned screens in Storybook on contract mocks (phase A of the redesign, now) |
 | [specs/2026-12-03-share-chart.md](specs/2026-12-03-share-chart.md) | Draft: share chart of buyers and sellers on the Totals screen (RPT-05), frontend only |
 | [specs/2026-12-03-what-changed.md](specs/2026-12-03-what-changed.md) | Draft: "What changed" vs the previous period (INS-01–03), new named report `company-changes` |
+| [specs/2026-12-03-endpoint-performance-report.md](specs/2026-12-03-endpoint-performance-report.md) | Named report `endpoint-performance`: one row per endpoint with a Total row, seller and buyer cabinets, metric `marginEcpm` |
 | [design/README.md](design/README.md) | You need the design: the live canvas link, its source in `design/canvas/`, and the concept docs (what each screen shows and why) |
 | [process/workflow.md](process/workflow.md) | You run any task: stages, agents, gates, `verify.sh`, `ship.sh`, `/goal`, `backlog.md`, `DECISIONS.md` |
 | [specs/_template.md](specs/_template.md), [plans/_template.md](plans/_template.md) | You write a spec or a plan |
