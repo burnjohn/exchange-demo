@@ -7,7 +7,7 @@ import { useScreen } from './useScreen.js';
 export function useSideCabinet(side, initial = {}) {
     const screen = useScreen(
         ({ client, actor, today }) => loadSideCabinet(client, { actor, today, period: filters.period, side }),
-        ({ actor, today }, status) => cabinetSkeleton(actor, today, filters.period, status),
+        ({ actor, today }, status) => cabinetSkeleton(actor, today, filters.period, status, side),
     );
     const filters = reactive({ period: defaultPeriodKey(screen.today), groupBy: 'month', ...initial, options: { periods: periodOptions(screen.today) } });
     screen.reload();

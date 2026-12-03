@@ -55,3 +55,25 @@ describe('both-sided cabinet · BrightBid', () => {
         expect(vm.links).toEqual({ sales: '/cabinet/sales', purchases: '/cabinet/purchases' });
     });
 });
+
+describe('one-sided cabinets opened by a both-sided actor · BrightBid (review R1 #1)', () => {
+    it('My purchases runs as buyer and marks My purchases as the current page', async () => {
+        const vm = await loadSideCabinet(client(BRIGHTBID), { actor: BRIGHTBID, today, period, side: 'buyer' });
+        expect(vm.status.state).toBe('ready');
+        expect(vm.hero.value).toBe(228400);
+        expect(vm.header.nav.map((n) => [n.label, n.current])).toEqual([['My numbers', false], ['My sales', false], ['My purchases', true]]);
+    });
+
+    it('My sales runs as seller and marks My sales as the current page', async () => {
+        const vm = await loadSideCabinet(client(BRIGHTBID), { actor: BRIGHTBID, today, period, side: 'seller' });
+        expect(vm.status.state).toBe('ready');
+        expect(vm.hero.value).toBe(61200);
+        expect(vm.header.nav.find((n) => n.current).label).toBe('My sales');
+    });
+
+    it('a state skeleton keeps the page current', async () => {
+        const vm = await loadSideCabinet(client(BRIGHTBID, 'empty'), { actor: BRIGHTBID, today, period, side: 'buyer' });
+        expect(vm.status.state).toBe('empty');
+        expect(vm.header.nav.find((n) => n.current).label).toBe('My purchases');
+    });
+});

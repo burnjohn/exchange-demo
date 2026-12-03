@@ -41,6 +41,20 @@ export const ShowAsTable = {
     },
 };
 
+// A both-sided company opens its own purchases from My numbers: the store runs them as buyer (review R1 #1).
+export const BothOpensMyPurchases = {
+    name: 'Both opens My purchases, BrightBid',
+    parameters: { persona: 'both-brightbid' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(canvasElement).toHaveTextContent('$228,400'), { timeout: 4000 });
+        await expect(canvasElement).not.toHaveTextContent('This report is not available');
+        const nav = within(canvas.getByRole('navigation', { name: 'Cabinet' }));
+        await expect(nav.getByRole('link', { name: 'My purchases' })).toHaveAttribute('aria-current', 'page');
+        await expect(nav.getByRole('link', { name: 'My numbers' })).not.toHaveAttribute('aria-current');
+    },
+};
+
 // States (spec AC-14, redesign AC-3): copy of financial-report-views.md §6, set through `parameters.scenario`.
 export const Loading = {
     name: 'Loading skeleton · AC-3',

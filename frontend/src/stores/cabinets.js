@@ -13,22 +13,25 @@ const SIDE = {
 
 export const CABINET_ROUTES = Object.freeze({ buyer: '/cabinet/purchases', seller: '/cabinet/sales', both: '/cabinet' });
 
-/** @returns {import('./viewModels.js').CabinetHeader} */
-export function cabinetHeader(actor) {
+/**
+ * @param {string} [page] the cabinet page shown: 'buyer', 'seller' or 'both'; defaults to the actor's own one.
+ * @returns {import('./viewModels.js').CabinetHeader}
+ */
+export function cabinetHeader(actor, page = actor.persona) {
     const pages = actor.persona === 'both' ? ['both', 'seller', 'buyer'] : [actor.persona];
     return {
         persona: actor.persona,
         personaLabel: PERSONA_LABEL[actor.persona],
         company: actor.company.name,
-        nav: pages.map((p, i) => ({ label: CABINET_LABEL[p], to: CABINET_ROUTES[p], current: i === 0 })),
+        nav: pages.map((p) => ({ label: CABINET_LABEL[p], to: CABINET_ROUTES[p], current: p === page })),
     };
 }
 
-export function cabinetSkeleton(actor, today, period, status) {
+export function cabinetSkeleton(actor, today, period, status, page) {
     const range = resolvePeriod(period, today);
     return {
         status: { periodLabel: range.label, ...status },
-        header: cabinetHeader(actor),
+        header: cabinetHeader(actor, page),
         periodLabel: range.label,
         hero: null, supporting: null, sold: null, bought: null, months: [], partialMonth: null, table: [], tableTotal: null,
     };
@@ -51,8 +54,9 @@ const firstActive = (m, months, metric) => months.find((mo) => (at(m, mo, metric
 export async function loadSideCabinet(client, { actor, today, period, side }) {
     const range = resolvePeriod(period, today);
     const { spend, cpm, point } = SIDE[side];
-    const { t, m, p } = await fetchSide(client, side, today, range);
-    const skeleton = (status) => cabinetSkeleton(actor, today, period, status);
+    // `both` is a UI persona: the API runs a both-sided company's own purchases as buyer, its sales as seller.
+    const { t, m, p } = await fetchSide(client, side, today, range, actor.persona === 'both' ? side : undefined);
+    const skeleton = (status) => cabinetSkeleton(actor, today, period, status, side);
     if (!m) return skeleton({ state: 'no-data' });
     if (!t || !num(t[spend])) return skeleton({ state: 'empty' });
     const year = lastFullMonths(today, 12);
@@ -62,7 +66,7 @@ export async function loadSideCabinet(client, { actor, today, period, side }) {
     const newestFirst = [...range.months].reverse();
     return {
         status: { state: 'ready', periodLabel: range.label },
-        header: cabinetHeader(actor),
+        header: cabinetHeader(actor, side),
         periodLabel: range.label,
         hero: { value: num(t[spend]), delta: heroDelta },
         supporting: {
