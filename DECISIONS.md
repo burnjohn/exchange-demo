@@ -108,4 +108,3 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 L1: demo data (slices > 1) changes shape; the `requests` multiplier is no longer redrawn per slice — why: slices must add up; affects `workshop:setup` data only, not goldens — by: orchestrator (L1)
 - 2026-12-03 L1 T5: 2–5 countries per seller account (home + a pick from a 15-code `COUNTRY_POOL`), fixed weights 0.55/0.20/0.15/0.07/0.03 with home first — by: orchestrator (L1)
 - 2026-12-03 L1 T6: device weights by traffic type — display: Phone .45, Desktop .30, Mobile/tablet .20, CTV .05; video: CTV .55, Phone .20, Desktop .15, Mobile/tablet .10; codes 1–4 only — by: orchestrator (L1)
-- 2026-12-03 L1: L1 added one sentence to `database/AGENTS.md` (outside its owned paths); accepted — why: it documents the new demo slices — by: orchestrator
