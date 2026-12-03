@@ -104,7 +104,7 @@ final class AccessPolicy
      */
     public function capabilities(Actor $actor, array $reports): array
     {
-        return [...$reports, 'export', ...($actor->isExchange() ? ['company-links'] : [])];
+        return [...$reports, ...($actor->isExchange() ? ['company-changes'] : []), 'export', ...($actor->isExchange() ? ['company-links'] : [])];
     }
 
     private function mayUse(Actor $actor, MetricVisibility $visibility): bool

@@ -3,8 +3,6 @@
 namespace Tests\Feature\Company;
 
 use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
-use Exchange\Infrastructure\Persistence\Models\DspCompany;
-use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
 use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
 use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;

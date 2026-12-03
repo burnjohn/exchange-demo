@@ -6,6 +6,7 @@ use Exchange\Application\Company\RenameCompany;
 use Exchange\Domain\Access\Actor;
 use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
 use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
 use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
@@ -124,7 +125,7 @@ class ByCompanyReconciliationTest extends TestCase
         $this->postJson('/api/v1/reports/by-company', $payload, $this->asSeller($this->sky))->assertUnprocessable();
         $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['sold']], $this->asExchange())->assertUnprocessable();
         $this->postJson('/api/v1/reports/by-company', [...$payload, 'filters' => [['name' => 'sspId', 'operator' => '=', 'value' => 1]]], $this->asExchange())->assertUnprocessable();
-        $this->getJson('/api/v1/me', $this->asExchange())->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'export', 'company-links']]);
+        $this->getJson('/api/v1/me', $this->asExchange())->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'company-changes', 'export', 'company-links']]);
     }
 
     public function test_ordering_and_paging(): void
@@ -228,7 +229,7 @@ class ByCompanyReconciliationTest extends TestCase
         $seller = SspCompany::factory()->create(['name' => 'Loss Supply']);
         $buyer = DspCompany::factory()->create(['name' => 'Gamma Demand']);
         $ssp = SettingsSsp::factory()->forCompany($seller)->create();
-        $dsp = \Exchange\Infrastructure\Persistence\Models\SettingsDsp::factory()->forCompany($buyer)->revenueShare(10)->create();
+        $dsp = SettingsDsp::factory()->forCompany($buyer)->revenueShare(10)->create();
         $this->company('Loss Supply', [['ssp_companies', $seller->id]]);
         $this->company('Gamma Demand', [['dsp_companies', $buyer->id]]);
         $this->insertStatistics([['YMD' => '2026-01-26', 'sspId' => $ssp->id, 'dspId' => $dsp->id, 'dspSpend' => 60, 'sspSpend' => 90]]);

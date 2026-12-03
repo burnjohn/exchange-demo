@@ -4,6 +4,7 @@ namespace Tests\Contract;
 
 use Exchange\Application\Reference\GetReference;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\InteractsWithClickHouse;
@@ -135,6 +136,33 @@ class OpenApiResponseTest extends TestCase
         $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['sspSpend', 'impressions', 'ecpmSsp']], $this->asSeller($this->sky))->assertOk());
         $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['netProfit']], $this->asBuyer($this->apex))->assertStatus(422));
         $this->assertConforms('/reports/by-company', 'post', $this->postJson('/api/v1/reports/by-company', $payload));
+    }
+
+    public function test_company_changes_for_the_exchange_conforms(): void
+    {
+        foreach ([['ssp_companies', $this->sky], ['ssp_companies', $this->moon], ['dsp_companies', $this->apex], ['dsp_companies', $this->beta]] as [$table, $account]) {
+            $company = DB::table('companies')->insertGetId(['name' => $account->name, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table($table)->where('id', $account->id)->update(['company_id' => $company]);
+        }
+        $body = ['period' => ['from' => '2026-02-01', 'to' => '2026-02-28'], 'compare' => 'previous'];
+
+        // Jan 2026 is the previous period: both market companies stopped (kind `stopped` with its last deal date).
+        $response = $this->postJson('/api/v1/reports/company-changes', $body, $this->asExchange());
+        $response->assertOk();
+        $this->assertConforms('/reports/company-changes', 'post', $response);
+        $this->assertContains('stopped', array_column($response->json('items'), 'kind'));
+        $this->assertNotEmpty($response->json('items.0.lastDealOn'));
+
+        $this->assertConforms('/reports/company-changes', 'post', $this->postJson('/api/v1/reports/company-changes', [...$body, 'kind' => 'new'], $this->asExchange()));
+    }
+
+    public function test_company_changes_errors_have_the_documented_shapes(): void
+    {
+        $body = ['period' => ['from' => '2026-02-01', 'to' => '2026-02-28']];
+
+        $this->assertConforms('/reports/company-changes', 'post', $this->postJson('/api/v1/reports/company-changes', $body));
+        $this->assertConforms('/reports/company-changes', 'post', $this->postJson('/api/v1/reports/company-changes', $body, $this->asBuyer($this->apex))->assertForbidden());
+        $this->assertConforms('/reports/company-changes', 'post', $this->postJson('/api/v1/reports/company-changes', [...$body, 'kind' => 'shrank'], $this->asExchange())->assertStatus(422));
     }
 
     public function test_report_errors_have_the_documented_shapes(): void

@@ -5,7 +5,9 @@ namespace Tests\Feature\Access;
 use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Exchange\Infrastructure\Persistence\Models\DspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\Feature\Access\Concerns\SeedsMarket;
@@ -172,7 +174,7 @@ class ByCompanyCabinetAccessTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $override
-     * @return \Illuminate\Testing\TestResponse<\Illuminate\Http\JsonResponse>
+     * @return TestResponse<JsonResponse>
      */
     private function cabinet(string $persona, array $override, ?int $company = null)
     {

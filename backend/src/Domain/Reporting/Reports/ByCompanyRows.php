@@ -296,8 +296,8 @@ final class ByCompanyRows
         $sums['netProfit'] += $fact->netProfit;
         $sums['impressions'] += $fact->impressions;
         foreach ($fact->ratios as $name => $ratio) {
-            $sums['ratios'][$name]['num'] = ($sums['ratios'][$name]['num'] ?? 0.0) + $ratio['value'] * $ratio['weight'];
-            $sums['ratios'][$name]['den'] = ($sums['ratios'][$name]['den'] ?? 0.0) + $ratio['weight'];
+            $soFar = $sums['ratios'][$name] ?? ['num' => 0.0, 'den' => 0.0];
+            $sums['ratios'][$name] = ['num' => $soFar['num'] + $ratio['value'] * $ratio['weight'], 'den' => $soFar['den'] + $ratio['weight']];
         }
     }
 
