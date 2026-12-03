@@ -1,0 +1,20 @@
+{
+  "ticket": "T-24 Workflow 1 next to the current pipeline (PR #4)",
+  "mode": "short",
+  "stages_min": {"spec": null, "plan": null, "implement": null, "verify": null, "docs": null},
+  "elapsed_to_pr_ready_min": null,
+  "human_active_min": null,
+  "tokens": 120997,
+  "tokens_scope": "subagents only (2 reviewer dispatches); main session not reported",
+  "agents": {"reviewer": 2},
+  "model_cost_usd": 4.43,
+  "model_cost_source": "engine budget meters at the end of the 3 runs: 0.81 + 0.34 + 3.28",
+  "loops_back": 1,
+  "human_interventions": [
+    {"stage": "context", "reason": "6 open questions; owner answered 'find the best option'"},
+    {"stage": "spec", "reason": "spec and plan approval"}
+  ],
+  "first_pass_verify": true,
+  "merged": null,
+  "rework_after_merge": null
+}
