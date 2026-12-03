@@ -8,6 +8,8 @@ use Exchange\Domain\Access\Actor;
 use Exchange\Domain\Access\ActorResolver;
 use Exchange\Domain\Access\CompanyDirectory;
 use Exchange\Domain\Access\Persona;
+use Exchange\Domain\Company\CompanyRepository;
+use Exchange\Domain\Shared\PassThroughIds;
 
 /**
  * Demo actor selection from X-Persona and X-Company-Id. Honoured only while DEMO_PERSONA_SWITCHER is on;
@@ -16,8 +18,9 @@ use Exchange\Domain\Access\Persona;
 final class PersonaSwitcherResolver implements ActorResolver
 {
     public function __construct(
-        private readonly CompanyDirectory $companies,
+        private readonly CompanyDirectory $directory,
         private readonly bool $enabled,
+        private readonly CompanyRepository $companies,
     ) {}
 
     public function resolve(?string $persona, ?string $companyId): ?Actor
@@ -38,11 +41,35 @@ final class PersonaSwitcherResolver implements ActorResolver
         }
 
         $id = (int) trim($companyId);
-        $name = $this->companies->nameOf($persona, $id);
+        // The pass-through accounts are the exchange's own: they have no cabinet (assumption A6).
+        if (in_array($id, $persona === Persona::Buyer ? PassThroughIds::DSP : PassThroughIds::SSP, true)) {
+            return null;
+        }
+        $name = $this->directory->nameOf($persona, $id);
         if ($name === null) {
             return null;
         }
 
-        return $persona === Persona::Buyer ? Actor::buyer($id, $name) : Actor::seller($id, $name);
+        $sides = $this->sidesOf($persona, $id);
+
+        return $persona === Persona::Buyer ? Actor::buyer($id, $name, $sides) : Actor::seller($id, $name, $sides);
+    }
+
+    /**
+     * The sides the actor's company trades on, from the accounts linked to it. An account without a company trades
+     * on its own side only.
+     *
+     * @return list<Persona>
+     */
+    private function sidesOf(Persona $persona, int $accountId): array
+    {
+        $account = $persona === Persona::Buyer ? $this->companies->demandAccount($accountId) : $this->companies->supplyAccount($accountId);
+        foreach ($this->companies->companies() as $company) {
+            if ($account?->companyId !== null && $company->id === $account->companyId) {
+                return [...($company->demand !== null ? [Persona::Buyer] : []), ...($company->supply !== null ? [Persona::Seller] : [])];
+            }
+        }
+
+        return [$persona];
     }
 }

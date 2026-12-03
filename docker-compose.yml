@@ -72,6 +72,8 @@ services:
         environment:
             CI: ${CI:-}
             TRACE_STRICT: ${TRACE_STRICT:-0}
+            # The e2e suite reaches the app over the compose network (the nginx service), never localhost.
+            E2E_BASE_URL: ${E2E_BASE_URL:-http://web}
         volumes:
             - ./ui:/var/www/ui:ro
             # Writable only where the checks write: screenshot baselines and Playwright output.

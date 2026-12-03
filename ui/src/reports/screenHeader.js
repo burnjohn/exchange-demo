@@ -4,15 +4,18 @@
 import { CABINET_ROUTES } from '../stores/cabinets.js';
 import { CABINET_LABEL, PERSONA_LABEL } from '../stores/mapping.js';
 
-const EXCHANGE_NAV = Object.freeze([
-    { label: 'Financial report', to: '#financial-report', current: true },
-    { label: 'Profit by', to: '#profit-by', current: false },
-    { label: 'ARPC', to: '#arpc', current: false },
+const EXCHANGE_NAV = (current) => Object.freeze([
+    { label: 'Financial report', to: '/finance/financialreport/by-company', current: current === 'report' },
+    { label: 'Profit by', to: '/finance/financialreport/profit-by', current: false },
+    { label: 'ARPC', to: '/finance/financialreport/arpc', current: false },
 ]);
 
-/** AppHeader props of an exchange screen opened by `actor`. */
-export function exchangeHeader(actor) {
-    if (actor.persona === 'exchange') return { persona: 'exchange', personaLabel: PERSONA_LABEL.exchange, company: null, nav: EXCHANGE_NAV };
+/**
+ * AppHeader props of an exchange screen opened by `actor`.
+ * @param {'report' | 'changes'} [current] the nav item to mark: What changed is reached from Totals, not from the nav
+ */
+export function exchangeHeader(actor, current = 'report') {
+    if (actor.persona === 'exchange') return { persona: 'exchange', personaLabel: PERSONA_LABEL.exchange, company: null, nav: EXCHANGE_NAV(current) };
     return {
         persona: actor.persona,
         personaLabel: PERSONA_LABEL[actor.persona],

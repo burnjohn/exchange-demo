@@ -8,14 +8,18 @@
 //   'no-data'          `data: []` for every call (no statistics at all for the period)
 //   'error'            rejects with 500
 // Persona rules of the server (redesign spec *Contracts*): buyer and seller get 403 for an exchange-only report
-// and 422 for a dimension, metric or filter outside their allowed set; an unknown actor is 401.
-import { DIMENSIONS, METRICS, PERSONA_ALLOWED } from '../api/contract.js';
+// (`company-changes` included) and 422 for a dimension, metric or filter outside their allowed set (a both-sided
+// cabinet may also ask `netBoughtSold`); an unknown actor is 401.
+// Two readings of the contract: a `netProfit` filter does not touch a request without the `companyId` dimension
+// (the Total ignores the loss-making filter), and a `company-changes` request with a `kind` is answered from the
+// fixture of the same request without it (items of that kind, counts of all kinds).
+import { DIMENSIONS, METRICS, REPORTS, allowedFor } from '../api/contract.js';
 import { FIXTURES } from './fixtures/index.js';
 
 export const SCENARIOS = Object.freeze(['ready', 'loading', 'empty', 'no-data', 'error']);
 
 /** Reports of the OpenAPI `ReportName` enum that only the exchange may run. */
-export const EXCHANGE_ONLY_REPORTS = Object.freeze(['financial-overview', 'profit-by', 'arpc', 'platform-statistics']);
+export const EXCHANGE_ONLY_REPORTS = Object.freeze(['financial-overview', 'profit-by', 'arpc', 'platform-statistics', REPORTS.COMPANY_CHANGES]);
 
 const API_PERSONAS = ['exchange', 'buyer', 'seller'];
 const METRIC_NAMES = Object.values(METRICS);
@@ -48,8 +52,8 @@ const COMPARE = {
 };
 
 /** 422 body for names the persona may not ask for, or null. */
-function personaViolations(persona, request) {
-    const allowed = PERSONA_ALLOWED[persona];
+function personaViolations(persona, request, sides) {
+    const allowed = allowedFor(persona, sides);
     const errors = {};
     (request.dimensions || []).forEach((d, i) => {
         if (!allowed.dimensions.includes(d)) errors[`dimensions.${i}`] = [`The dimension ${d} is not available for ${persona}.`];
@@ -58,15 +62,31 @@ function personaViolations(persona, request) {
         if (!allowed.metrics.includes(m)) errors[`metrics.${i}`] = [`The metric ${m} is not available for ${persona}.`];
     });
     (request.filters || []).forEach((f, i) => {
-        if (!allowed.metrics.includes(f.name) && !allowed.dimensions.includes(f.name)) {
+        if (!allowed.filters.includes(f.name)) {
             errors[`filters.${i}.name`] = [`The filter ${f.name} is not available for ${persona}.`];
         }
     });
     return Object.keys(errors).length ? { message: 'The given data was invalid.', errors } : null;
 }
 
+function findChanges(candidates, request) {
+    const exact = candidates.find((f) => same(f.request, request));
+    if (exact) return clone(exact.response);
+    if (!request.kind) return null;
+    const { kind, ...rest } = request;
+    const base = candidates.find((f) => same(f.request, rest));
+    return base ? { ...clone(base.response), items: base.response.items.filter((item) => item.kind === kind) } : null;
+}
+
+/** `company-changes` answered for the scenarios: nothing listed; `no-data` also has no previous period. */
+function emptyChanges(response, hasData) {
+    const counts = Object.fromEntries(Object.keys(response.counts).map((kind) => [kind, 0]));
+    return { ...response, previousPeriod: { ...response.previousPeriod, hasData }, counts, items: [] };
+}
+
 function find(fixtures, name, request, actor) {
     const candidates = fixtures.filter((f) => f.report === name && sameActor(f.actor, actor));
+    if (name === REPORTS.COMPANY_CHANGES) return findChanges(candidates, request);
     const exact = candidates.find((f) => same(f.request, request));
     if (exact) return clone(exact.response);
     // A metric filter (e.g. "Show loss-making" off → netProfit > 0) is applied to the unfiltered fixture.
@@ -76,6 +96,8 @@ function find(fixtures, name, request, actor) {
     const base = candidates.find((f) => same(f.request, { ...request, filters: rest }));
     if (!base) return null;
     const response = clone(base.response);
+    // The Total is not a list of companies: the loss-making filter leaves it as it is.
+    if (!(request.dimensions || []).includes(DIMENSIONS.COMPANY_ID)) return response;
     response.data = response.data.filter((row) => metricFilters.every((f) => COMPARE[f.operator](Number(row[f.name]), Number(f.value))));
     return withRows(response, response.data);
 }
@@ -102,15 +124,20 @@ export function createMockTransport({ scenario = 'ready', fixtures = FIXTURES } 
                 if (EXCHANGE_ONLY_REPORTS.includes(name)) {
                     return Promise.reject({ status: 403, body: { message: `The report ${name} is not available for ${actor.persona}.` } });
                 }
-                const invalid = personaViolations(actor.persona, request);
+                const invalid = personaViolations(actor.persona, request, actor.cabinet === 'both' ? ['buyer', 'seller'] : [actor.persona]);
                 if (invalid) return Promise.reject({ status: 422, body: invalid });
             }
             const response = find(fixtures, name, request, actor);
             if (!response) {
                 return Promise.reject({ status: 404, body: { message: `No fixture for ${name} as ${actor.cabinet || actor.persona}${actor.company ? ` ${actor.company.id}` : ''}: ${JSON.stringify(canonical(request))}` } });
             }
+            if (name === REPORTS.COMPANY_CHANGES) {
+                if (scenario === 'no-data') return Promise.resolve(emptyChanges(response, false));
+                return Promise.resolve(scenario === 'empty' ? emptyChanges(response, response.previousPeriod.hasData) : response);
+            }
             if (scenario === 'no-data') return Promise.resolve(withRows(response, []));
-            const history = (request.dimensions || []).length > 0 && request.dimensions.every((d) => d === DIMENSIONS.DATE_MONTH);
+            const periods = [DIMENSIONS.DATE_MONTH, DIMENSIONS.DATE_WEEK, DIMENSIONS.DATE];
+            const history = (request.dimensions || []).length > 0 && request.dimensions.every((d) => periods.includes(d));
             if (scenario === 'empty' && !history) {
                 return Promise.resolve(withRows(response, []));
             }

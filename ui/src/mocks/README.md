@@ -59,3 +59,21 @@ docker compose run --rm ui-tests contract                         # every fixtur
 - **Too many periods:** net profit by day over Sep–Nov 2026 (91 columns); `dateGroup: 'day'` with the
   `dateMonth` dimension, because the contract has no day dimension (R4 renames it with the rest).
 - **Missing side** is `null` in the response (`sspSpend` of a buyer-only company), never `0`.
+- **Week, filters, What changed (T-22).** `exchange-by-period-week`: net profit totals over 14 weeks (Sep–Nov) and
+  27 weeks (Jun–Nov), dimension `dateWeek`, periods `YYYY-WW` (ISO week, `2026-36` = Aug 31–Sep 6): both are over 13
+  columns, so the screen shows the guard and asks for the totals only. `exchange-by-period-filtered`: Jun–Nov with
+  `netProfit > 0` (loss-making hidden), and with `accountManagerId = 1` (loss-making shown and hidden, and the
+  manager's Total, which ignores the toggle). Filter order in the request: `netProfit` first, then the manager.
+  The generator builds these requests itself (`withFilters`): a store builder that differs must be matched here.
+  The mock transport also leaves a Total (no `companyId` dimension) alone when a `netProfit` filter comes.
+- **Managers.** The canvas names none. Fixtures assign them: manager 4 owns the companies that did not move in
+  Sep–Nov (so "nothing moved" has a request), the moved ones are shared by managers 1–3 in the order of the table.
+- **`company-changes`.** `changes-all` (Sep–Nov against Jun–Aug 2026: 1 loss, 2 stopped, 4 dropped, 4 new, 7 grew),
+  `changes-manager` (manager 1), `changes-empty` (manager 4), `changes-no-previous` (Dec 2025–Feb 2026, the series
+  starts in Dec 2025, so `hasData: false`). A request with `kind` is answered from the one without it. Kinds follow
+  the spec (3 % **and** $1,000; loss-making wins over new). `firstDealOn` is the 3rd–22nd of the first active month
+  and `lastDealOn` the last day of the last active month: the canvas has months only.
+- **Sparklines of endpoints** (`endpoints-*-months`): dimensions `endpointId` + `dateMonth`, metric `netProfit`; the
+  company's monthly shape fitted so Sep–Nov and Jun–Aug add up to the endpoint row.
+- **Both cabinet, sold − bought** (`both-brightbid-net`): `netBoughtSold` alone, totals with comparison and 12
+  months; one fixture answers the cabinet run as buyer or as seller.

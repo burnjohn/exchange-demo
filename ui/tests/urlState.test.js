@@ -61,3 +61,35 @@ describe.each(reports.map((report) => [report.name, report]))('report %s: openin
         expect(store.rows).toHaveLength(1);
     });
 });
+
+describe('AC-13 / what-changed AC-9: the screens\' parameters round trip through the URL', () => {
+    it('exchange: every parameter survives a state → query → state trip; defaults stay out of the URL', async () => {
+        const { exchangeStateToQuery, parseExchangeQuery } = await import('../src/reports/exchange/urlState');
+        const state = { mode: 'by-period', selected: 7, period: 'last-6-months', groupBy: 'week', metric: 'dspSpend', managerId: 2, showLossMaking: true };
+        const query = exchangeStateToQuery(state);
+        expect(query).toEqual({ view: 'by-period', period: 'last-6-months', groupBy: 'week', metric: 'dspSpend', manager: '2', lossMaking: 'true', company: '7' });
+        expect(parseExchangeQuery(query)).toEqual({
+            mode: 'by-period', selected: 7, query: { period: 'last-6-months', groupBy: 'week', metric: 'dspSpend', managerId: 2, showLossMaking: true },
+        });
+        expect(exchangeStateToQuery({ mode: 'totals', groupBy: 'month', metric: 'netProfit' })).toEqual({});
+    });
+
+    it('exchange: broken or unknown values are ignored, the screen opens on its defaults', async () => {
+        const { parseExchangeQuery } = await import('../src/reports/exchange/urlState');
+        expect(parseExchangeQuery({ view: 'nope', groupBy: 'year', metric: 'profit', manager: '99', company: 'x', lossMaking: 'yes' })).toEqual({ mode: 'totals', selected: null, query: {} });
+    });
+
+    it('cabinets carry no parameters of their own: the exchange keys never reach their URL', async () => {
+        const { exchangeStateToQuery } = await import('../src/reports/exchange/urlState');
+        expect(Object.keys(exchangeStateToQuery({ mode: 'totals' }))).toEqual([]);
+    });
+
+    it('What changed: the kind, period and manager are in the URL; the kind switch defaults to All', async () => {
+        const { changesStateToQuery, parseChangesQuery, exchangeLink } = await import('../src/reports/exchange/urlState');
+        expect(changesStateToQuery({ kind: 'dropped', period: 'last-6-months', managerId: 1 })).toEqual({ kind: 'dropped', period: 'last-6-months', manager: '1' });
+        expect(changesStateToQuery({ kind: 'all' })).toEqual({});
+        expect(parseChangesQuery({ kind: 'dropped', manager: '1' })).toEqual({ kind: 'dropped', query: { managerId: 1 } });
+        expect(parseChangesQuery({ kind: 'bogus' })).toEqual({ kind: 'all', query: {} });
+        expect(exchangeLink({ company: 12, period: 'sep-nov-2026' })).toBe('/finance/financialreport/by-company?period=sep-nov-2026&company=12');
+    });
+});

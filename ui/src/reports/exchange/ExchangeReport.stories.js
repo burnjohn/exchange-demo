@@ -47,6 +47,50 @@ export const Totals = {
     },
 };
 
+export const ShareCard = {
+    name: 'Totals · Share: who buys from us, then who sells to us · AC-1, AC-4, AC-11',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await ready(canvasElement, '$268.4K');
+        const card = canvasElement.querySelector('[data-test="share-card"]');
+        await expect(within(card).getByRole('heading', { name: 'Who buys from us: share of the period' })).toBeInTheDocument();
+        await expect(within(card).getByRole('button', { name: 'Bought from us, by buyer' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(within(card).getByRole('img')).toHaveAttribute('aria-label', expect.stringMatching(/^Bought from us by buyer, Sep–Nov 2026: /));
+        // Loss-making hidden: the donut sums the rows of the table and the legend says so.
+        await expect(within(card).getByText(/Loss-making companies hidden by the filter are not in it/)).toBeInTheDocument();
+        await userEvent.click(within(card).getByRole('button', { name: 'Sold to us, by seller' }));
+        await expect(within(card).getByRole('heading', { name: 'Who sells to us: share of the period' })).toBeInTheDocument();
+        await expect(within(card).getByRole('table', { name: 'Sold to us by seller, Sep–Nov 2026' })).toBeInTheDocument();
+        // No new request: the card reads the rows of the table.
+        await expect(canvas.getByRole('table', { name: 'Companies by net profit, Sep–Nov 2026' })).toBeInTheDocument();
+    },
+};
+
+export const ShareCardAllCompanies = {
+    name: 'Totals · Share with loss-making shown: the legend Total equals the table Total · AC-4, AC-11',
+    tags: ['layout'],
+    args: { query: { showLossMaking: true } },
+    play: async ({ canvasElement }) => {
+        await ready(canvasElement, '$268.4K');
+        const card = canvasElement.querySelector('[data-test="share-card"]');
+        await waitFor(() => expect(card.querySelector('[data-test="total-note"]')).toBeNull());
+        await expect(card).toHaveTextContent(/Total, 11 buyers\s*\$1,312\.9K/);
+        await expect(canvasElement.querySelector('[data-test="total"]')).toHaveTextContent('$1,312.9K');
+    },
+};
+
+export const ShareKeyboard = {
+    name: 'Totals · Share: a focused legend row is read out · AC-7',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        await ready(canvasElement, '$268.4K');
+        const card = canvasElement.querySelector('[data-test="share-card"]');
+        within(card).getAllByText('Apex Demand')[0].focus();
+        await waitFor(() => expect(card.querySelector('[aria-live="polite"]')).toHaveTextContent(/^Apex Demand: bought \$231\.4K, \d+\.\d% of /));
+    },
+};
+
 export const MonthReadout = {
     name: 'Month readout on hover and focus · AC-7',
     tags: ['layout'],
@@ -198,7 +242,8 @@ export const SwitchMetric = {
         await expect(canvas.getByRole('link', { name: 'Totals' })).toHaveAttribute('aria-current', 'page');
         await ready(canvasElement, '$268.4K');
         await userEvent.click(canvas.getByRole('link', { name: 'By period' }));
-        await ready(canvasElement, 'Net profit by company and month');
+        // The metric is part of the URL state: By period opens on the metric the person chose.
+        await ready(canvasElement, 'Bought from us, by company and month');
     },
 };
 
@@ -227,11 +272,15 @@ export const TooManySwitchToMonth = {
     },
 };
 
-export const WeekHasNoData = {
-    name: 'By period: Week has no v1 request, error state',
+export const WeekGuard = {
+    name: 'By period: Week works; 14 weeks in Sep–Nov are too many, so the guard · AC-16, AC-18',
     tags: ['screen'],
     args: { mode: 'by-period', query: { groupBy: 'week' } },
     play: async ({ canvasElement }) => {
-        await waitFor(() => expect(within(canvasElement).getByRole('alert')).toHaveTextContent("Couldn't load the report. Your filters are kept."));
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Narrow the period' })).toBeInTheDocument(), { timeout: 4000 });
+        await expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveDisplayValue('Week');
+        await expect(canvas.getByRole('button', { name: 'Switch to Month' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('alert')).toBeNull();
     },
 };

@@ -13,8 +13,9 @@ export const Palette = {
     args: { show: 'color' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('#3B2FE3')).toBeInTheDocument();
-        await expect(canvas.getByText('#E8970C')).toBeInTheDocument();
+        // Two tokens may share a value (the share ramp reuses the bought and sold blues): at least one swatch shows it.
+        await expect(canvas.getAllByText('#3B2FE3').length).toBeGreaterThan(0);
+        await expect(canvas.getAllByText('#E8970C').length).toBeGreaterThan(0);
     },
 };
 

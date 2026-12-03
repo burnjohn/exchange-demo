@@ -104,7 +104,7 @@ final class AccessPolicy
      */
     public function capabilities(Actor $actor, array $reports): array
     {
-        return [...$reports, 'export', ...($actor->isExchange() ? ['company-links'] : [])];
+        return [...$reports, ...($actor->isExchange() ? ['company-changes'] : []), 'export', ...($actor->isExchange() ? ['company-links'] : [])];
     }
 
     private function mayUse(Actor $actor, MetricVisibility $visibility): bool
@@ -113,6 +113,7 @@ final class AccessPolicy
             MetricVisibility::Everyone => true,
             MetricVisibility::BuyerSide => $actor->persona === Persona::Buyer,
             MetricVisibility::SellerSide => $actor->persona === Persona::Seller,
+            MetricVisibility::ExchangeOrBothSides => $actor->tradesOnBothSides(),
             MetricVisibility::ExchangeOnly => false,
         };
     }
