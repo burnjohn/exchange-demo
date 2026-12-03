@@ -17,6 +17,18 @@ export const useAccessStore = defineStore('access', {
         persona: (state) => state.me?.persona ?? 'exchange',
         capabilities: (state) => state.me?.capabilities ?? [],
         switcherEnabled: (state) => state.me?.personaSwitcherEnabled === true,
+        /**
+         * The actor the screens' data layer gets: persona + company from `/me`; a company with a buyer and a seller
+         * side is the UI persona `both` (never derived from a URL). Null while nobody is signed in.
+         */
+        actor: (state) => {
+            const me = state.me;
+            if (!me) return null;
+            if (me.persona === 'exchange' || !me.company) return { persona: 'exchange', company: null };
+            const sides = me.company.sides ?? [];
+            const persona = sides.includes('buyer') && sides.includes('seller') ? 'both' : me.persona;
+            return { persona, company: { id: me.company.id, name: me.company.name } };
+        },
         /** What config functions get: the persona and a capability check. */
         context() {
             return { persona: this.persona, capabilities: this.capabilities };
