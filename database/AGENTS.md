@@ -3,8 +3,11 @@
 MySQL 8 holds reference data that people edit: companies, their supply and demand accounts, endpoints and
 managers. ClickHouse 24.8 holds statistics: the raw table, aggregating materialized views, and dictionaries that read
 MySQL. This is the `database/` part of the repository
-([target-architecture.md](../docs/architecture/target-architecture.md#database)); the backend loads the migrations
-and seeders from here.
+([architecture](docs/architecture/overview.md), [what each table stores](docs/architecture/data-model.md)); the
+backend loads the migrations and seeders from here.
+
+**Every document about this part** (its own `docs/` and the shared specs and product docs it relies on) is listed
+in [README.md → Documents about this module](README.md#documents-about-this-module).
 
 Skills: `mysql-table-design`, `clickhouse-best-practices`.
 

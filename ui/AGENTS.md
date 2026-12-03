@@ -2,6 +2,10 @@
 
 Vue 2.7 SPA: Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts, Vite 5. It talks to the backend only
 through `/api/v1` ([contract](../backend/api/openapi.yaml), [explained](../docs/architecture/api-contract.md)).
+Architecture (principles, the `src/` layout now vs target): [docs/architecture/overview.md](docs/architecture/overview.md).
+
+**Every document about this part** (its own `docs/`, the design, the redesign specs and plans, the product docs)
+is listed in [README.md → Documents about this module](README.md#documents-about-this-module).
 
 Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you touch what a persona sees.
 
@@ -85,7 +89,7 @@ They live beside the SPA above and are not routed yet; phase B of the redesign c
 ### Storybook checks
 
 Tests are Vitest (`*.test.js` next to the code, or under `tests/`). Browser checks run in the test-only
-`ui-tests` service (Playwright's Chromium needs glibc; the `frontend` container is alpine) against the static
+`ui-tests` service (Playwright's Chromium needs glibc; the `ui` container is alpine) against the static
 build in `storybook-static/`, so build it first.
 
 | Command | What it does |
@@ -109,5 +113,5 @@ build in `storybook-static/`, so build it first.
 - `ui-tests` mounts `ui/` read-only (only `tests/ui/` is writable) and keeps its own `node_modules`
   volume; it reinstalls when `package-lock.json` changes.
 - Vue 2 templates drop `<style>` tags: a story that needs CSS imports a `.css` file or a component with `<style>`.
-- Do not add mounts to the `frontend` service: `backend/tests/Architecture/LayoutTest.php` fails on anything
-  besides `./frontend` there.
+- Do not add mounts to the `ui` service: `backend/tests/Architecture/LayoutTest.php` fails on anything
+  besides `./ui` there.

@@ -6,7 +6,8 @@ exchange earned. Demo project and template for AI-assisted engineering workshops
 **Three parts, one repository:** `ui/` (Vue 2.7 SPA), `backend/` (Laravel API in onion layers under
 `backend/src`, namespace `Exchange\`) and `database/` (MySQL migrations, ClickHouse SQL, seed, schema tests). The
 only bridge between the SPA and the API is `/api/v1` ([openapi.yaml](backend/api/openapi.yaml)). The layers and what
-goes where: [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md). The legacy code
+goes where: [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md) (cross-cutting) and each
+part's `docs/architecture/overview.md`. The legacy code
 (`app/`, `Modules/`, `/web-api`, `resources/js`) is gone: `NoLegacyTest` keeps it that way.
 
 ## Every task: three mandatory steps
@@ -113,10 +114,11 @@ pipeline (it writes `docs/retros/` and proposes `INSIGHTS.md` curation without a
 | You start a feature or need the product goals | [docs/specs/abstract-project-spec.md](docs/specs/abstract-project-spec.md) |
 | You touch who sees what | [docs/product/personas.md](docs/product/personas.md) |
 | You write or check a scenario | [docs/product/user-scenarios.md](docs/product/user-scenarios.md) |
-| You decide where code goes | [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md) |
+| You decide where code goes | [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md), then the part's own: [backend](backend/docs/architecture/overview.md), [ui](ui/docs/architecture/overview.md), [database](database/docs/architecture/overview.md) |
+| You need what the databases store | [database/docs/architecture/data-model.md](database/docs/architecture/data-model.md) |
 | You work on the refactoring (steps R0–R8) | [docs/specs/2026-12-02-migration-to-target-architecture.md](docs/specs/2026-12-02-migration-to-target-architecture.md) |
 | You run a task through the pipeline | [docs/process/workflow.md](docs/process/workflow.md) |
-| You work in a module | the `AGENTS.md` in that module's folder |
+| You work in a module | the `AGENTS.md` in that module's folder; its `README.md` lists every document about the module |
 
 Module instructions: [backend/AGENTS.md](backend/AGENTS.md) (layers, reporting engine),
 [ui/AGENTS.md](ui/AGENTS.md) (SPA), [database/AGENTS.md](database/AGENTS.md) (schemas and seed).

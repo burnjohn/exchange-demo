@@ -2,9 +2,12 @@
 
 The API behind the SPA: reports on what sellers sold, what buyers bought and what the exchange earned. Code lives in
 `backend/src` (namespace `Exchange\`) in four layers; the rules are in
-[target-architecture.md](../docs/architecture/target-architecture.md) and are enforced by Deptrac
+[docs/architecture/overview.md](docs/architecture/overview.md) and are enforced by Deptrac
 (`backend/deptrac.yaml`, no baseline). The HTTP contract is [openapi.yaml](api/openapi.yaml), described in
 [api-contract.md](../docs/architecture/api-contract.md).
+
+**Every document about this part** (its own `docs/` and the shared specs, plans and product docs it relies on) is
+listed in [README.md → Documents about this module](README.md#documents-about-this-module).
 
 Skills: `onion-architecture`, `laravel-best-practices`, `clickhouse-best-practices`, `security`, and
 `phpunit-testing` for tests.

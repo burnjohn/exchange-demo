@@ -17,7 +17,7 @@ interaction, reduced-motion, screenshot (1440 / 1280 / 390) and traceability che
 Mode: **big**: about 30 tasks, a new toolchain, a data layer and a component kit. All lanes are
 frontend, and they run **in order, not in parallel** (see Risks: one Docker stack per checkout).
 
-Target layout (from `docs/architecture/target-architecture.md#frontend`, new code only, legacy untouched):
+Target layout (from `ui/docs/architecture/overview.md`, formerly the Frontend section of `docs/architecture/target-architecture.md`, new code only, legacy untouched):
 
 ```
 ui/
@@ -67,9 +67,9 @@ ui/
     named volume. The old docs say `node` / `resources/js`: those are pre-R1 and wrong.
   - `node:20-alpine` cannot run Playwright's Chromium (musl). Browser checks run in a **new test-only
     compose service** (`ui-tests`, `profiles: [tools]`, image `mcr.microsoft.com/playwright:v<same as the
-    installed playwright>-jammy`) that mounts `./frontend` and `./backend/api/openapi.yaml` read-only.
-    Do **not** add mounts to the `frontend` service: `backend/tests/Architecture/LayoutTest.php` fails on
-    anything besides `./frontend` there. After touching `docker-compose.yml` run
+    installed playwright>-jammy`) that mounts `./ui` and `./backend/api/openapi.yaml` read-only.
+    Do **not** add mounts to the `ui` service: `backend/tests/Architecture/LayoutTest.php` fails on
+    anything besides `./ui` there. After touching `docker-compose.yml` run
     `scripts/verify.sh --scope backend` (the Architecture suite reads it).
   - The `ui-tests` service needs its own `node_modules` volume (linux-glibc), never the alpine one.
   - No network in Storybook (AC-1): the canvas loads Archivo from Google Fonts; bundle it instead
@@ -139,7 +139,7 @@ ui/
     also **rejects** with 422 a request asking for a metric outside the persona's allowed set, as the real
     API will (redesign spec *Contracts*), and with 403 an exchange-only report for buyer or seller.
   - The contract test needs `backend/api/openapi.yaml`, which only the `ui-tests` service mounts; run it
-    there (`docker compose run --rm ui-tests contract`), not in the `frontend` container. Use `ajv` +
+    there (`docker compose run --rm ui-tests contract`), not in the `ui` container. Use `ajv` +
     `ajv-formats` + `js-yaml`, already installed by L1 (if not, hand off: `package.json` is L1's).
   - Formulas live on the backend. View-model mappers only pick, sort and format what the response holds:
     they never compute profit, margin or any metric formula. The one arithmetic allowed is a percent change

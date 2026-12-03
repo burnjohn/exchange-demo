@@ -126,7 +126,7 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     "Data starts in …"), and list each in DECISIONS.md. Baselines are made only in `ui-tests`.
   - The Both cabinet subtracts sold − bought in `src/stores/cabinets.js`; read `netBoughtSold` instead (A2).
   - `profit > 0` is the one frontend-side default (loss-making hidden) and lives in the request builders, never in components.
-  - Do not add mounts to the `frontend` compose service (`LayoutTest`).
+  - Do not add mounts to the `ui` compose service (`LayoutTest`).
   - Financial overview, Profit by and ARPC keep the old components in this lane; L4 moves them.
 - **Tasks:**
   - T13 One data layer: `httpTransport` over `api/http.js`, actor from `/me` (with `company.sides` → `both`),
