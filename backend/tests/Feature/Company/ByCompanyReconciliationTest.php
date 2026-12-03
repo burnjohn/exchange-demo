@@ -123,7 +123,7 @@ class ByCompanyReconciliationTest extends TestCase
         $this->postJson('/api/v1/reports/by-company', $payload, $this->asSeller($this->sky))->assertNotFound();
         $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['profit']], $this->asExchange())->assertUnprocessable();
         $this->postJson('/api/v1/reports/by-company', [...$payload, 'filters' => [['name' => 'sspId', 'operator' => '=', 'value' => 1]]], $this->asExchange())->assertUnprocessable();
-        $this->getJson('/api/v1/me', $this->asExchange())->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'export', 'company-links']]);
+        $this->getJson('/api/v1/me', $this->asExchange())->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'endpoint-performance', 'export', 'company-links']]);
     }
 
     public function test_ordering_and_paging(): void

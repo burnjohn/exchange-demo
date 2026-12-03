@@ -13,7 +13,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Writes the rows of a report result, and only those. The pivoted financial report keeps its two-line
- * spreadsheet layout; every other report is a heading row of the response keys followed by the rows.
+ * spreadsheet layout; every other report is a heading row of the response keys followed by the rows, and the
+ * Total row last when the report has one.
  */
 final class SpreadsheetReportExporter implements ReportExporter
 {
@@ -29,7 +30,7 @@ final class SpreadsheetReportExporter implements ReportExporter
 
         $export = $this->usesFinancialLayout($result, $rows)
             ? new FinancialReportExport($rows, $this->engineQuery($result), $result->report->showTotals)
-            : new RowsExport($rows);
+            : new RowsExport($rows, $result->page['totals'] ?? null);
 
         $name = str_replace('-', '_', $result->report->name);
 

@@ -37,6 +37,10 @@ paths:
         Dimensions, metrics, filters and date group must be in the report's definition, otherwise 422.
         For buyer and seller the result is always limited to the actor's company and exchange-only metrics
         are rejected (422) or absent.
+
+        `endpoint-performance` has one row per endpoint of one side: supply (`sspId`, `sspName`) or demand
+        (`dspId`, `dspName`); mixing them, or naming neither, gives 422. Filters: `companyId` (exchange only, the
+        id of a company) and a name search (`sspName` / `dspName` with `LIKE`). The Total row is in `totals`.
       parameters:
         - $ref: '#/components/parameters/ReportName'
         - $ref: '#/components/parameters/PersonaHeader'
@@ -266,7 +270,7 @@ components:
       required: true
       schema:
         type: string
-        enum: [financial-overview, profit-by, arpc, platform-statistics, by-company]
+        enum: [financial-overview, profit-by, arpc, platform-statistics, by-company, endpoint-performance]
     PersonaHeader:
       name: X-Persona
       in: header
@@ -457,6 +461,14 @@ components:
           nullable: true
         total:
           type: integer
+          description: Number of rows over all pages
+        totals:
+          type: object
+          nullable: true
+          description: |
+            The Total row of a report that has one (`endpoint-performance`), over all rows and not only this page.
+            Same keys as a row; the name dimension holds `Total`. Null when there are no rows.
+          additionalProperties: true
     Me:
       type: object
       required: [persona, company, capabilities, personaSwitcherEnabled]

@@ -26,7 +26,7 @@ class ReportDefinitionTest extends TestCase
     {
         $names = array_map(fn (ReportDefinition $r): string => $r->name, $this->catalog->all());
 
-        $this->assertSame(['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company'], $names);
+        $this->assertSame(['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'endpoint-performance'], $names);
     }
 
     public function test_an_unknown_report_is_refused(): void

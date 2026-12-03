@@ -77,6 +77,8 @@ class PlatformStatisticsEndpointHourly extends ClickHouseBaseModel
         'tmpColumn' => '0',
         'device' => '',
         'revshare' => "dictGetInt8('sa_dsp', 'revenue_share',  toUInt64(dspId))",
+        // What the exchange keeps per 1,000 impressions (endpoint-performance report).
+        'marginEcpm' => 'round((sum(dspSpend) - sum(sspSpend)) / nullIf(sum(impressions), 0) * 1000, 4)',
         'sspAccountManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_ssp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))))",
         'sspAccountManagerId' => "dictGetUInt64('sa_ssp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",
         'dspAccountManager' => "dictGetString('sa_exchange_users', 'name',  dictGetUInt64('sa_dsp_account', 'account_manager_id', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))))",

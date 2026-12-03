@@ -51,6 +51,7 @@ class PlatformStatisticRepository
             'nmRate',
             'viewabilityTotal',
             'swymRevshare',
+            'marginEcpm',
         ];
     }
 
@@ -292,6 +293,11 @@ class PlatformStatisticRepository
                             $this->setCridCatsFilter($query, $value);
                             break;
 
+                        case 'sspName':
+                        case 'dspName':
+                            $this->setEndpointNameFilter($query, $filter);
+                            break;
+
                         default:
                             $this->setDefaultFilter($query, $filter);
                     }
@@ -407,6 +413,23 @@ class PlatformStatisticRepository
             ->when($dspIntegration === 'vast', function ($query) {
                 $query->where('useVast', 1);
             });
+    }
+
+    /**
+     * Endpoint names are typed by people (`pixelwave_publishing_eu_1`, "Pixelwave EU"): LIKE matches a part of the
+     * name in any letter case, `%` wildcards are optional. The other operators compare the whole name.
+     */
+    protected function setEndpointNameFilter(Builder $query, QueryFilter $filter): Builder
+    {
+        $value = $filter->getValue();
+        if ($filter->getOperator() !== Operator::LIKE || ! is_string($value)) {
+            return $this->setDefaultFilter($query, $filter);
+        }
+
+        $column = $query->mapColumn($filter->getField(), false);
+        $needle = trim($value, '%');
+
+        return $query->whereRaw("positionCaseInsensitiveUTF8($column, '$needle') > 0");
     }
 
     protected function setMetricFilter(Builder $query, QueryFilter $filter): Builder
