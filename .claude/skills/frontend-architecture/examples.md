@@ -138,7 +138,7 @@ const wrapper = mount(Page, { localVue, pinia: createTestingPinia({ stubActions:
 ## 7. CI grep sensor
 
 ```sh
-# fails if forbidden shapes appear under frontend/src
-! grep -rnE "addFilter\(|hasPermission\(|\\\$eventBus|from 'axios'" frontend/src --include='*.vue' --include='*.js' \
-  | grep -v "frontend/src/api/"
+# fails if forbidden shapes appear under ui/src
+! grep -rnE "addFilter\(|hasPermission\(|\\\$eventBus|from 'axios'" ui/src --include='*.vue' --include='*.js' \
+  | grep -v "ui/src/api/"
 ```

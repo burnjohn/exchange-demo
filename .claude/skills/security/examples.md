@@ -251,7 +251,7 @@ Applies to company names and other user-editable strings (renames are part of th
 ```
 
 ```js
-// frontend/src/api/http.js
+// ui/src/api/http.js
 axios.defaults.withCredentials = true;
 axios.defaults.withXSRFToken = true;
 await axios.get('/sanctum/csrf-cookie');   // before POST /login

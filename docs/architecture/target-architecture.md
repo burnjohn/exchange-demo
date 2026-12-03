@@ -17,7 +17,7 @@ The system consists of three independent parts. Each has its own folder, its own
 
 ```
 ┌───────────────┐   HTTP / JSON (versioned API)   ┌────────────────┐   SQL / drivers   ┌──────────────────┐
-│   frontend/   │ ──────────────────────────────► │    backend/    │ ────────────────► │    database/     │
+│      ui/      │ ──────────────────────────────► │    backend/    │ ────────────────► │    database/     │
 │ Vue SPA       │ ◄────────────────────────────── │ Laravel API    │                   │ MySQL: reference │
 │ no business   │   OpenAPI contract              │ onion layers   │                   │ ClickHouse: stats│
 │ rules         │                                 │                │                   │ schema, seed     │
@@ -26,7 +26,7 @@ The system consists of three independent parts. Each has its own folder, its own
 
 | Part | Responsibility | Knows about | Does not know about |
 |---|---|---|---|
-| **frontend/** | Rendering, navigation, filters, persona switcher, charts, design system | The API contract only | Tables, SQL, formulas, permissions logic |
+| **ui/** | Rendering, navigation, filters, persona switcher, charts, design system | The API contract only | Tables, SQL, formulas, permissions logic |
 | **backend/** | Business rules, metrics, access, reports, export | Its domain; the database only through repository and store interfaces | How the UI looks |
 | **database/** | Schemas, materialized views, dictionaries, seed data, schema tests | Nothing above it | Application code |
 
@@ -37,7 +37,7 @@ The system consists of three independent parts. Each has its own folder, its own
   for a named report with parameters.
 - **The database is owned by `database/`.** Schema changes, views, dictionaries and the seed live there, not in
   backend code. The backend depends on the schema through its infrastructure layer only.
-- **Each part builds, tests and runs on its own:** `frontend/` with its own `package.json`, `backend/` with its own
+- **Each part builds, tests and runs on its own:** `ui/` with its own `package.json`, `backend/` with its own
   `composer.json`, `database/` as containers plus schema files and the seed.
 
 ## Backend: onion architecture
@@ -135,7 +135,7 @@ the switcher goes through the server instead of hiding columns in the UI.
 ## Frontend
 
 ```
-frontend/
+ui/
   src/
     app/            bootstrap, router, persona switcher / sign-in shell
     design/         tokens and base styles (design system)

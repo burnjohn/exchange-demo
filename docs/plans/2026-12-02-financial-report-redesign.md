@@ -29,7 +29,7 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
 
 ### L0 — contract
 - **Runs:** first, alone, committed before other lanes
-- **Owned paths:** `backend/api/openapi.yaml`, `docs/architecture/api-contract.md`, `frontend/src/api/contract.js`, `frontend/src/api/README.md`, `frontend/src/mocks/**`, `frontend/tests/contract/**`, `frontend/tests/fixtures/**`, `backend/tests/Contract/**`
+- **Owned paths:** `backend/api/openapi.yaml`, `docs/architecture/api-contract.md`, `ui/src/api/contract.js`, `ui/src/api/README.md`, `ui/src/mocks/**`, `ui/tests/contract/**`, `ui/tests/fixtures/**`, `backend/tests/Contract/**`
 - **Skills:** `security`, `phpunit-testing`
 - **Gotchas:**
   - `openapi.yaml` changes only with the code that implements it: L0 writes the shape, L1 implements it in the
@@ -53,10 +53,10 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     `netBoughtSold` for a both-sided actor (A2), the response keys of `side`, endpoint and counterpart rows; close
     the view-model contract gaps: `MonthPoint.net`, `EndpointRow.sparkline` (dimension `endpointId` + `dateMonth`),
     `dataStartsLabel` = first month with activity in the 12-month series — AC-8, AC-14, AC-22, AC-25 — test:
-    `frontend/tests/contract/*` — check: `docker compose run --rm ui-tests contract`
+    `ui/tests/contract/*` — check: `docker compose run --rm ui-tests contract`
   - T4 Fixtures and generator follow T1–T3 (fix `generate.mjs:220`; add week and filtered By period fixtures;
     regenerate) with Storybook unchanged — AC-38 — test: `ui-tests contract` + `ui-tests stories` — check:
-    `scripts/verify.sh --scope frontend`
+    `scripts/verify.sh --scope ui`
 
 ### L1 — backend
 - **Runs:** after L0, alone
@@ -113,7 +113,7 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
 
 ### L2 — frontend wiring
 - **Runs:** after L1, alone
-- **Owned paths:** `frontend/src/**` except `frontend/src/mocks/**` and `frontend/src/api/contract.js`, `frontend/tests/**` except `frontend/tests/contract/**`, `frontend/.storybook/**`, `frontend/package.json`, `frontend/package-lock.json`
+- **Owned paths:** `ui/src/**` except `ui/src/mocks/**` and `ui/src/api/contract.js`, `ui/tests/**` except `ui/tests/contract/**`, `ui/.storybook/**`, `ui/package.json`, `ui/package-lock.json`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`
 - **Gotchas:**
   - Two data layers exist: the SPA's `api/client.js`, `api/http.js`, `api/actor.js`, `access/store.js`, and the
@@ -133,12 +133,12 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     provided by the app shell; old `api/client.js` report calls replaced, `access/store.js` reads through it;
     unit tests for the transport mapping of 401/403/404/422/500 to report states — AC-38, AC-3 — test:
     `tests/apiClient.test.js`, `src/api/reportClient.test.js`, `tests/access.test.js` — check:
-    `docker compose exec -T frontend npx vitest run tests src/api src/access`
+    `docker compose exec -T ui npx vitest run tests src/api src/access`
   - T14 App shell: `AppHeader` with persona and company (UI-04) and the persona switcher; routes: exchange
     `Report by company` (Totals / By period), buyer `My purchases`, seller `My sales`, both `My numbers`; an
     exchange URL opened by a cabinet persona shows the forbidden state with a link to its cabinet; remove the
     old `byCompany` config and route — AC-26, AC-32, AC-37 — test: `tests/router.test.js` (persona → routes,
-    forbidden) — check: `docker compose exec -T frontend npx vitest run tests/router.test.js`
+    forbidden) — check: `docker compose exec -T ui npx vitest run tests/router.test.js`
   - T15 URL state for the screens: report type, period, group by, metric, manager, loss-making in the query;
     open from URL reproduces the report; cabinet URLs carry period and grouping only — AC-13 — test:
     `tests/urlState.test.js` (screen params round trip) — check: `npx vitest run tests/urlState.test.js`
@@ -149,14 +149,14 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     `src/stores/exports.test.js` (request = screen request) — check: `npx vitest run src/stores`
   - T18 Storybook keeps running on the mock transport through the same provider; stories, axe, offline,
     reduced motion, screenshots green; baselines rewritten only for T16's values — AC-34, AC-35, AC-36, AC-38 —
-    test: `ui-tests stories`, `ui-tests screens` — check: `scripts/verify.sh --scope frontend`
+    test: `ui-tests stories`, `ui-tests screens` — check: `scripts/verify.sh --scope ui`
 
 ### L3 — e2e on the seed
 - **Runs:** after L2, alone
-- **Owned paths:** `frontend/tests/e2e/**`, `docker/ui-tests/**`, `docker-compose.yml` (the `ui-tests` service only), `scripts/verify.sh`, `Makefile`
+- **Owned paths:** `ui/tests/e2e/**`, `docker/ui-tests/**`, `docker-compose.yml` (the `ui-tests` service only), `scripts/verify.sh`, `Makefile`
 - **Skills:** `security`, `vue2-best-practices`
 - **Gotchas:**
-  - `ui-tests` mounts `frontend/` read-only (only test output is writable) and has its own `node_modules`
+  - `ui-tests` mounts `ui/` read-only (only test output is writable) and has its own `node_modules`
     volume; it reaches the app over the compose network (`http://nginx` or the service name the stack uses),
     never `localhost`.
   - The seed is frozen: assertions use seed facts named in the spec (BrightBid both sides; Lumen Apps loss;
@@ -181,7 +181,7 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
 
 ### L4 — S6: the other reports on the kit, old components deleted
 - **Runs:** after L3, alone, on the same branch; its last task is the gate of the whole PR
-- **Owned paths:** `frontend/src/**` except `frontend/src/api/contract.js`, `frontend/tests/**`, `frontend/.storybook/**`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/vite.config.*`, `docs/design/**`
+- **Owned paths:** `ui/src/**` except `ui/src/api/contract.js`, `ui/tests/**`, `ui/.storybook/**`, `ui/package.json`, `ui/package-lock.json`, `ui/vite.config.*`, `docs/design/**`
 - **Skills:** `frontend-architecture`, `product-designer` (then `ui-ux-pro-max` for the look)
 - **Gotchas:**
   - Numbers are the contract: request bodies, columns, totals and exports must not change (AC-41, AC-43).
@@ -212,11 +212,11 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     then `ChartPanel`, `GeneralArpc`, `Multiselect`, `TableFieldsSettings`, `RouteTabs`, `MonthRangeInput`,
     `CustomDropdownMenu`, `Tooltip`, `loader`, `icon`, `DatePicker/*`, `design/*.scss`, vendor picker,
     `vue-google-charts`, bootstrap-vue if unused); widen kit tests to all of `src` — AC-44, AC-40 — test:
-    `tests/noLegacyComponents.test.js` — check: `scripts/verify.sh --scope frontend`
+    `tests/noLegacyComponents.test.js` — check: `scripts/verify.sh --scope ui`
   - T29 Screen stories and baselines for the three reports (default + states, 1440/1280/390), e2e smoke per
     report on the seed; export goldens unchanged — AC-40, AC-43, AC-12 — test: `ui-tests screens`,
     `tests/e2e/other-reports.spec.js`, `make golden` — check: `docker compose run --rm ui-tests screens`, `docker compose run --rm ui-tests e2e`, `make golden`
-  - T30 Docs: `frontend/AGENTS.md` (one data layer, no old components, kit for all reports), `docs/README.md`
+  - T30 Docs: `ui/AGENTS.md` (one data layer, no old components, kit for all reports), `docs/README.md`
     pointers, `api-contract.md` already done in L0 — check: none
   - T31 Whole-app gate: `make fresh`, then every route as every persona on the seed (exchange: Report by
     company Totals / By period, Financial overview, Profit by, ARPC; buyer, seller, both cabinets), exports
@@ -240,8 +240,8 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
 |---|---|---|
 | `by-company` request and response (dimensions, metrics, filters, `week`, comparison, persona allow-lists, 422) | `backend/api/openapi.yaml`, `docs/architecture/api-contract.md` | L0 |
 | `/me` with `company.sides` | `backend/api/openapi.yaml` | L0 |
-| UI names, persona allow-lists, withheld keys, view-model fields | `frontend/src/api/contract.js` | L0 |
-| Mock fixtures in the contract's shape | `frontend/src/mocks/**` | L0 |
+| UI names, persona allow-lists, withheld keys, view-model fields | `ui/src/api/contract.js` | L0 |
+| Mock fixtures in the contract's shape | `ui/src/mocks/**` | L0 |
 
 ## Dependency graph
 ```mermaid

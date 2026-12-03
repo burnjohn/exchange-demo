@@ -21,7 +21,7 @@ Format:
 - [ ] T1 OpenAPI: `week` in dateGroup; `by-company` report documented — AC-31, AC-16 — check: docker compose exec -T backend php artisan test --compact --filter=ReportRequestValidationTest
 - [ ] T2 OpenAPI `Me.company.sides` — AC-26, AC-37 — check: --filter=OpenApiResponseTest
 - [ ] T3 contract.js: final names, week, filters, both-sided netBoughtSold, view-model gaps — AC-8, AC-14, AC-22, AC-25 — check: docker compose run --rm ui-tests contract
-- [ ] T4 fixtures + generator (generate.mjs:220) follow T1–T3 — AC-38 — check: scripts/verify.sh --scope frontend
+- [ ] T4 fixtures + generator (generate.mjs:220) follow T1–T3 — AC-38 — check: scripts/verify.sh --scope ui
 ### L1 backend
 - [ ] T5 registry: netProfitDeduction, netBoughtSold — AC-5, AC-25 — check: --filter=MetricRegistryTest
 - [ ] T6 ByCompany definition + rename + golden keys — AC-8, AC-16, AC-31 — check: --filter=ByCompany
@@ -32,12 +32,12 @@ Format:
 - [ ] T11 by-company exports per persona — AC-33 — check: --filter=ExportMatchesScreen
 - [ ] T12 contract tests of new responses; backend scope green — AC-31 — check: scripts/verify.sh --scope backend
 ### L2 frontend wiring
-- [ ] T13 one data layer (httpTransport + actor from /me) — AC-38, AC-3 — check: docker compose exec -T frontend npx vitest run tests src/api src/access
+- [ ] T13 one data layer (httpTransport + actor from /me) — AC-38, AC-3 — check: docker compose exec -T ui npx vitest run tests src/api src/access
 - [ ] T14 app shell, routes per persona, forbidden, old by-company page removed — AC-26, AC-32, AC-37 — check: npx vitest run tests/router.test.js
 - [ ] T15 URL state for the screens — AC-13 — check: npx vitest run tests/urlState.test.js
 - [ ] T16 By period filters, week, Both reads netBoughtSold, view-model gaps — AC-16, AC-22, AC-25, AC-39 — check: npx vitest run src/stores
 - [ ] T17 exports from the screens — AC-33 — check: npx vitest run src/stores
-- [ ] T18 Storybook on the same provider; stories + screenshots green — AC-34–AC-36, AC-38 — check: scripts/verify.sh --scope frontend
+- [ ] T18 Storybook on the same provider; stories + screenshots green — AC-34–AC-36, AC-38 — check: scripts/verify.sh --scope ui
 ### L3 e2e on the seed
 - [ ] T19 ui-tests e2e mode in verify.sh --full — AC-37 — check: docker compose run --rm ui-tests e2e
 - [ ] T20 e2e exchange Totals — AC-4, AC-6, AC-8, AC-11, AC-13, AC-14, AC-27
@@ -51,7 +51,7 @@ Format:
 - [ ] T27 generic ReportScreen; 3 reports moved — AC-40–AC-42, AC-3
 - [ ] T28 delete old components, widgets, styles, deps; widen kit tests — AC-44, AC-40
 - [ ] T29 stories, baselines, e2e smoke, export goldens unchanged — AC-40, AC-43, AC-12
-- [ ] T30 docs: frontend/AGENTS.md, docs/README.md
+- [ ] T30 docs: ui/AGENTS.md, docs/README.md
 - [ ] T31 whole-app check: every route × persona on the seed, exports, e2e all-routes — AC-37, AC-40 — check: docker compose run --rm ui-tests e2e
 ### Cleanup (Jarvis)
 - [ ] T32 delete docs/handoff/2026-12-03-redesign-phase-b.md; remove this plan's section and its closed follow-ups from backlog.md — check: grep -c financial-report-redesign backlog.md = 0
@@ -61,8 +61,8 @@ Format:
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0
 - [x] T2 shareChart helper + tests — AC-1..AC-4 — check: docker compose exec -T node npx vitest run resources/js/lib/finance — VERIFY OK scope=frontend full=0
-- [x] T3 both views use the helper — AC-5 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
-- [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
+- [x] T3 both views use the helper — AC-5 — check: scripts/verify.sh --scope ui — VERIFY OK scope=frontend full=0
+- [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope ui — VERIFY OK scope=frontend full=0
 
 ## Follow-ups
 - [ ] Redesign phase B (screens replace the old pages on real data): planned in docs/plans/2026-12-02-financial-report-redesign.md

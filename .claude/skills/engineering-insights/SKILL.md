@@ -14,7 +14,7 @@ file next to its `AGENTS.md`:
 | Code you touched | File |
 |---|---|
 | `backend/` (Laravel API, onion layers) | `backend/INSIGHTS.md` |
-| `frontend/` (Vue SPA) | `frontend/INSIGHTS.md` |
+| `ui/` (Vue SPA) | `ui/INSIGHTS.md` |
 | `database/` (schemas, dictionaries, seed) | `database/INSIGHTS.md` |
 
 A lesson about the boundary between two modules goes to the module where the next agent will trip over it. Do

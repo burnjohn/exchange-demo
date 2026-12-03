@@ -1,4 +1,4 @@
-# frontend
+# ui
 
 Vue 2.7 + Vite 5. The legacy app lives in `legacy/`; the report UI is being built in `src/` with Storybook on
 contract mocks. Rules for agents and contributors: [AGENTS.md](AGENTS.md).
@@ -10,8 +10,8 @@ Everything runs in Docker from the repository root (`make up` starts the stack).
 | Command | What it does |
 |---|---|
 | `make up` | Vite dev server behind nginx at http://localhost:8080 (HMR also at :5173) |
-| `make build` | Production build into `frontend/dist` |
-| `docker compose exec -T frontend npm test` | Vitest |
+| `make build` | Production build into `ui/dist` |
+| `docker compose exec -T ui npm test` | Vitest |
 
 ## Storybook
 
@@ -21,9 +21,9 @@ make storybook
 
 opens Storybook at http://localhost:6006 with all tokens, components and screens on mock data: no backend,
 database or network is needed (the Archivo font is bundled in `src/design/fonts/`). Without make:
-`docker compose exec frontend npm run storybook`.
+`docker compose exec ui npm run storybook`.
 
-`make storybook-build` writes the static Storybook to `frontend/storybook-static/`; open its `index.html`
+`make storybook-build` writes the static Storybook to `ui/storybook-static/`; open its `index.html`
 through any static server (e.g. `npx http-server storybook-static`). CI keeps the same build as the artifact of
 the `storybook` job.
 
@@ -39,7 +39,7 @@ A test-only compose service (`profiles: [tools]`, Playwright image) tests the st
 | `docker compose run --rm ui-tests contract` | Fixtures are valid against `backend/api/openapi.yaml` |
 | `docker compose run --rm ui-tests trace` | Each redesign AC in the Storybook spec's *Traceability* list has a story named `… · AC-n` (`-e TRACE_STRICT=1` to fail on gaps) |
 
-`make ui-tests` runs the build, `stories` and `screens`. `scripts/verify.sh --scope frontend` runs everything
+`make ui-tests` runs the build, `stories` and `screens`. `scripts/verify.sh --scope ui` runs everything
 and prints how many stories and screenshots it checked.
 
 ### Updating screenshot baselines

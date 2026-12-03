@@ -42,11 +42,11 @@ for this trial run the single lane is handed to an `implementer` to exercise the
     `docker compose exec -T node npx vitest run resources/js/lib/finance`
   - T3 Replace `pieChartData` in both views with the helper: Financial Report uses `netProfitTotal` and the
     header `["Name", "Net Profit"]`, Profit By uses `profitTotal` and `["Name", "Profit"]` — AC-5 — test:
-    the helper tests + `scripts/verify.sh --scope frontend` — check: `scripts/verify.sh --scope frontend`
-  - T4 Make `scripts/verify.sh --scope frontend` run `npm test` before the build, failing on a non-zero
+    the helper tests + `scripts/verify.sh --scope ui` — check: `scripts/verify.sh --scope ui`
+  - T4 Make `scripts/verify.sh --scope ui` run `npm test` before the build, failing on a non-zero
     exit or when no test passed; add the narrow test commands to `resources/js/AGENTS.md` (replace "No
-    frontend tests yet") — AC-6 — test: `scripts/verify.sh --scope frontend` prints the test summary —
-    check: `scripts/verify.sh --scope frontend`
+    frontend tests yet") — AC-6 — test: `scripts/verify.sh --scope ui` prints the test summary —
+    check: `scripts/verify.sh --scope ui`
 
 ## Contracts
 None.
@@ -66,7 +66,7 @@ flowchart LR
 | AC-3 | T2 | `shareChart.test.js`: slices sum to the total in every case |
 | AC-4 | T2 | `shareChart.test.js`: repeated name |
 | AC-5 | T3 | both views import the helper; reviewer reads the diff |
-| AC-6 | T1, T4 | `scripts/verify.sh --scope frontend` output |
+| AC-6 | T1, T4 | `scripts/verify.sh --scope ui` output |
 
 ## Golden snapshots
 None may change.

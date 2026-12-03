@@ -149,7 +149,7 @@ Then open **http://localhost:8080** → **Finance → Financial Report**.
 
 ```
 exchange-workshop/
-├── frontend/     Vue SPA: report configs, screens, UI kit, Storybook
+├── ui/           Vue SPA: report configs, screens, UI kit, Storybook
 ├── backend/      Laravel API in onion layers (src/), OpenAPI contract (api/openapi.yaml), tests
 ├── database/     MySQL migrations, ClickHouse schema and dictionaries, demo seed
 ├── docs/         product, architecture, specs and plans

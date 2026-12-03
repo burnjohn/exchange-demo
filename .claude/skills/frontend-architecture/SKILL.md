@@ -1,7 +1,7 @@
 ---
 name: frontend-architecture
-description: "Place frontend code in the target structure (frontend/src: app, design, components, reports, api, stores, access). Enforce: no business rules in the UI, all report params in the URL, the OpenAPI contract is the only bridge to the backend, capabilities only hide UI, persona switcher in the shell."
-when_to_use: "Adding a report, component, store or API call and deciding where it goes; splitting a large view; moving resources/js into frontend/; reviewing import boundaries or a PR that adds a formula, permission check or filter to the UI; setting up lint rules or frontend tests. NOT for how a component or store behaves (props, computed, Pinia, router, performance) — that is vue2-best-practices."
+description: "Place frontend code in the target structure (ui/src: app, design, components, reports, api, stores, access). Enforce: no business rules in the UI, all report params in the URL, the OpenAPI contract is the only bridge to the backend, capabilities only hide UI, persona switcher in the shell."
+when_to_use: "Adding a report, component, store or API call and deciding where it goes; splitting a large view; moving resources/js into ui/; reviewing import boundaries or a PR that adds a formula, permission check or filter to the UI; setting up lint rules or frontend tests. NOT for how a component or store behaves (props, computed, Pinia, router, performance) — that is vue2-best-practices."
 version: 1.0.0
 ---
 
@@ -23,7 +23,7 @@ Examples: [examples.md](examples.md). Sources: [references.md](references.md).
 
 ## Where we are and where we go
 
-The UI is the separate `frontend/` part (code in `frontend/src`) with its own `package.json`, container and
+The UI is the separate `ui/` part (code in `ui/src`) with its own `package.json`, container and
 `AGENTS.md`, talking to `backend/` only through `backend/api/openapi.yaml`. The old `resources/js` (a DTO that built
 **column names and filters by raw field name**) is gone.
 Each migration step is its own feature spec; do not restructure as a side effect of another change.
@@ -31,7 +31,7 @@ Each migration step is its own feature spec; do not restructure as a side effect
 ## Layout (CRITICAL)
 
 ```
-frontend/
+ui/
   src/
     app/          bootstrap, router, shell (header, persona switcher / sign-in), error boundary
     design/       tokens (CSS variables / SCSS), base styles, icons. No logic.
@@ -237,7 +237,7 @@ export default mergeConfig(base, defineConfig({
   test: { environment: 'jsdom', globals: true, setupFiles: ['tests/setup.js'], include: ['src/**/*.spec.js'] },
 }));
 ```
-(A frontend-only `vite.config` without `laravel-vite-plugin` is cleaner once `frontend/` exists.)
+(A frontend-only `vite.config` without `laravel-vite-plugin` is cleaner once `ui/` exists.)
 
 What to test, in order of value: (1) `lib/` pure functions (url-codec round-trip, formatting);
 (2) report stores with the API mocked at the `api/` boundary (status transitions, stale response ignored,

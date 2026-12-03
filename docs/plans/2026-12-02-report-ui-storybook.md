@@ -9,7 +9,7 @@ base: d967f05   # main after R1–R8, merged in 307fd9c; was 094d7be
 # Plan: Report UI kit and screens in Storybook, on contract mocks
 
 ## Overview
-Storybook 7 in `frontend/` with the design tokens, the shared report components and the five canvas screens
+Storybook 7 in `ui/` with the design tokens, the shared report components and the five canvas screens
 (Exchange Totals, Exchange By period, Buyer, Seller, Both sides), all fed through one data layer from mock
 responses in the OpenAPI v1 `ReportPage` shape. The one check builds Storybook and runs smoke, axe,
 interaction, reduced-motion, screenshot (1440 / 1280 / 390) and traceability checks on it.
@@ -20,7 +20,7 @@ frontend, and they run **in order, not in parallel** (see Risks: one Docker stac
 Target layout (from `docs/architecture/target-architecture.md#frontend`, new code only, legacy untouched):
 
 ```
-frontend/
+ui/
   .storybook/            main.js, preview.js, decorators (actor + transport + clock), test-runner.js
   src/design/            tokens.css, tokens.js, base.css, fonts (Archivo, bundled)
   src/components/        kit: one folder per component, Component.vue + Component.stories.js (+ .test.js)
@@ -36,7 +36,7 @@ frontend/
 
 ### L0 — contract
 - **Runs:** first, alone, by the main session; committed before other lanes
-- **Owned paths:** `frontend/src/api/contract.js`, `frontend/src/api/README.md`, `frontend/src/stores/viewModels.js`, `frontend/src/mocks/catalog.js`
+- **Owned paths:** `ui/src/api/contract.js`, `ui/src/api/README.md`, `ui/src/stores/viewModels.js`, `ui/src/mocks/catalog.js`
 - **Skills:** `frontend-architecture`, `security`
 - **Gotchas:**
   - `ReportRequest.dateGroup` in `openapi.yaml` allows `day, month, year, history`: **no `week`**. The
@@ -48,7 +48,7 @@ frontend/
     `Transport` (`run(name, request, actor) → Promise<ReportPage>`, rejects with `{status, body}`), plus the
     frozen lists of report names, dimension names and metric names, and the per-persona allowed metric sets
     (buyer: `dspSpend, impressions, ecpmDsp`; seller: `sspSpend, impressions, ecpmSsp`) — AC-8, AC-9, AC-11
-    — test: imported by L2 tests — check: `docker compose exec -T frontend npx vitest run src/api`
+    — test: imported by L2 tests — check: `docker compose exec -T ui npx vitest run src/api`
   - T2 `viewModels.js`: JSDoc typedefs of the view model each screen gets (ExchangeTotals,
     ExchangeByPeriod, BuyerCabinet, SellerCabinet, BothCabinet, CompanyPanel, plus `ScreenState` =
     `loading | ready | empty | no-data | error | forbidden`), and `catalog.js`: the list of fixture ids,
@@ -57,13 +57,13 @@ frontend/
 
 ### L1 — tooling
 - **Runs:** after L0, alone
-- **Owned paths:** `frontend/package.json`, `frontend/package-lock.json`, `frontend/.storybook/main.js`, `frontend/.storybook/preview-head.html`, `frontend/.storybook/test-runner.js`, `frontend/vite.config.mjs`, `frontend/vitest.config.mjs`, `frontend/playwright.config.mjs`, `frontend/tests/ui/**`, `frontend/tests/traceability.test.js`, `frontend/tests/boundaries.test.js`, `frontend/src/design/fonts/**`, `frontend/src/components/_Smoke/**`, `frontend/.gitignore`, `docker-compose.yml`, `docker/ui-tests/**`, `scripts/verify.sh`, `.gitlab-ci.yml`, `frontend/README.md`, `frontend/AGENTS.md`, `AGENTS.md`, `Makefile`
+- **Owned paths:** `ui/package.json`, `ui/package-lock.json`, `ui/.storybook/main.js`, `ui/.storybook/preview-head.html`, `ui/.storybook/test-runner.js`, `ui/vite.config.mjs`, `ui/vitest.config.mjs`, `ui/playwright.config.mjs`, `ui/tests/ui/**`, `ui/tests/traceability.test.js`, `ui/tests/boundaries.test.js`, `ui/src/design/fonts/**`, `ui/src/components/_Smoke/**`, `ui/.gitignore`, `docker-compose.yml`, `docker/ui-tests/**`, `scripts/verify.sh`, `.gitlab-ci.yml`, `ui/README.md`, `ui/AGENTS.md`, `AGENTS.md`, `Makefile`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`
 - **Gotchas:**
   - **Storybook 7.6, not 8**: 8 dropped Vue 2. Framework `@storybook/vue-vite` 7.6.x (Vue 2.7 + Vite 5);
     every `@storybook/*` package on the same 7.6.x; `@storybook/test-runner` on a release that still
     supports 7.6 (0.16.x). Pin exact versions.
-  - npm runs in the **`frontend`** container (`docker compose exec -T frontend …`), `node_modules` is a
+  - npm runs in the **`ui`** container (`docker compose exec -T ui …`), `node_modules` is a
     named volume. The old docs say `node` / `resources/js`: those are pre-R1 and wrong.
   - `node:20-alpine` cannot run Playwright's Chromium (musl). Browser checks run in a **new test-only
     compose service** (`ui-tests`, `profiles: [tools]`, image `mcr.microsoft.com/playwright:v<same as the
@@ -84,7 +84,7 @@ frontend/
   - `verify.sh` must keep its rule: a zero exit is not enough, the step has to show that tests ran.
   - `verify.sh` only checks that the backend container exists, not that it finished `composer install`
     (on a cold start pint fails with exit 127). Add a readiness wait for `vendor/bin/pint` (max ~5 min).
-  - `frontend/dist`, `frontend/storybook-static` and Playwright output are generated: gitignore them;
+  - `ui/dist`, `ui/storybook-static` and Playwright output are generated: gitignore them;
     screenshot baselines are committed.
 - **Tasks:**
   - T3 Install Storybook 7.6 (`@storybook/vue-vite`, addons essentials, a11y, interactions,
@@ -94,7 +94,7 @@ frontend/
     `http-server`); a
     `_Smoke` story that renders — AC-1 (spec Storybook) — test: `npm run build-storybook` succeeds and the
     smoke story is in `storybook-static/index.json` — check:
-    `docker compose exec -T frontend npm run build-storybook -- --quiet`
+    `docker compose exec -T ui npm run build-storybook -- --quiet`
   - T4 `ui-tests` compose service and `docker/ui-tests/` (entry script with commands `stories`, `screens
     [--update]` and `contract`: serve `storybook-static` with `http-server`, wait, run the runner; `contract`
     runs `vitest run tests/contract`); `@storybook/test-runner` with `test-runner.js` that runs
@@ -106,26 +106,26 @@ frontend/
     AC-6 — test: `tests/ui/reduced-motion` part of the runner — check: `docker compose run --rm ui-tests stories`
   - T6 Screenshots: Playwright test over `storybook-static/index.json` for every story tagged `screen`, at
     1440, 1280 and 390 px: asserts `scrollWidth <= innerWidth` on the page and `toHaveScreenshot()` against
-    committed baselines in `frontend/tests/ui/__screenshots__/` — AC-5 — test: `tests/ui/screens.spec.js`
+    committed baselines in `ui/tests/ui/__screenshots__/` — AC-5 — test: `tests/ui/screens.spec.js`
     — check: `docker compose run --rm ui-tests screens` (`--update` writes baselines)
   - T7 `tests/traceability.test.js` (Vitest, reads the Storybook spec's Traceability line and
     `storybook-static/index.json`; strict when `TRACE_STRICT=1`) and `tests/boundaries.test.js` (scans
     imports: nothing under `src/components/**` or `src/reports/**` imports `src/mocks/**`, `src/api/**`
     transports or `*.json`; components never import `src/stores/**`) — AC-7, AC-8 — test: both files —
-    check: `docker compose exec -T frontend npx vitest run tests`
-  - T8 Wire it into the one check: `verify.sh --scope frontend` = vitest → build → build-storybook →
+    check: `docker compose exec -T ui npx vitest run tests`
+  - T8 Wire it into the one check: `verify.sh --scope ui` = vitest → build → build-storybook →
     `ui-tests stories` → `ui-tests screens` → traceability; each step must show that it ran (count of
     stories, of screenshots); add the backend readiness wait. Add a GitLab job `storybook` that builds the
-    static Storybook and keeps `frontend/storybook-static` as an artifact. Document `make storybook`,
-    the ui-tests commands and the baseline update flow in `frontend/README.md`, root `AGENTS.md`
-    (commands table) and a new `frontend/AGENTS.md` (the target-structure rules: tokens only, no mock
+    static Storybook and keeps `ui/storybook-static` as an artifact. Document `make storybook`,
+    the ui-tests commands and the baseline update flow in `ui/README.md`, root `AGENTS.md`
+    (commands table) and a new `ui/AGENTS.md` (the target-structure rules: tokens only, no mock
     imports, persona from the actor, story naming ` · AC-n`) — AC-1, AC-2, AC-3 — test:
-    `scripts/verify.sh --scope frontend` ends `VERIFY OK` and prints the story and screenshot counts —
-    check: `scripts/verify.sh --scope frontend`
+    `scripts/verify.sh --scope ui` ends `VERIFY OK` and prints the story and screenshot counts —
+    check: `scripts/verify.sh --scope ui`
 
 ### L2 — data
 - **Runs:** after L1, alone
-- **Owned paths:** `frontend/src/api/**`, `frontend/src/stores/**`, `frontend/src/access/**`, `frontend/src/mocks/**`, `frontend/tests/contract/**`, `frontend/tests/fixtures/**`, `frontend/.storybook/preview.js`, `frontend/.storybook/decorators/**`, `scripts/verify.sh`
+- **Owned paths:** `ui/src/api/**`, `ui/src/stores/**`, `ui/src/access/**`, `ui/src/mocks/**`, `ui/tests/contract/**`, `ui/tests/fixtures/**`, `ui/.storybook/preview.js`, `ui/.storybook/decorators/**`, `scripts/verify.sh`
 - **Skills:** `frontend-architecture`, `security`
 - **Gotchas:**
   - Do not edit `src/api/contract.js` or `src/stores/viewModels.js` (L0). A mismatch is a hand-off as blocked.
@@ -150,7 +150,7 @@ frontend/
     taking the actor from `src/access/`), `src/api/httpTransport.js` (axios to `/api/v1/reports/{name}`
     with `X-Persona` / `X-Company-Id`; not used by stories, unit-tested with a stub), `src/access/actor.js`
     (provide / inject of the actor and the clock) — AC-8, AC-15 — test: `src/api/reportClient.test.js` —
-    check: `docker compose exec -T frontend npx vitest run src/api src/access`
+    check: `docker compose exec -T ui npx vitest run src/api src/access`
   - T10 Fixtures for the exchange screens: totals with comparison, 12-month series, company table (≥ 24
     companies incl. BrightBid on both sides, one-sided buyers and sellers, Lumen Apps loss-making,
     StreamNest TV new, a lost one), sparklines, by-period grid for month (≤ 13 columns) and one request with
@@ -158,7 +158,7 @@ frontend/
     company with one endpoint — AC-10, AC-12 — test: `tests/fixtures/invariants.test.js` (Σ company sold
     and bought = totals; gross − deduction = net profit; endpoints add up to the company; counterparts +
     Other = the company's side; months add up to the period) and `tests/fixtures/cases.test.js` (the AC-12
-    case list) — check: `docker compose exec -T frontend npx vitest run tests/fixtures`
+    case list) — check: `docker compose exec -T ui npx vitest run tests/fixtures`
   - T11 Fixtures for the cabinets: Buyer · Apex Demand, Seller · StreamNest TV (new: first month Oct 2026,
     earlier months empty), Both · BrightBid; current month partial — AC-11, AC-12 — test:
     `tests/fixtures/access.test.js` (no withheld key in any buyer or seller fixture, recursively) +
@@ -167,7 +167,7 @@ frontend/
     (catalog from L0), enforces the persona metric sets (422) and exchange-only reports (403), and
     simulates states by a scenario flag given to the transport (`loading` = never resolves, `empty`,
     `no-data`, `error` = 500), never by screen props — AC-9, AC-14, AC-15 — test:
-    `src/mocks/mockTransport.test.js` — check: `docker compose exec -T frontend npx vitest run src/mocks`
+    `src/mocks/mockTransport.test.js` — check: `docker compose exec -T ui npx vitest run src/mocks`
   - T13 Contract test `tests/contract/fixtures.contract.test.js`: every fixture's request validates against
     `ReportRequest` and its response against `ReportPage` from `openapi.yaml`, and its report name is in
     the `ReportName` enum — AC-9 — test: that file; a deliberately broken fixture fails it (try, revert) —
@@ -178,7 +178,7 @@ frontend/
     calls the client and maps `ReportPage` → the L0 view model with `state`; forbidden / empty / no-data /
     error mapped from the transport result — AC-8, AC-14, AC-15 — test: `src/stores/*.test.js` against the
     mock transport (view model per fixture; state per scenario; persona from the actor) — check:
-    `docker compose exec -T frontend npx vitest run src/stores`
+    `docker compose exec -T ui npx vitest run src/stores`
   - T15 Storybook decorators: `.storybook/preview.js` imports tokens/base styles, adds a global **persona
     toolbar** (Exchange, Buyer · Apex Demand, Seller · StreamNest TV, Both · BrightBid) and a
     `withDataLayer` decorator that provides the actor, the fixed clock and the mock transport (scenario from
@@ -187,7 +187,7 @@ frontend/
 
 ### L3 — kit
 - **Runs:** after L2, alone (two agents expected: T16–T20, then T21–T24)
-- **Owned paths:** `frontend/src/design/**`, `frontend/src/components/**`
+- **Owned paths:** `ui/src/design/**`, `ui/src/components/**`
 - **Skills:** `vue2-best-practices`, `product-designer`
 - **Gotchas:**
   - The canvas (`docs/design/canvas/*.dc.html`) is the source of truth for layout, spacing, type and copy;
@@ -213,11 +213,11 @@ frontend/
     ink, secondary, bought + tint, sold + tint, loss, lines; type scale; spacing; radius; focus ring),
     `base.css`, Archivo with expanded width for headline numbers, tabular figures; `Design/Tokens` story —
     redesign AC-1, AC-34 — test: `src/design/tokens.test.js` (values equal the redesign spec; no hex
-    outside `src/design/` in `src/**/*.vue`) — check: `docker compose exec -T frontend npx vitest run src/design`
+    outside `src/design/` in `src/**/*.vue`) — check: `docker compose exec -T ui npx vitest run src/design`
   - T17 Primitives: `format/` helpers (+ tests), `SidePill` (Buyer / Seller), `DeltaBadge` (▲/▼ + words,
     New, Lost, Loss with SR text), `SegmentedControl`, `ToggleSwitch`, `SelectField`, `Button`, `InfoTip` —
     redesign AC-2, AC-10, AC-34, AC-35 — test: `format.test.js`, `DeltaBadge.test.js` — check:
-    `docker compose exec -T frontend npx vitest run src/components`
+    `docker compose exec -T ui npx vitest run src/components`
   - T18 `AppHeader` (nav per persona, persona + company always shown) and `FilterBar` (report type, period,
     group by, manager, loss-making toggle; controlled props, emits changes) — redesign AC-26, AC-35 —
     test: stories + `AppHeader.test.js` — check: same as T17
@@ -252,7 +252,7 @@ frontend/
 
 ### L4 — screens
 - **Runs:** after L3, alone
-- **Owned paths:** `frontend/src/reports/**`, `frontend/tests/ui/__screenshots__/**`, `frontend/tests/traceability.test.js`, `scripts/verify.sh`, `docs/design/README.md`
+- **Owned paths:** `ui/src/reports/**`, `ui/tests/ui/__screenshots__/**`, `ui/tests/traceability.test.js`, `scripts/verify.sh`, `docs/design/README.md`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`
 - **Gotchas:**
   - Screens are composition only: kit components + one store composable each. No persona props, no
@@ -287,15 +287,15 @@ frontend/
   - T30 Traceability strict: set `TRACE_STRICT=1` in `verify.sh`, add the missing ` · AC-n` stories
     (AC-34 contrast/no colour-only, AC-35 keyboard, AC-36 reduced motion included), add a row to
     `docs/design/README.md` pointing to Storybook — spec AC-7, AC-13 — test: `tests/traceability.test.js`
-    strict — check: `scripts/verify.sh --scope frontend`
+    strict — check: `scripts/verify.sh --scope ui`
 
 ## Contracts
 | Contract | File | Lane |
 |---|---|---|
 | API request/response shape (read-only here) | `backend/api/openapi.yaml` | — (existing) |
-| Report, dimension, metric names; persona metric sets; Transport and Actor types | `frontend/src/api/contract.js` | L0 |
-| View model per screen and `ScreenState` | `frontend/src/stores/viewModels.js` | L0 |
-| Fixture catalogue (which report + actor + request each fixture answers) | `frontend/src/mocks/catalog.js` | L0 |
+| Report, dimension, metric names; persona metric sets; Transport and Actor types | `ui/src/api/contract.js` | L0 |
+| View model per screen and `ScreenState` | `ui/src/stores/viewModels.js` | L0 |
+| Fixture catalogue (which report + actor + request each fixture answers) | `ui/src/mocks/catalog.js` | L0 |
 
 ## Dependency graph
 ```mermaid
@@ -307,8 +307,8 @@ flowchart LR
 | AC | Task | Test |
 |---|---|---|
 | AC-1 | T3, T4, T8, T15 | `ui-tests stories` (every story renders, no backend); README command |
-| AC-2 | T4, T8 | `verify.sh --scope frontend` builds Storybook and runs the stories |
-| AC-3 | T8 | GitLab job `storybook` artifact `frontend/storybook-static` |
+| AC-2 | T4, T8 | `verify.sh --scope ui` builds Storybook and runs the stories |
+| AC-3 | T8 | GitLab job `storybook` artifact `ui/storybook-static` |
 | AC-4 | T4 | axe in `.storybook/test-runner.js` |
 | AC-5 | T6, T29 | `tests/ui/screens.spec.js` |
 | AC-6 | T5 | reduced-motion pass in the test runner |
