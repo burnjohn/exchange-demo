@@ -30,7 +30,7 @@ const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
                 </div>
             </div>
             <DataLayer v-else-if="access.loaded && access.actor" :key="`${access.persona}:${access.me?.company?.id ?? ''}`" :actor="access.actor">
-                <router-view :key="$route.path" @navigate="go" @query="replaceQuery" />
+                <router-view :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
             </DataLayer>
         </div>
     </div>

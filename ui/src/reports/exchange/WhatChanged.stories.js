@@ -43,7 +43,8 @@ export const KindFilter = {
         const count = Number(dropped.textContent.replace(/\D/g, ''));
         await userEvent.click(dropped);
         await waitFor(() => expect(canvas.getAllByRole('article')).toHaveLength(count));
-        await expect(dropped).toHaveAttribute('aria-pressed', 'true');
+        // The switch is rebuilt with the new list: look the button up again.
+        await expect(canvas.getByRole('button', { name: /^Dropped\s*\d+$/ })).toHaveAttribute('aria-pressed', 'true');
         for (const card of canvas.getAllByRole('article')) await expect(card).toHaveTextContent('Net profit dropped');
         await expect(count).toBeLessThan(before);
         await userEvent.click(canvas.getByRole('button', { name: /^All\s*\d+$/ }));

@@ -52,7 +52,7 @@
 // What changed (exchange only; what-changed spec AC-8, AC-9, AC-11, AC-12): the companies that moved against their
 // own previous period, a switch by kind with the count of each, the manager filter and a link per card into the
 // Totals screen with that company selected. Data only from useCompanyChanges. The kind, period and manager are
-// the URL's: what the person changes goes out as `query` for the app shell to write.
+// the URL's: what the person changes goes out as `sync-query` for the app shell to write. (Not `query`: that is also the name of a prop, and Storybook then treats the story arg as an event handler.)
 import { computed } from 'vue';
 import { todayOf, useActor, useClock } from '../../access/actor.js';
 import AppHeader from '../../components/AppHeader/AppHeader.vue';
@@ -71,7 +71,7 @@ const props = defineProps({
     /** First filters: { period, managerId }. */
     query: { type: Object, default: () => ({}) },
 });
-const emit = defineEmits(['navigate', 'query']);
+const emit = defineEmits(['navigate', 'sync-query']);
 
 const { LEAD, FOOT, nothing } = CHANGES_COPY;
 const actor = useActor();
@@ -91,7 +91,7 @@ const emptyText = computed(() => nothing(model.value, filters.kind));
 
 function setFilters(change) {
     Object.assign(filters, change);
-    emit('query', changesStateToQuery({
+    emit('sync-query', changesStateToQuery({
         kind: filters.kind,
         period: filters.period === defaultPeriod.value ? undefined : filters.period,
         managerId: filters.managerId,

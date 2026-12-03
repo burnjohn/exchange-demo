@@ -149,7 +149,7 @@ function change(s) {
 }
 
 .share__centre-value {
-    font-size: var(--size-6xl);
+    font-size: var(--size-4xl);
     font-weight: var(--weight-heavy);
     letter-spacing: -0.02em;
 }

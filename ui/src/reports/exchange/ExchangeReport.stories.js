@@ -242,7 +242,8 @@ export const SwitchMetric = {
         await expect(canvas.getByRole('link', { name: 'Totals' })).toHaveAttribute('aria-current', 'page');
         await ready(canvasElement, '$268.4K');
         await userEvent.click(canvas.getByRole('link', { name: 'By period' }));
-        await ready(canvasElement, 'Net profit by company and month');
+        // The metric is part of the URL state: By period opens on the metric the person chose.
+        await ready(canvasElement, 'Bought from us, by company and month');
     },
 };
 
@@ -271,11 +272,15 @@ export const TooManySwitchToMonth = {
     },
 };
 
-export const WeekHasNoData = {
-    name: 'By period: Week has no v1 request, error state',
+export const WeekGuard = {
+    name: 'By period: Week works; 14 weeks in Sep–Nov are too many, so the guard · AC-16, AC-18',
     tags: ['screen'],
     args: { mode: 'by-period', query: { groupBy: 'week' } },
     play: async ({ canvasElement }) => {
-        await waitFor(() => expect(within(canvasElement).getByRole('alert')).toHaveTextContent("Couldn't load the report. Your filters are kept."));
+        const canvas = within(canvasElement);
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Narrow the period' })).toBeInTheDocument(), { timeout: 4000 });
+        await expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveDisplayValue('Week');
+        await expect(canvas.getByRole('button', { name: 'Switch to Month' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('alert')).toBeNull();
     },
 };
