@@ -32,6 +32,7 @@ Format:
 - [ ] T9 Screen: "Compare with" SelectField, reload, URL — AC-1, AC-8 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js
 - [ ] T10 Header nav "What changed" (exchange only) — AC-11 — check: docker compose exec -T ui npx vitest run src/components/AppHeader tests/whatChanged.test.js
 - [ ] T11 Mock transport + stories (· AC-1, AC-5, AC-6, AC-7, AC-9, AC-11) — check: make storybook-build && docker compose run --rm ui-tests stories && docker compose run --rm -e TRACE_STRICT=1 ui-tests trace
+- [ ] T13 generate.mjs produces changes-year* (L0 hand-wrote them) — AC-6, AC-7 — check: docker compose exec -T ui node src/mocks/generate.mjs && docker compose exec -T ui npx vitest run tests/fixtures tests/contract
 - [ ] T12 Screenshot baselines inside ui-tests — AC-5, AC-11 — check: scripts/verify.sh --scope ui
 
 ## docs/plans/2026-12-02-pie-chart-other-slice.md

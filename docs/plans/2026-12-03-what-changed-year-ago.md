@@ -107,7 +107,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 - **Runs:** after L0, parallel with L1
 - **Owned paths:** `ui/src/stores/changes.js`, `ui/src/stores/useCompanyChanges*.js`, `ui/src/stores/periods.js`,
   `ui/src/reports/exchange/WhatChanged*`, `ui/src/reports/exchange/urlState.js`, `ui/src/reports/screenHeader.js`,
-  `ui/src/components/AppHeader/**`, `ui/src/mocks/mockTransport*.js`, `ui/tests/whatChanged.test.js`,
+  `ui/src/components/AppHeader/**`, `ui/src/mocks/mockTransport*.js`, `ui/src/mocks/generate.mjs`, `ui/src/mocks/fixtures/changes-year*.json`, `ui/tests/whatChanged.test.js`,
   `ui/tests/urlState.test.js`, `ui/tests/router.test.js`, `ui/tests/ui/__screenshots__/**`, `ui/INSIGHTS.md`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`
 - **Gotchas:**
@@ -148,6 +148,10 @@ nav. Kinds, thresholds, order and formulas stay as they are.
   - T12 Screenshot baselines: rewrite inside `ui-tests` for the new What changed stories and the exchange headers
     that gained the nav item; review each PNG diff — AC-5, AC-11 — test: `ui/tests/ui/screens.spec.js` — check:
     `scripts/verify.sh --scope ui`
+  - T13 (added at the L0 hand-off) `generate.mjs` produces `changes-year` and `changes-year-no-data` (L0 wrote them by
+    hand; the generator wipes `fixtures/*.json` and throws on a catalog case without a file). The regenerated files
+    keep L0's shape (AC-7 cut windows, `coveredFrom`); no other fixture changes — AC-6, AC-7 — test:
+    `ui/tests/fixtures/changes.test.js` — check: `docker compose exec -T ui node src/mocks/generate.mjs && git diff --stat ui/src/mocks/fixtures && docker compose exec -T ui npx vitest run tests/fixtures tests/contract`
 
 ## Contracts
 | Contract | File | Lane |
