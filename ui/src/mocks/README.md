@@ -78,7 +78,8 @@ docker compose run --rm ui-tests contract                         # every fixtur
   Sep–Nov 2026): the seed keeps 14 months, so the baseline is covered from 2025-10-01: `coveredFrom`,
   `previousPeriod` Oct 1–Nov 30 2025, and the figures of both windows cover Oct–Nov (both windows cut); every kind
   present. `changes-year-no-data` (Dec 2025–Feb 2026, baseline Dec 2024–Feb 2025): `hasData: false`, only `new`.
-  Both are written by hand (not by `generate.mjs`): the monthly series has no 2025 months before December.
+  `generate.mjs` writes both: the monthly series has no 2025 months before December, so it derives them from
+  `changes-all` with fixed ratios. Do not edit them by hand; the generator rewrites `fixtures/*.json`.
 - **Sparklines of endpoints** (`endpoints-*-months`): dimensions `endpointId` + `dateMonth`, metric `netProfit`; the
   company's monthly shape fitted so Sep–Nov and Jun–Aug add up to the endpoint row.
 - **Both cabinet, sold − bought** (`both-brightbid-net`): `netBoughtSold` alone, totals with comparison and 12

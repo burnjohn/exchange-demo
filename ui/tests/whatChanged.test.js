@@ -8,17 +8,19 @@ import { provideTransport } from '../src/api/reportClient.js';
 import { createMockTransport } from '../src/mocks/mockTransport.js';
 import SelectField from '../src/components/SelectField/SelectField.vue';
 import WhatChanged from '../src/reports/exchange/WhatChanged.vue';
+import ExchangeTotals from '../src/reports/exchange/ExchangeTotals.vue';
+import { parseChangesQuery } from '../src/reports/exchange/urlState.js';
 import { exchangeHeader } from '../src/reports/screenHeader.js';
 
 const flush = async () => { for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0)); };
 const EXCHANGE = { persona: 'exchange', company: null };
 
-async function open(props = {}, { scenario = 'ready', actor = EXCHANGE } = {}) {
+async function open(props = {}, { scenario = 'ready', actor = EXCHANGE, screen = WhatChanged } = {}) {
     const Shell = defineComponent({
         setup() {
             provideActor(actor, fixedClock('2026-12-02'));
             provideTransport(createMockTransport({ scenario }));
-            return () => h(WhatChanged, { props });
+            return () => h(screen, { props });
         },
     });
     const w = mount(Shell, { attachTo: document.body });
@@ -55,6 +57,22 @@ describe('WhatChanged', () => {
     it('AC-12: nothing moved says so with the previous period', async () => {
         const w = await open({ query: { managerId: 4 } });
         expect(w.find('[data-test="nothing"]').text()).toBe('No company moved by 3% and $1K or more vs Jun–Aug 2026. No new, stopped or loss-making companies.');
+    });
+
+    it('year-ago AC-5: nothing moved names the year-ago period', async () => {
+        const w = await open({ query: { compare: 'year' } }, { scenario: 'empty' });
+        expect(w.find('[data-test="nothing"]').text()).toContain('No company moved by 3% and $1K or more vs Sep–Nov 2025.');
+    });
+
+    it('year-ago AC-10: the Totals link "What changed since …" opens the previous-period comparison', async () => {
+        const w = await open({}, { screen: ExchangeTotals });
+        const link = w.find('[data-test="what-changed-link"]');
+        expect(link.exists()).toBe(true);
+        link.trigger('click');
+        const href = w.findComponent(ExchangeTotals).emitted('navigate').at(-1)[0];
+        expect(href).not.toContain('compare');
+        const query = Object.fromEntries(new URL(href, 'http://x').searchParams);
+        expect(parseChangesQuery(query).query.compare).toBeUndefined();
     });
 
     it('AC-11: no previous period says so', async () => {
