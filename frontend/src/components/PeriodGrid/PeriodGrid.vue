@@ -133,6 +133,8 @@ function cellClass(v, c) {
 }
 
 .pgrid__box {
+    /* Containing block of the .sr-only text inside: without it that text escapes the scroll box and widens the page. */
+    position: relative;
     background: var(--color-surface);
     border-radius: var(--radius-card);
     overflow-x: auto;
