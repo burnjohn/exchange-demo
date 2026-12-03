@@ -81,8 +81,13 @@ Format:
 - Hand-off 2026-12-03 (orchestrator): the previous L4 agent hit the account usage limit mid-T27. Uncommitted in the tree: src/reports/cabinet/**, a tokens.css change, ExchangeReport.stories.js (interaction stories no longer tagged `screen`, so their 12 baselines are deleted on purpose), regenerated too-many-columns and new cabinet baselines. Its last note: fixed the seller "New" tint in the month table; was re-baselining and running the check before committing T27. Review the diff, finish T27, commit.
 - [x] T27 Buyer, Seller, Both cabinets — RD AC-20–AC-26 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T28 state stories for all screens — AC-14, RD AC-3, AC-32 — VERIFY OK scope=frontend full=0 (2026-12-03)
-- [x] T29 screenshot baselines — AC-5, RD AC-12 — VERIFY OK scope=frontend full=0 (2026-12-03); 35 screen stories × 1440/1280/390, no page-level horizontal scroll
-- [ ] T30 traceability strict + docs — AC-7, AC-13 — check: scripts/verify.sh --scope frontend
+- [x] T29 screenshot baselines — AC-5, RD AC-12 — VERIFY OK scope=frontend full=0 (2026-12-03); 34 screen stories (35 with Tooling/Smoke until T30) × 1440/1280/390, no page-level horizontal scroll
+- [x] T30 traceability strict + docs — AC-7, AC-13 — VERIFY OK scope=frontend full=0 (2026-12-03), TRACE_STRICT=1
+- Hand-off 2026-12-03 (L4b): done T27–T30 (commits "L4 T27"…"L4 T30"); next: review gate; state: `scripts/verify.sh --scope frontend` → VERIFY OK, traceability strict 32/32; blocked: no; watch out:
+  - **T27 review of the previous agent's work.** Kept as it was, plus two fixes seen in the baselines: KPI tiles stack when two do not fit (Both at 390 px pushed "$228,400" past the card), and a new seller's tiles show no "New" pill (canvas Seller has none; the hero already says it).
+  - **Kit gaps for L3 (not worked around).** (1) The seller month table's first month reads "New"; canvas Seller says "First month" (DeltaBadge copy). (2) Forbidden state: AppHeader takes the cabinet width for a buyer/seller while the exchange page below keeps the exchange width, so the header and the message card do not line up (x 124 vs 48 at 1440). (3) MirroredBarChart has no "Show as table"; canvas Both has none either, so Both has no table link. Contract gaps as known: MonthPoint has no `net`, EndpointRow has no `sparkline`.
+  - **Screens vs interaction stories.** Only stories tagged `screen` get screenshots (34 × 3); interaction stories (click/focus) are untagged so a play's clicks never land in a baseline.
+  - **Slow Docker on this machine.** `ui-tests` runs took 5–10 min wall time under load (tests themselves take < 1 min).
 
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend

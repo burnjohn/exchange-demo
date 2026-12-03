@@ -126,8 +126,9 @@ ui_screens() {
   echo "  screenshots compared: $n"
 }
 
-# Traceability (spec AC-7) runs in ui-tests, the only container that mounts docs/specs. Report mode until L4
-# sets TRACE_STRICT=1; the step must still print the "traceability: x/y" line to show it ran.
+# Traceability (spec AC-7) runs in ui-tests, the only container that mounts docs/specs. Strict by default: a
+# redesign AC without a story fails the check (TRACE_STRICT=0 reports only); the step must print the
+# "traceability: x/y" line to show it ran.
 ui_trace() {
   local out rc
   echo "▶ ui-tests trace (TRACE_STRICT=${TRACE_STRICT})"
@@ -138,7 +139,7 @@ ui_trace() {
   grep -q 'traceability: [0-9]*/[0-9]* redesign ACs' <<<"$out" || fail "traceability did not run"
 }
 
-TRACE_STRICT="${TRACE_STRICT:-0}"
+TRACE_STRICT="${TRACE_STRICT:-1}"
 
 if want frontend; then
   frontend_tests
