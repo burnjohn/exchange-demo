@@ -81,7 +81,7 @@ Format:
 - Hand-off 2026-12-03 (orchestrator): the previous L4 agent hit the account usage limit mid-T27. Uncommitted in the tree: src/reports/cabinet/**, a tokens.css change, ExchangeReport.stories.js (interaction stories no longer tagged `screen`, so their 12 baselines are deleted on purpose), regenerated too-many-columns and new cabinet baselines. Its last note: fixed the seller "New" tint in the month table; was re-baselining and running the check before committing T27. Review the diff, finish T27, commit.
 - [x] T27 Buyer, Seller, Both cabinets — RD AC-20–AC-26 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T28 state stories for all screens — AC-14, RD AC-3, AC-32 — VERIFY OK scope=frontend full=0 (2026-12-03)
-- [ ] T29 screenshot baselines — AC-5, RD AC-12 — check: docker compose run --rm ui-tests screens
+- [x] T29 screenshot baselines — AC-5, RD AC-12 — VERIFY OK scope=frontend full=0 (2026-12-03); 35 screen stories × 1440/1280/390, no page-level horizontal scroll
 - [ ] T30 traceability strict + docs — AC-7, AC-13 — check: scripts/verify.sh --scope frontend
 
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
