@@ -16,6 +16,12 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — The year-ago baseline is "covered" from its first deal day, not its first date
+`RunCompanyChanges` (`compare=year`) takes the first day with any deal on the whole exchange inside the year-ago
+window; if it is after the window start, both windows are cut and `coveredFrom` is set. A test fixture whose first
+baseline deal is on, say, Sep 3 is therefore "partly covered". Tests that expect a full baseline need a deal on the
+baseline's first day (`CompanyChangesYearAgoTest` adds a flat "Anchor" company for this).
+
 ### 2026-12-02 — "Gross Profit %" / "Net Profit %" are period-over-period growth, and "margin" has three formulas
 `profit_percent` and `netProfit_percent` are written by `StatisticGroupedByDateTransformer::transform()` (~lines 85–95)
 as `(cur − prev) / prev × 100` per period, with 100 when prev = 0; the UI labels them "%" next to profit
@@ -59,6 +65,11 @@ metric, else `MetricNotAvailable` → 422 (`TableRoutingTest`).
 query and `AccessPolicy::strip` removes the unrequested ones for buyer/seller — do not drop either half.
 
 ## Tool and library notes
+
+### 2026-12-03 — Pint rewrites `test_AC_2_…` method names to `test_a_c_2_…`
+`php_unit_method_casing` (Pint, run by `verify.sh`) rejects upper-case requirement ids in test method names and its
+autofix splits them letter by letter. Name tests `test_year_ago_ac2_…` (lower case) or in plain prose, even though
+the phpunit-testing skill shows `test_RPT_03_…`.
 
 ### 2026-12-03 — The single-file mount of `docker-compose.yml` goes stale
 The backend mounts `./docker-compose.yml:/var/www/docker-compose.yml:ro` as a single file. When git or an editor

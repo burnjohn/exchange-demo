@@ -16,6 +16,11 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — `company-changes` `previousPeriod` is the compared window, not the whole baseline
+With `coveredFrom` set (year ago, partly covered), `previousPeriod` is the cut window (Oct 1–Nov 30 2025), not the
+baseline the screen names (Sep–Nov 2025). `ui/src/stores/changes.js` builds the whole label from the period
+shifted 12 months (`resolvePeriod().yearLabel`); a label built from `previousPeriod` names only the covered months.
+
 ### 2026-12-02 — `lineChartData` sorts `tableItems` in place
 `lineChartData` in `views/finance/financialReport/FinancialReportAll.vue:643-644` and
 `FinancialReportAllProfitBy.vue:453` calls `.sort()` on the computed `tableItems` array, which mutates it. Any
@@ -33,6 +38,17 @@ had no CSS variables at all. Anything a screen needs globally must be imported i
 Storybook preview.
 
 ## Tool and library notes
+
+### 2026-12-03 — The story runner at 2 workers fails different stories each run on a busy host
+`docker/ui-tests/entrypoint.sh` ran `test-storybook --maxWorkers=2`; with several compose stacks up, Chromium
+crashed ("Target crashed" at injectAxe, "Axe is already running", 15 s timeouts) on 3–16 random stories per run,
+which looks like story bugs. At 1 worker: 139/139 and faster. Before debugging a story failure, rerun it: if the
+failing set moves, it is the runner.
+
+### 2026-12-03 — Vite 5.4.12+ answers 403 to the `web` host, so e2e never reached the app
+`ui-tests e2e` calls the stack as `http://web` (nginx → `ui:5173`, `Host: web`); Vite 5.4.21 refuses an unknown Host
+with 403, so `verify.sh --full` failed with "the stack is not reachable" while the browser on localhost got 200.
+`ui/vite.config.mjs` now has `server.allowedHosts: ['web']`. A new host name for the dev server needs a line there.
 
 ## Open questions
 
