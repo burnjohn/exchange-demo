@@ -153,6 +153,10 @@ reviewer gate and its fixes. Before that only narrow checks run: the task's own 
     test: `ui-tests stories`, `ui-tests screens` — check: `scripts/verify.sh --scope ui`
 
 ### L3 — e2e on the seed
+
+> **Dropped on 2026-12-03 by the person** (see `DECISIONS.md`): the project has no end-to-end suite. The
+> screen ACs below are checked by the `ui-check` step (the main session walks the running app through the
+> Playwright MCP) instead; the tasks are kept only as a record.
 - **Runs:** after L2, alone
 - **Owned paths:** `ui/tests/e2e/**`, `docker/ui-tests/**`, `docker-compose.yml` (the `ui-tests` service only), `scripts/verify.sh`, `Makefile`
 - **Skills:** `security`, `vue2-best-practices`

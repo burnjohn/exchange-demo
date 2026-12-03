@@ -12,9 +12,10 @@ Style, formatting and types are not reviewed: `scripts/verify.sh` already checke
 
 ## 1. Acceptance criteria
 
-For every AC of the spec: `done` / `partial` / `missing`, with evidence: a test name or `file:line`. A claim
-without evidence is `missing`. Read the test, not only its name: a test that would pass without the feature
-proves nothing. An AC without a test is at least a Should.
+For every AC of the spec: `done` / `partial` / `missing`, with evidence: a test name or `file:line`, or for
+a screen AC a `pass` row of `docs/plans/<plan>.ui-check.md`. A claim without evidence is `missing`. Read the
+test, not only its name: a test that would pass without the feature proves nothing. An AC without a test or
+a UI check row is at least a Should. Do not ask for end-to-end tests: the project has none by design.
 
 ## 2. Hard rules (each break is a Must)
 

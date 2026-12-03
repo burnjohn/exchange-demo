@@ -16,7 +16,8 @@ Output: `docs/specs/YYYY-MM-DD-<slug>.md` from [the template](../../../docs/spec
 
 - **What, not how.** No file paths, classes, layers or SQL in the spec.
 - **Every acceptance criterion is one EARS statement with an id** (`AC-1`…) and an `observable:` hint
-  (a test, a command, a golden snapshot). EARS keywords stay in English.
+  (a test, a command, a golden snapshot, a story, or `UI check` for what a persona sees in the running app).
+  Never `e2e`: the project has no end-to-end suite. EARS keywords stay in English.
 - **Numbers are the contract.** The *Numbers* section names every metric formula, aggregation, default
   filter and golden snapshot the change touches, or says "none". A number change without a product decision
   (PDR) is a `[NEEDS CLARIFICATION]`, owner: the business.

@@ -6,9 +6,6 @@
 #   docker compose run --rm ui-tests contract           vitest run tests/contract (needs backend/api/openapi.yaml)
 #   docker compose run --rm ui-tests trace              vitest run tests/traceability.test.js (needs docs/specs;
 #                                                       TRACE_STRICT=1 fails on a redesign AC without a story)
-#   docker compose run --rm ui-tests e2e [playwright args]   end-to-end suite (ui/tests/e2e) against the running,
-#                                                       seeded stack at E2E_BASE_URL (default http://web, the nginx
-#                                                       service); fails when no test ran
 #
 # `stories` and `screens` test the static build in ui/storybook-static; build it first in the ui
 # container: docker compose exec -T ui npm run build-storybook -- --quiet
@@ -70,14 +67,8 @@ case "$cmd" in
   trace)
     vitest_run tests/traceability.test.js "$@"
     ;;
-  e2e)
-    base="${E2E_BASE_URL:-http://web}"
-    npx wait-on --timeout 120000 "http-get://${base#http://}/" \
-      || { echo "ui-tests: the stack is not reachable at ${base} (docker compose up -d)" >&2; exit 2; }
-    E2E_BASE_URL="$base" npx playwright test -c tests/e2e/playwright.config.mjs "$@"
-    ;;
   *)
-    echo "usage: ui-tests stories | screens [--update] | contract | trace | e2e" >&2
+    echo "usage: ui-tests stories | screens [--update] | contract | trace" >&2
     exit 2
     ;;
 esac

@@ -9,7 +9,7 @@
 #   --scope db        database/tests (schema, seed) + Golden tests (they read the schema and the seed)
 #   no scope          all of the above
 #   every scope       first scripts/check-doc-links.sh (relative links in markdown point at existing files)
-#   --full            everything + golden snapshots + the e2e suite on the seeded stack + owned paths (with --plan)
+#   --full            everything + golden snapshots + owned paths (with --plan)
 #
 # Runs inside the Docker stack (`make up`); the browser checks start the test-only `ui-tests` service. The last line is `VERIFY OK …` only when every step passed and
 # every test step really ran tests; agents show that line as evidence.
@@ -168,22 +168,6 @@ if want ui; then
   ui_screens
   ui_trace
   step "ui-tests contract (fixtures vs openapi.yaml)" docker compose run --rm -T -e CONTRACT_REQUIRED=1 ui-tests contract
-fi
-
-# Playwright end-to-end suite against the running, seeded stack (only in --full: it needs the real API and seed).
-# Playwright exits non-zero when no test matches; the summary must still show at least one passed test.
-ui_e2e() {
-  local out rc
-  echo "▶ ui-tests e2e"
-  out="$("${UI[@]}" e2e 2>&1)"
-  rc=$?
-  echo "$out" | grep -E '^ +[0-9]+ (passed|failed|flaky|skipped)' || echo "$out" | tail -n 15
-  [[ $rc -eq 0 ]] || { echo "$out" | grep -vE '^\s+at ' | tail -n 60; fail "ui-tests e2e (exit $rc)"; }
-  grep -Eq '^ +[1-9][0-9]* passed' <<<"$out" || fail "ui-tests e2e ran no tests"
-}
-
-if [[ $FULL -eq 1 ]]; then
-  ui_e2e
 fi
 
 if [[ $FULL -eq 1 && -n "$PLAN" ]]; then

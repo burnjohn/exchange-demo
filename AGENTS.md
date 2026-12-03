@@ -71,6 +71,10 @@ Skills live in `.claude/skills/`. They usually load automatically; load them exp
 | Diagrams in docs and specs | `mermaid-diagram` |
 | What a screen, report or chart shows, to whom, and how (before styling or code) | `product-designer`, then `ui-ux-pro-max` for the look |
 
+**UI check, not e2e.** The project has no end-to-end suite: never write Playwright/Cypress test files or an e2e
+lane. What a persona sees in the running app is checked by the `ui-check` skill: the main session opens
+http://localhost:8080 through the Playwright MCP (`.mcp.json`) and walks the spec's screen scenarios.
+
 **Process skills:** `engineering-insights` runs **without being asked** whenever you find something non-obvious
 (it writes the touched module's `INSIGHTS.md`); `workflow-retro` runs **only when a person asks**, outside the
 pipeline (it writes `docs/retros/` and proposes `INSIGHTS.md` curation without applying it).

@@ -43,7 +43,10 @@ A lane is a run of tasks in one part of the code that one `implementer` does in 
 
 Each task: id (`T1`…), what to do, the ACs it closes, the test that proves it (the implementer writes it
 with the code), and the narrow check command from the module's `AGENTS.md` (a `--filter`, not the whole
-suite). Every AC maps to at least one task and one test.
+suite). Every AC maps to at least one task and one test, except a screen AC (what a persona sees in the app),
+which may map to a **UI check scenario** instead: list those scenarios under `## UI check` in the plan
+(AC, persona, route, what to see). **No end-to-end lane, task or test file**: the project has no e2e suite;
+the main session's `ui-check` step covers the real app.
 
 ## Project rules the plan must carry
 

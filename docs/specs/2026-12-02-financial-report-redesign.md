@@ -85,19 +85,19 @@ the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to r
 
 - **AC-4.** WHEN the exchange opens the report by company, the system SHALL show net profit for the period as
   the hero with its change against the previous period of the same length, in words and with the previous
-  value. _(observable: e2e on the seed: "$… ▲ x% vs {prev period} ($…)")_
+  value. _(observable: UI check on the seed: "$… ▲ x% vs {prev period} ($…)")_
 - **AC-5.** The system SHALL show under the hero the calculation Bought from us − Sold to us = Gross profit
   (with margin) − Revenue share and SWYM deals = Net profit, where every line equals the report's own totals.
   _(observable: contract test: bought − sold = gross; gross − deduction = netProfit, to the cent)_
 - **AC-6.** The system SHALL show a 12-month chart of bought (above the zero line) and sold (below), one
   dollar axis from $0, the months of the selected period emphasised. _(observable: component test on bar
-  heights and axis; e2e)_
+  heights and axis; UI check)_
 - **AC-7.** WHEN the user hovers or focuses a month in that chart, the system SHALL show that month's bought,
   sold, gross and net profit in a readout line announced politely to screen readers. _(observable:
   component test, keyboard focus included)_
 - **AC-8.** The system SHALL show one row per company with: name and side badges (Buyer, Seller), Sold to us
   and Bought from us as values plus bars growing from one shared centre line on one scale, Net (bought −
-  sold), Net profit, Δ vs previous period, and a 12-month net-profit sparkline. _(observable: e2e on the
+  sold), Net profit, Δ vs previous period, and a 12-month net-profit sparkline. _(observable: UI check on the
   seed; BrightBid is one row with both sides)_
 - **AC-9.** IF a company has no account on a side, THEN the system SHALL show "—" for that side, never $0.
   _(observable: component test)_
@@ -114,11 +114,11 @@ the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to r
   is a phone, the table SHALL scroll inside its own box. _(observable: screenshot test at 1440, 1280, 1100,
   390 px: no page-level horizontal scroll)_
 - **AC-13.** WHEN the user changes report type, period, group by, manager or the loss-making toggle, the system
-  SHALL keep all of them in the URL and reproduce the same report from the URL. _(observable: e2e copy-link
+  SHALL keep all of them in the URL and reproduce the same report from the URL. _(observable: UI check copy-link
   round trip; RPT-06)_
 - **AC-14.** WHEN the user clicks a company row, the system SHALL select it and show the side panel: linked
   accounts and who linked them, Sold / Bought / Net, our net profit with its split on purchases and sales, a
-  12-month mirrored chart, and a table of the selected months. _(observable: e2e)_
+  12-month mirrored chart, and a table of the selected months. _(observable: UI check)_
 - **AC-15.** IF the selected company is loss-making, THEN the panel SHALL say so in words instead of the split
   bar. _(observable: component test)_
 
@@ -126,7 +126,7 @@ the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to r
 
 - **AC-16.** WHEN the user switches the table to By period, the system SHALL show one metric at a time (Net
   profit, Bought from us, Sold to us, Net (bought − sold)) with periods as columns, a Total column, Δ vs the
-  previous period and a Total row. _(observable: e2e)_
+  previous period and a Total row. _(observable: UI check)_
 - **AC-17.** The system SHALL print every value and shade cells only as a hint: one hue for Bought and Sold,
   two hues around a grey zero for Net profit and Net (bought − sold), each column on its own scale, with a
   legend. _(observable: component test on shade steps)_
@@ -139,9 +139,9 @@ the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to r
 
 - **AC-20.** WHEN a buyer opens My purchases, the system SHALL show You bought for the period as the hero, its
   change vs the previous period with the previous value, impressions and average CPM paid with their change,
-  a 12-month spend chart from $0 and a month table. _(observable: e2e as Buyer · Apex Demand)_
+  a 12-month spend chart from $0 and a month table. _(observable: UI check as Buyer · Apex Demand)_
 - **AC-21.** WHEN a seller opens My sales, the system SHALL show the same structure for You sold, impressions
-  sold and average CPM earned. _(observable: e2e as Seller · StreamNest TV)_
+  sold and average CPM earned. _(observable: UI check as Seller · StreamNest TV)_
 - **AC-22.** IF the company had no activity in the previous period, THEN the cabinet SHALL say "New: you
   started buying/selling in {month}" instead of a change, and the chart SHALL draw empty months as a baseline
   with the sentence "No sales/purchases before {month}". _(observable: component test on StreamNest TV)_
@@ -151,24 +151,24 @@ the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to r
   _(observable: a11y test)_
 - **AC-25.** WHEN a company with both accounts opens My numbers, the system SHALL show Sold − bought as the
   hero with a sentence in words, You sold and You bought as two figures with their change, a mirrored
-  12-month chart and a month table, and links to My sales and My purchases. _(observable: e2e as BrightBid)_
-- **AC-26.** The header of every cabinet SHALL show the persona and the company (UI-04). _(observable: e2e)_
+  12-month chart and a month table, and links to My sales and My purchases. _(observable: UI check as BrightBid)_
+- **AC-26.** The header of every cabinet SHALL show the persona and the company (UI-04). _(observable: UI check)_
 
 ### Phase B wiring (S2–S5 on real data)
 
 - **AC-37.** The app SHALL route the screens by persona: the exchange gets Report by company (Totals and By
   period); a buyer gets My purchases, a seller My sales, a company with both accounts My numbers; the old
-  by-company page is gone. _(observable: e2e per persona with the persona switcher)_
+  by-company page is gone. _(observable: UI check per persona with the persona switcher)_
 - **AC-38.** The screens SHALL get their data from `/api/v1` through one data layer (one transport, one actor
   source); fixtures stay for Storybook only, and the screenshot baselines of phase A stay unchanged except
   where real-data fields close a listed contract gap. _(observable: boundary test; `ui-tests screens`)_
 - **AC-39.** WHEN the By period grid is shown, the loss-making toggle and the manager filter SHALL apply to it
-  as they do to Totals. _(observable: e2e on the seed)_
+  as they do to Totals. _(observable: UI check on the seed)_
 
 ### S5. Company drill-down (UC-15)
 
 - **AC-27.** WHEN the user clicks a company row, the system SHALL also expand it into one child row per
-  endpoint with the same columns as the company row; a second click SHALL collapse it. _(observable: e2e;
+  endpoint with the same columns as the company row; a second click SHALL collapse it. _(observable: UI check;
   aria-expanded toggles)_
 - **AC-28.** The endpoint rows of a company SHALL add up to the company row for sold, bought and net profit.
   _(observable: contract test on the seed)_
@@ -184,13 +184,13 @@ the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to r
   net profit, gross profit, margin, share, revenue share, the other side's prices, counterparts, endpoints,
   other companies or exchange totals. _(observable: access tests per persona on every new report; ACC-03)_
 - **AC-32.** IF a buyer or seller opens an exchange URL, THEN the system SHALL show "This report is not
-  available for {persona} · {company}" with a link to their cabinet. _(observable: e2e)_
+  available for {persona} · {company}" with a link to their cabinet. _(observable: UI check)_
 - **AC-33.** WHEN the user exports any of these screens, the export SHALL contain exactly the rows and columns
   on screen for that persona. _(observable: export tests; EXP-01)_
 - **AC-34.** The system SHALL meet WCAG AA contrast for text and never use colour as the only signal: direction
   by ▲/▼ and words, loss by the word Loss, sides by labels. _(observable: axe run + contrast check)_
 - **AC-35.** Every interactive element SHALL be a real control reachable by keyboard with a visible focus
-  ring: rows, months in charts, segmented controls, toggles. _(observable: keyboard e2e)_
+  ring: rows, months in charts, segmented controls, toggles. _(observable: UI check with the keyboard)_
 - **AC-36.** WHERE the user prefers reduced motion, the system SHALL not animate. _(observable: component
   test with the media query)_
 
