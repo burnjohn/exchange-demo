@@ -44,7 +44,7 @@ Rules:
 | `POST /companies/links` | Confirm a supply + demand account pair (stores author and date) | exchange |
 | `GET /companies/link-suggestions` | Pairs with similar normalized names | exchange |
 
-Report names: `financial-overview`, `profit-by`, `arpc`, `platform-statistics`, `by-company`. Reference names:
+Report names: `financial-overview`, `profit-by`, `arpc`, `platform-statistics`, `by-company`, `endpoint-performance`. Reference names:
 `ssp-companies`, `dsp-companies`, `ssp-integration-types`, `dsp-integration-types`, `managers`, `countries`,
 `country-groups`, `company-statuses`, `company-potentials`. An unknown name gives **404**. The company
 endpoints answer **403** to buyer and seller (the one status beyond 401 and 422 that the spec did not name).
@@ -74,6 +74,12 @@ The body has the **same shape as the legacy endpoints** (Laravel paginator envel
 parameters returns the same bytes as before. Rows in `data` are objects keyed by dimension and metric name; with
 several periods the metrics are pivoted as `<period>__<metric>` (for example `2026-36__sspSpend`). Some counters are
 strings, as in legacy. Totals are weighted: percentages are computed from sums.
+
+`endpoint-performance` adds one key to the envelope: `totals`, the Total row over all rows of the result (not only
+the current page), with the same keys as a row and `Total` in the name dimension; null when there are no rows.
+Its rows are the endpoints of one side, chosen by the dimensions: supply (`sspId`, `sspName`) or demand (`dspId`,
+`dspName`). Mixing the two, or naming neither, is **422**. Filters: `companyId` (exchange only; the id of a
+company, not of an account) and a name search, `sspName` / `dspName` with `LIKE`.
 
 ## Errors
 

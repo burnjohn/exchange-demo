@@ -8,6 +8,7 @@ use Exchange\Domain\Access\Persona;
 use Exchange\Domain\Reporting\ReportDefinition;
 use Exchange\Domain\Reporting\ReportRequest;
 use Exchange\Domain\Reporting\Reports\ByCompany;
+use Exchange\Domain\Reporting\Reports\EndpointPerformance;
 use Exchange\Domain\Reporting\Reports\PlatformStatistics;
 use Exchange\Domain\Reporting\StatisticsStore;
 use Exchange\Infrastructure\ClickHouse\Query\StatisticsQuery;
@@ -25,6 +26,7 @@ final class ClickHouseStatisticsStore implements StatisticsStore
     public function __construct(
         private readonly StatisticService $statistics,
         private readonly ByCompanyStatistics $byCompany,
+        private readonly EndpointPerformanceStatistics $endpoints,
     ) {}
 
     public function run(ReportDefinition $report, ReportRequest $request): array
@@ -32,7 +34,18 @@ final class ClickHouseStatisticsStore implements StatisticsStore
         if ($report->name === ByCompany::NAME) {
             return $this->byCompany->run($request, fn (ReportRequest $sub): array => $this->run(PlatformStatistics::definition(), $sub));
         }
+        if ($report->name === EndpointPerformance::NAME) {
+            return $this->endpoints->run($request, fn (ReportRequest $sub): array => $this->rows($report, $sub));
+        }
 
+        return $this->rows($report, $request);
+    }
+
+    /**
+     * @return array<string, mixed> paginator envelope
+     */
+    private function rows(ReportDefinition $report, ReportRequest $request): array
+    {
         $dto = $this->toQuery($report, $request);
         $page = $this->statistics->getPlatformStatistics($dto);
         if ($report->pivoted) {
