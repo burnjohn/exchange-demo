@@ -81,6 +81,13 @@ final class GoldenCases
             'by-company-weeks' => ['report' => 'by-company', 'payload' => [
                 ...$sep, 'dimensions' => ['dateWeek'], 'dateGroup' => 'week', 'metrics' => ['netProfit'],
             ]],
+            // The cabinets run the report as their own company (own side only).
+            'buyer-by-company-totals' => ['report' => 'by-company', 'actor' => ['persona' => 'buyer', 'company' => 'Falcon Programmatic'], 'payload' => [
+                ...$sep, 'dimensions' => [], 'metrics' => ['dspSpend', 'impressions', 'ecpmDsp'],
+            ]],
+            'seller-by-company-months' => ['report' => 'by-company', 'actor' => ['persona' => 'seller', 'company' => 'BlueOrbit Media'], 'payload' => [
+                ...$year, 'dimensions' => ['dateMonth'], 'dateGroup' => 'month', 'metrics' => ['sspSpend', 'impressions', 'ecpmSsp'],
+            ]],
             // The drill-down of BrightBid (id 2, both sides on the seed).
             'by-company-endpoints' => ['report' => 'by-company', 'payload' => [
                 ...$sep, 'dimensions' => ['endpointId', 'endpointSide', 'endpointRegion', 'endpointProtocol'],
