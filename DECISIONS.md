@@ -26,6 +26,11 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 L2 (implementer): Both actor runs each call `{as: buyer|seller}`; a forbidden story sets `parameters.persona` (no story-level globals in SB 7.6) — by: orchestrator (accepted)
 - 2026-12-03 run: verify.sh `echo "$out" | grep -q` replaced by here-strings — why: grep -q exits early, echo gets SIGPIPE, pipefail turned a pass into "no passed tests" — by: orchestrator
 
+- 2026-12-03 L3a (implementer): vitest.config.mjs loads the Vue 2 plugin; component tests opt into jsdom per file — why: mount .vue in tests (file is L1's; accepted as a seam) — by: orchestrator (accepted)
+- 2026-12-03 L3a (implementer): Smoke baselines regenerated (only the ground colour from base.css changed) — by: orchestrator (accepted)
+- 2026-12-03 L3a (implementer): `AppButton` instead of `Button`; extra size token `hero-both` from the Both canvas; kit.test.js compiles every kit SFC — by: orchestrator (accepted)
+- 2026-12-03 L3a (implementer): focus ring colour, hero Δ in ink both directions, "Lost" pill style, no-data copy without "Data starts in …" while `dataStartsLabel` is empty — why: canvas silent or data missing — by: orchestrator (accepted; design review in the PR)
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
