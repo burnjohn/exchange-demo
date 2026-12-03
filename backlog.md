@@ -16,6 +16,23 @@ Format:
 
 ## Open
 
+## docs/plans/2026-12-03-what-changed-year-ago.md
+### L0 contract
+- [ ] T1 OpenAPI `compare: previous|year`, `compare` echo, `coveredFrom`; api-contract.md; contract.js — AC-2, AC-6, AC-7, AC-8 — check: docker compose exec -T ui npx vitest run tests/contract
+- [ ] T2 Fixtures `changes-year`, `changes-year-no-data`, `compare` in `changes-*`; catalog — AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/fixtures tests/contract && docker compose run --rm ui-tests contract
+### L1 backend
+- [ ] T3 Domain `YearAgoPeriod` + cut to covered days — AC-3, AC-4, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=YearAgoPeriodTest
+- [ ] T4 Request `compare` previous|year, 403 for buyer/seller — AC-8, AC-12 — check: docker compose exec -T backend php artisan test --compact --filter='ReportRequestValidationTest|CompanyChangesAccessTest'
+- [ ] T5 `RunCompanyChanges` year baseline, coverage, echo — AC-2, AC-3, AC-6, AC-7 — check: docker compose exec -T backend php artisan test --compact --filter=CompanyChanges
+- [ ] T6 OpenApiResponseTest year case; golden `company-changes-year`; `company-changes` +1 line — AC-2, AC-7 — check: docker compose exec -T backend php artisan test --compact --testsuite=Golden && scripts/verify.sh --scope backend
+### L2 frontend
+- [ ] T7 View model: compare filter, option labels, baseline copy, notices — AC-1, AC-2, AC-5, AC-6, AC-7 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js src/stores
+- [ ] T8 URL state `compare=year`, fallback; links without compare — AC-8, AC-9, AC-10 — check: docker compose exec -T ui npx vitest run tests/urlState.test.js
+- [ ] T9 Screen: "Compare with" SelectField, reload, URL — AC-1, AC-8 — check: docker compose exec -T ui npx vitest run tests/whatChanged.test.js
+- [ ] T10 Header nav "What changed" (exchange only) — AC-11 — check: docker compose exec -T ui npx vitest run src/components/AppHeader tests/whatChanged.test.js
+- [ ] T11 Mock transport + stories (· AC-1, AC-5, AC-6, AC-7, AC-9, AC-11) — check: make storybook-build && docker compose run --rm ui-tests stories && docker compose run --rm -e TRACE_STRICT=1 ui-tests trace
+- [ ] T12 Screenshot baselines inside ui-tests — AC-5, AC-11 — check: scripts/verify.sh --scope ui
+
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0
