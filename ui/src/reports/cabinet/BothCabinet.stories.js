@@ -1,5 +1,5 @@
 // Both-sided cabinet, My numbers (canvas Both), opened as Both · BrightBid.
-import { expect, waitFor, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
 import BothCabinet from './BothCabinet.vue';
 import { errorPlay, loadingPlay, messagePlay } from '../statePlays.js';
 
@@ -23,6 +23,31 @@ export const MyNumbers = {
         await expect(nav.getByRole('link', { name: 'My purchases' })).toBeInTheDocument();
         const table = canvas.getByRole('table', { name: 'Your sales and purchases by month' });
         await expect(table).toHaveTextContent('−$167,200');
+        await canvas.findByRole('heading', { name: 'Where the traffic goes' }, { timeout: 4000 }); // the screenshot is taken with the traffic in
+    },
+};
+
+export const YourTrafficSides = {
+    name: 'Your traffic: As a seller first, a switch to As a buyer changes side and colour · AC-7, AC-23',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const root = await canvas.findByRole('region', { name: 'Your traffic' }, { timeout: 4000 });
+        const section = within(root);
+        await section.findByRole('heading', { name: 'Where the traffic goes' }, { timeout: 4000 });
+        const seller = section.getByRole('button', { name: 'As a seller' });
+        await expect(seller).toHaveAttribute('aria-pressed', 'true');
+        await expect(section.getByRole('heading', { name: 'Your revenue by hour and weekday' })).toBeInTheDocument();
+        await expect(root).toHaveTextContent('Requests you sent');
+        await expect(root).not.toHaveTextContent('Wins');
+        await userEvent.click(section.getByRole('button', { name: 'As a buyer' }));
+        await waitFor(() => expect(section.getByRole('heading', { name: 'Your spend by hour and weekday' })).toBeInTheDocument(), { timeout: 4000 });
+        await expect(section.getByRole('button', { name: 'As a buyer' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(root).toHaveTextContent('Wins');
+        await expect(root).not.toHaveTextContent(/Top 5|Net profit|Concentration/);
+        await userEvent.click(section.getByRole('button', { name: 'Impressions' }));
+        await waitFor(() => expect(section.getByRole('heading', { name: 'Impressions by hour and weekday' })).toBeInTheDocument(), { timeout: 4000 });
+        await expect(section.getByRole('button', { name: 'As a buyer' })).toHaveAttribute('aria-pressed', 'true');
     },
 };
 

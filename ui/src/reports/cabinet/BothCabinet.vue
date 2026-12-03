@@ -41,6 +41,17 @@
         <template #table>
             <MonthTable :columns="COLUMNS" :rows="model.table" :total="total" aria-label="Your sales and purchases by month" :note="BOTH_NOTE" />
         </template>
+        <template #traffic>
+            <YourTraffic
+                :model="traffic.model.value"
+                :state="traffic.state"
+                :measure-options="traffic.measureOptions.value"
+                :side-options="traffic.sideOptions"
+                @measure="traffic.state.measure = $event"
+                @side="traffic.state.side = $event"
+                @retry="traffic.reload"
+            />
+        </template>
     </CabinetPage>
 </template>
 
@@ -48,15 +59,18 @@
 // Both-sided cabinet (My numbers, canvas Both; redesign AC-25, AC-26): Sold − bought as the hero with a
 // sentence, You sold and You bought with their change, the mirrored 12-month chart and the month table; the
 // header nav links to My sales and My purchases (model.header.nav, the same routes as model.links). Data only from useBothCabinet; persona and company from the actor.
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import HeroFigure from '../../components/HeroFigure/HeroFigure.vue';
 import KpiTile from '../../components/KpiTile/KpiTile.vue';
 import MirroredBarChart from '../../components/MirroredBarChart/MirroredBarChart.vue';
 import { useExport } from '../../stores/exports.js';
 import { useBothCabinet } from '../../stores/useBothCabinet.js';
+import { useCabinetTraffic } from '../../stores/useCabinetTraffic.js';
 import { withoutYear } from '../screenHeader.js';
+import { cabinetTrafficStateToQuery } from './urlState.js';
 import CabinetPage from './CabinetPage.vue';
 import MonthTable from './MonthTable.vue';
+import YourTraffic from './YourTraffic.vue';
 import { BOTH_NOTE, yearLabel } from './cabinetCopy.js';
 
 const FIELDS = Object.freeze([
@@ -70,9 +84,17 @@ const COLUMNS = Object.freeze([
     { key: 'net', label: 'Sold − bought', format: 'signed' },
 ]);
 
+const props = defineProps({
+    /** First state of "Your traffic" from the URL: { side, measure }. */
+    trafficQuery: { type: Object, default: () => ({}) },
+});
+const emit = defineEmits(['navigate', 'sync-query']);
+
 const { model, filters, reload } = useBothCabinet();
 const exporter = useExport();
-const emit = defineEmits(['navigate']);
+// A company on both sides reads one side at a time, "As a seller" first; side and measure are the URL's (AC-23).
+const traffic = useCabinetTraffic({ period: () => filters.period, initial: props.trafficQuery });
+watch(() => [traffic.state.side, traffic.state.measure], () => emit('sync-query', cabinetTrafficStateToQuery(traffic.state)));
 
 const suffix = computed(() => `vs ${withoutYear(model.value.hero && model.value.hero.previousLabel)}`);
 /** Total row: the hero's own figures, as the store returned them. */

@@ -3,7 +3,9 @@
 // A buyer, seller or both-sided company that opens this screen is refused like any exchange report: forbidden, with a link
 // to its cabinet; the API is not asked.
 import { reactive, watch } from 'vue';
-import { loadTraffic, loadTrafficCompanies, trafficFilters, trafficSkeleton, withPicked } from './traffic.js';
+import { loadTraffic, loadTrafficCompanies, loadTrafficLabels, trafficFilters, trafficSkeleton, withPicked } from './traffic.js';
+import pinia from './pinia.js';
+import { useReferenceSource, useReferenceStore } from './reference.js';
 import { useScreen } from './useScreen.js';
 
 const ALL = { value: '', label: 'All companies' };
@@ -11,6 +13,8 @@ const ALL = { value: '', label: 'All companies' };
 /** @param {Partial<{ period: string, company: string, managerId: number | null, measure: string }>} [initial] */
 export function useTraffic(initial = {}) {
     let companies = null;
+    const reference = useReferenceStore(pinia);
+    const source = useReferenceSource();
     const screen = useScreen(
         async ({ client, actor, today }) => {
             if (actor.persona !== 'exchange') throw { status: 403, body: { message: 'Traffic is an exchange screen.' } };
@@ -22,7 +26,7 @@ export function useTraffic(initial = {}) {
                 });
             }
             const list = filters.company ? await companies : [];
-            return loadTraffic(client, { actor, today, filters: { ...filters }, companies: list });
+            return loadTraffic(client, { actor, today, filters: { ...filters }, companies: list, labels: () => loadTrafficLabels(reference, source) });
         },
         ({ today }, status) => trafficSkeleton(today, { ...filters }, status),
     );

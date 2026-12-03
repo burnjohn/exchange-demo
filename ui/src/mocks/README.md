@@ -102,6 +102,10 @@ docker compose run --rm ui-tests contract                         # every fixtur
   - The heatmap values are SUMS over the period (the client divides by `daysPerWeekday`) and add up to `total`; the
     shape is the canvas's formula, whole dollars or impressions distributed by largest remainder.
   - `reference-device-types.json` is `{ report: 'reference/device-types', request: {}, response: [{code, name}] }`.
+  - The transport also has `reference(name)`, the mock of `GET /reference/{name}`: `device-types` from that fixture,
+    `countries` from `countries.js` (ISO-3 codes; not a fixture file, the contract test wants integer codes). The app
+    reads reference lists with `getReference`; a stores' `useReferenceSource()` picks `transport.reference` when the
+    provided transport has it (Storybook, tests), so every story shows names for every actor.
   - The mock transport gives a buyer or seller 422 for `companyId`, `managerId`, or a `side` of a one-sided company;
     `empty` and `no-data` zero every count, list and cell and keep the concentration card.
 - **Sparklines of endpoints** (`endpoints-*-months`): dimensions `endpointId` + `dateMonth`, metric `netProfit`; the

@@ -17,6 +17,7 @@
 // (the Total ignores the loss-making filter), and a `company-changes` request with a `kind` is answered from the
 // fixture of the same request without it (items of that kind, counts of all kinds).
 import { DIMENSIONS, METRICS, REPORTS, allowedFor, trafficFieldsFor } from '../api/contract.js';
+import { COUNTRIES } from './countries.js';
 import { FIXTURES } from './fixtures/index.js';
 
 export const SCENARIOS = Object.freeze(['ready', 'loading', 'empty', 'no-data', 'error']);
@@ -146,6 +147,18 @@ export function createMockTransport({ scenario = 'ready', fixtures = FIXTURES } 
     if (!SCENARIOS.includes(scenario)) throw new Error(`Unknown scenario: ${scenario} (${SCENARIOS.join(', ')})`);
     return Object.freeze({
         scenario,
+        /**
+         * `GET /reference/{name}` for the lists the Traffic charts label with (`countries`, `device-types`): the same for every
+         * actor and scenario but `loading` (never answers) and `error` (rejects, so the labels fall back). The HTTP transport
+         * has no such method: the app reads a reference list with `getReference`, never through a report call.
+         */
+        reference(name) {
+            if (scenario === 'loading') return new Promise(() => {});
+            if (scenario === 'error') return Promise.reject({ status: 500, body: { message: 'Server Error' } });
+            if (name === 'countries') return Promise.resolve(clone(COUNTRIES));
+            const list = fixtures.find((f) => f.report === `reference/${name}`);
+            return list ? Promise.resolve(clone(list.response)) : Promise.reject({ status: 404, body: { message: `No reference list ${name}` } });
+        },
         run(name, request, actor) {
             if (scenario === 'loading') return new Promise(() => {});
             if (scenario === 'error') return Promise.reject({ status: 500, body: { message: 'Server Error' } });

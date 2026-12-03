@@ -16,6 +16,15 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — `useReferenceStore.load` dropped all but the last of lists loaded together
+`ui/src/stores/reference.js` did `this.data = { ...this.data, [name]: unwrap(await getReference(name)) }`: the
+spread read `this.data` before the await, so parallel loads overwrote each other. Any screen loading two lists at
+once kept only the last. Fixed in traffic-charts-v2 L3 by awaiting first, then merging.
+
+### 2026-12-03 — Pass the pinia explicitly outside a pinia-installed root
+`getActivePinia()` calls `inject()` inside a component; in Vue 2 it warns "injection Symbol(pinia) not found" when
+the root has no pinia (Storybook). Use `useStore(pinia)` with the app's pinia.
+
 ### 2026-12-03 — Reference lists do not go through the report transport
 `ui/src/api/httpTransport.js` POSTs every `run(name)` to `/reports/<name>`. Reference lists are `GET
 /reference/{name}` through `getReference` (`src/api/client.js`) and `useReferenceStore`. The mock transport answers

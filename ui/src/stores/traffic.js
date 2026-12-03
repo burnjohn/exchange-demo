@@ -16,6 +16,15 @@ export const MEASURE_OPTIONS = Object.freeze([
     { value: 'impressions', label: 'Impressions' },
 ]);
 
+/** The Measure switch of a cabinet: the money is the side's own ("Your spend" for a buyer, "Your revenue" for a seller). */
+export const cabinetMeasureOptions = (side) => [
+    { value: 'money', label: side === 'buyer' ? 'Your spend' : 'Your revenue' },
+    { value: 'impressions', label: 'Impressions' },
+];
+
+/** What a cabinet asks for: its own period and measure, no company and no manager. */
+export const cabinetTrafficFilters = (period, measure) => ({ period, measure, company: '', managerId: null });
+
 export const THIS_MONTH = 'this-month';
 
 /** Period options of the traffic screens: the usual ones and the month so far (the partial-month state). */
@@ -70,17 +79,18 @@ export async function loadTrafficCompanies(client, today) {
     }
 }
 
-/** Names of countries and device types; a list that cannot be read leaves the fallback labels (a code, "Other device"). */
-export async function loadTrafficLabels(client, options) {
-    const read = async (name) => {
-        try {
-            return labelMap(await client.run(`reference/${name}`, {}, options));
-        } catch {
-            return labelMap([]);
-        }
-    };
-    const [countries, devices] = await Promise.all([read(REFERENCES.COUNTRIES), read(REFERENCES.DEVICE_TYPES)]);
-    return { countries, devices };
+/**
+ * Names of countries and device types, through the reference store (`GET /reference/{name}`). A list that cannot be read
+ * leaves the fallback labels (the country code, "Other device (n)"; AC-18, AC-19) and is asked for again next time.
+ * @param {{ load: Function, list: Function, forgetEmpty: Function }} reference  the reference store
+ * @param {(name: string) => Promise<any>} [source]
+ */
+export async function loadTrafficLabels(reference, source) {
+    const names = [REFERENCES.COUNTRIES, REFERENCES.DEVICE_TYPES];
+    await reference.load(names, source);
+    const labels = { countries: labelMap(reference.list(REFERENCES.COUNTRIES)), devices: labelMap(reference.list(REFERENCES.DEVICE_TYPES)) };
+    reference.forgetEmpty(names);
+    return labels;
 }
 
 const TONE = Object.freeze({ exchange: 'ink', buyer: 'bought', seller: 'sold' });
@@ -211,14 +221,17 @@ export function trafficHeadline(model, { company, manager }) {
     };
 }
 
+const noLabels = async () => ({ countries: new Map(), devices: new Map() });
+
 /**
  * Loads the cards of the exchange screen (or of a cabinet when `actor` is a buyer, seller or both-sided company).
- * @param {{ client, actor, today: string, filters: object, side?: string, companies?: Array }} context
+ * @param {{ client, actor, today: string, filters: object, side?: string, companies?: Array, labels?: () => Promise<{ countries: Map, devices: Map }> }} context
+ *   `labels` reads the country and device names (`loadTrafficLabels` on the reference store); without it the fallback labels show
  */
-export async function loadTraffic(client, { actor, today, filters, side, companies = [] }) {
+export async function loadTraffic(client, { actor, today, filters, side, companies = [], labels: readLabels = noLabels }) {
     const range = resolveTrafficPeriod(filters.period, today);
     const { request, options } = trafficCall(actor, range, { measure: filters.measure, company: filters.company, managerId: filters.managerId, side });
-    const [response, labels] = await Promise.all([client.run(REPORTS.TRAFFIC, request, options), loadTrafficLabels(client, options)]);
+    const [response, labels] = await Promise.all([client.run(REPORTS.TRAFFIC, request, options), readLabels()]);
     const picked = parseCompanyKey(filters.company);
     const found = picked && companies.find((c) => c.value === filters.company);
     const manager = filters.managerId === null ? null : (MANAGERS.find((m) => m.id === filters.managerId) || {}).name || null;

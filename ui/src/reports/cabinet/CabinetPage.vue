@@ -15,6 +15,7 @@
                     </section>
                     <main class="body">
                         <slot name="table" />
+                        <slot name="traffic" />
                     </main>
                 </template>
             </ReportState>

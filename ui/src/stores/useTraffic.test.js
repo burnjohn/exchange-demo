@@ -2,11 +2,13 @@
 // Traffic store (spec 2026-12-03-traffic-charts-v2 AC-1 … AC-4, AC-6, AC-7, AC-24, AC-26, AC-27): the requests are the ones the
 // fixtures answer (a wrong one is a 404), the view model carries the four cards, and a cabinet never gets the exchange's card.
 import Vue, { defineComponent, h, nextTick } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { describe, expect, it, vi } from 'vitest';
 import { fixedClock, provideActor } from '../access/actor.js';
 import { createReportClient, provideTransport } from '../api/reportClient.js';
 import { createMockTransport } from '../mocks/mockTransport.js';
-import { companyOptions, loadTraffic, resolveTrafficPeriod, trafficCall, trafficFilters, trafficPeriodOptions } from './traffic.js';
+import { useReferenceStore } from './reference.js';
+import { companyOptions, loadTraffic, loadTrafficLabels, resolveTrafficPeriod, trafficCall, trafficFilters, trafficPeriodOptions } from './traffic.js';
 import { useTraffic } from './useTraffic.js';
 
 Vue.config.productionTip = false;
@@ -21,7 +23,14 @@ const client = (actor, scenario, spy) => {
     const transport = createMockTransport({ scenario });
     return createReportClient(spy ? { run: (...args) => { spy.push(args); return transport.run(...args); } } : transport, () => actor);
 };
-const load = (actor, filters, extra = {}, scenario, spy) => loadTraffic(client(actor, scenario, spy), { actor, today, filters: trafficFilters(today, filters), ...extra });
+/** Country and device names through the reference store, from the mock's `reference(name)` (the app uses `getReference`). */
+const labelsOf = (scenario) => {
+    setActivePinia(createPinia());
+    const transport = createMockTransport({ scenario });
+    const reference = useReferenceStore();
+    return () => loadTrafficLabels(reference, (name) => transport.reference(name));
+};
+const load = (actor, filters, extra = {}, scenario, spy) => loadTraffic(client(actor, scenario, spy), { actor, today, filters: trafficFilters(today, filters), labels: labelsOf(), ...extra });
 
 describe('the Traffic request of each actor (AC-3, AC-23, AC-26)', () => {
     const range = { from: '2026-09-01', to: '2026-11-30' };
@@ -124,10 +133,32 @@ describe('the whole exchange (AC-1, AC-8 … AC-20)', () => {
         expect(vm.heatmap.rows[6].cells[5].loss).toBe(true);
     });
 
-    it('labels fall back when the reference lists are not served: devices "Other device (n)", countries the code (AC-18, AC-19)', async () => {
-        const vm = await load(EXCHANGE, {});
-        expect(vm.devices.rows[0].label).toBe('Connected TV'); // the device list is a fixture
-        expect(vm.countries.rows[0].label).toBe('USA'); // the mock serves no countries list: the code is the label
+    it('device and country names come from the reference lists, for every actor (AC-18, AC-19)', async () => {
+        for (const actor of [EXCHANGE, APEX, STREAMNEST, BRIGHTBID]) {
+            const vm = await load(actor, {});
+            expect(vm.devices.rows.every((r) => !r.label.startsWith('Other device')), actor.persona).toBe(true);
+            expect(vm.countries.rows.map((r) => r.label), actor.persona).not.toContain('USA');
+        }
+        const exchange = await load(EXCHANGE, {});
+        expect(exchange.devices.rows[0].label).toBe('Connected TV');
+        expect(exchange.countries.rows[0].label).toBe('United States');
+    });
+
+    it('labels fall back when a reference list fails: devices "Other device (n)", countries the code, and the failure is not remembered (AC-18, AC-19)', async () => {
+        setActivePinia(createPinia());
+        const reference = useReferenceStore();
+        const failing = () => loadTrafficLabels(reference, () => Promise.reject(new Error('down')));
+        const vm = await loadTraffic(client(EXCHANGE), { actor: EXCHANGE, today, filters: trafficFilters(today, {}), labels: failing });
+        expect(vm.devices.rows[0].label).toMatch(/^Other device \(\d\)$/);
+        expect(vm.countries.rows[0].label).toBe('USA');
+        const retry = vi.fn((name) => createMockTransport().reference(name));
+        await loadTrafficLabels(reference, retry);
+        expect(retry).toHaveBeenCalledTimes(2);
+    });
+
+    it('without a labels reader the fallback labels show', async () => {
+        const vm = await loadTraffic(client(EXCHANGE), { actor: EXCHANGE, today, filters: trafficFilters(today, {}) });
+        expect(vm.countries.rows[0].label).toBe('USA');
     });
 
     it('errors reach the screen (AC-24)', async () => {
