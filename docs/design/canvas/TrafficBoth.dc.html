@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Both sides · Your traffic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.app{--bg:#EEF0F4;--surface:#FFFFFF;--ink:#16182A;--text2:#454B5F;--muted:#555B6E;--line:#E1E4EB;--line2:#C5CAD6;--line3:#D5D9E2;--grid:#DADDE5;--soft:#F3F4F8;--ring:#CDD2DC;--b:#3B2FE3;--b-hover:#251BA8;--b-soft:#C9C5F8;--s:#E8970C;--s-soft:#F6D9A3;--loss:#B3261E;--pb-bg:#E3E0FF;--pb-fg:#2A20B8;--ps-bg:#FCE6BC;--ps-fg:#6E4300;--spark:#9AA0B4;--axis:#B4B9C6;--btn-hover:#8F96A8;color-scheme:light}
+.app.dark{--bg:#0B1020;--surface:#141A2E;--ink:#E9ECF5;--text2:#C1C8DA;--muted:#9AA3BC;--line:#262E4A;--line2:#3A4466;--line3:#1F2740;--grid:#2A3350;--soft:#1B2238;--ring:#3A4466;--b:#8587FF;--b-hover:#B0B2FF;--b-soft:#3A3C7A;--s:#F0A030;--s-soft:#6B4A17;--loss:#FF7A6E;--pb-bg:#2A2C6B;--pb-fg:#C9CBFF;--ps-bg:#4A3410;--ps-fg:#FFD48A;--spark:#5E6785;--axis:#4A5578;--btn-hover:#6F7895;color-scheme:dark}
+.selw{position:relative;display:inline-flex}
+.selw .select{appearance:none;-webkit-appearance:none;padding:0 40px 0 14px;min-width:172px;cursor:pointer}
+.selw svg{position:absolute;right:14px;top:50%;margin-top:-8px;pointer-events:none;color:var(--muted)}
+a{color:var(--b)}a:hover{color:var(--b-hover)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.wide{font-variation-settings:'wdth' 125}
+.seg{display:flex;gap:2px;padding:3px;background:var(--line);border-radius:7px;flex-wrap:wrap}
+.seg button,.seg a{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.seg .on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.select{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);font-size:14px;color:var(--ink)}
+.nav a{text-decoration:none;padding:21px 2px;font-size:14.5px;color:var(--muted);border-bottom:2px solid transparent}
+.nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+p{line-height:1.45}
+.card{background:var(--surface);border-radius:10px;padding:24px 26px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h3{margin:0;font-size:18px;font-weight:700}
+.lead{margin:0;font-size:14px;color:var(--muted)}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.frow{display:grid;grid-template-columns:190px 100px minmax(0,1fr) 92px;column-gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.frow.h{border-top:0;padding:0 0 4px;font-size:12.5px;color:var(--muted)}
+.track{display:block;height:14px;background:var(--soft);border-radius:3px;overflow:hidden}
+.hm{display:grid;grid-template-columns:40px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
+.hm button{border:0;padding:0;height:26px;border-radius:3px;cursor:pointer}
+.hm button:hover{box-shadow:0 0 0 2px var(--ink)}
+.hm .lab{font-size:12px;color:var(--muted)}
+.brow{display:grid;grid-template-columns:130px minmax(0,1fr) 80px 58px 66px;column-gap:12px;align-items:center;font-size:14px;padding:7px 0}
+.tlink{font-size:13.5px}
+.ghost{border:1px dashed var(--line2);border-radius:10px;padding:18px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+</style>
+</helmet>
+<div class="{{themeCls}}" style="min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif;">
+
+  <header style="border-bottom: 1px solid var(--line3);">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px;">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 12.5a11 11 0 0 1 22 0z" style="fill: {{logoTop}};"></path><path d="M3 15.5h22a11 11 0 0 1-22 0z" style="fill: {{logoBottom}};"></path></svg>
+        <span class="wide" style="font-weight: 800; font-size: 18px; letter-spacing: -0.01em;">{{company}}</span>
+        <sc-if value="{{showBuyerPill}}" hint-placeholder-val="{{true}}"><span style="font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--pb-bg); color: var(--pb-fg);">Buyer</span></sc-if>
+        <sc-if value="{{showSellerPill}}" hint-placeholder-val="{{false}}"><span style="font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--ps-bg); color: var(--ps-fg);">Seller</span></sc-if>
+      </a>
+      <nav class="nav" aria-label="Cabinet" style="display: flex; gap: 24px;">
+        <a href="#" class="on" aria-current="page">{{navLabel}}</a>
+      </nav>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0;">
+        <span style="font-size: 13px; color: var(--muted);">View as</span>
+        <div class="seg" role="group" aria-label="Persona">
+          <a href="Traffic.dc.html">Exchange</a>
+          <a href="TrafficBuyer.dc.html" class="{{buyerNavCls}}">Buyer</a>
+          <a href="TrafficBoth.dc.html" class="{{bothNavCls}}">Both sides</a>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: var(--ps-fg); background: var(--ps-bg); border-radius: 4px; padding: 4px 8px;">Demo</span>
+        <div class="seg" role="group" aria-label="Theme"><button type="button" class="{{lightCls}}" aria-pressed="{{lightPressed}}" onClick="{{pickLight}}">Light</button><button type="button" class="{{darkCls}}" aria-pressed="{{darkPressed}}" onClick="{{pickDark}}">Dark</button></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-direction: column; gap: 18px;">
+    <div class="ghost" aria-label="Above this section">
+      <span>Hero, 12-month chart and “Month by month” stay as they are (artboards Buyer, Both).</span>
+      <span class="num">Period: Sep – Nov 2026</span>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 14px 20px; flex-wrap: wrap; margin-top: 18px;">
+      <div>
+        <h2 class="wide" style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.01em;">Your traffic</h2>
+        <p style="margin: 6px 0 0; font-size: 14.5px; color: var(--muted); max-width: 80ch;">{{sectionLead}}</p>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+        <sc-if value="{{isBoth}}" hint-placeholder-val="{{false}}">
+          <div class="field">Side
+            <div class="seg" role="group" aria-label="Side">
+              <button type="button" class="{{sellCls}}" aria-pressed="{{sellPressed}}" onClick="{{pickSell}}">As a seller</button>
+              <button type="button" class="{{buyCls}}" aria-pressed="{{buyPressed}}" onClick="{{pickBuy}}">As a buyer</button>
+            </div>
+          </div>
+        </sc-if>
+        <div class="field">Measure
+          <div class="seg" role="group" aria-label="Measure for the heatmap and the bars">
+            <button type="button" class="{{moneyCls}}" aria-pressed="{{moneyPressed}}" onClick="{{pickMoney}}">{{moneyLabel}}</button>
+            <button type="button" class="{{impCls}}" aria-pressed="{{impPressed}}" onClick="{{pickImp}}">Impressions</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="f-title">
+      <div class="chead">
+        <div>
+          <h3 id="f-title">{{funnelTitle}}</h3>
+          <p class="lead">Each step against the one before it. Change against Jun – Aug 2026.</p>
+        </div>
+        <a href="#" class="tlink">Show as table</a>
+      </div>
+      <div role="table" aria-label="{{funnelAria}}">
+        <div role="row" class="frow h"><span role="columnheader">Step</span><span role="columnheader" style="text-align: right;">Count</span><span role="columnheader">Share of the step before</span><span role="columnheader" style="text-align: right;">Change</span></div>
+        <sc-for list="{{funnel}}" as="f" hint-placeholder-count="5">
+          <div role="row" class="frow">
+            <span role="cell" style="font-weight: 600;">{{f.label}}</span>
+            <span role="cell" class="num wide" style="text-align: right; font-size: 17px; font-weight: 700;">{{f.count}}</span>
+            <span role="cell" style="display: flex; align-items: center; gap: 12px;"><span class="track" aria-hidden="true" style="flex: 1 1 auto;"><span style="display: block; height: 14px; width: {{f.w}}%; background: {{f.c}};"></span></span><span class="num" style="min-width: 70px; font-size: 13.5px; color: var(--text2);">{{f.rate}}</span></span>
+            <span role="cell" class="num" style="text-align: right; font-weight: 600; color: var(--text2);">{{f.delta}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 14.5px; color: var(--text2); border-top: 1px solid var(--line); padding-top: 14px;">{{funnelSentence}}</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-title">
+      <div class="chead">
+        <div>
+          <h3 id="h-title">{{hmTitle}}</h3>
+          <p class="lead">Average per day of each weekday, Sep – Nov 2026. Hours in UTC.</p>
+        </div>
+        <a href="#" class="tlink">Show as table</a>
+      </div>
+      <p aria-live="polite" class="num" style="margin: 0; min-height: 22px; font-size: 14px; color: var(--text2);">{{hmReadout}}</p>
+      <div role="img" aria-label="{{hmAria}}" style="display: flex; flex-direction: column; gap: 3px;">
+        <sc-for list="{{hmRows}}" as="r" hint-placeholder-count="7">
+          <div class="hm">
+            <span class="lab">{{r.day}}</span>
+            <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="24">
+              <button type="button" aria-label="{{c.aria}}" onMouseEnter="{{c.show}}" onFocus="{{c.show}}" style="background: {{c.bg}};"></button>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div class="hm" aria-hidden="true" style="margin-top: 4px;">
+          <span></span>
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="24"><span class="lab num" style="text-align: center; font-size: 11px;">{{h}}</span></sc-for>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14.5px; color: var(--text2); border-top: 1px solid var(--line); padding-top: 14px;">{{hmSentence}}</p>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 18px;">
+      <section class="card" aria-labelledby="g-title">
+        <div class="chead">
+          <div>
+            <h3 id="g-title">{{geoTitle}}</h3>
+            <p class="lead">8 largest, the rest in Other. Bars add up to {{total}}.</p>
+          </div>
+          <a href="#" class="tlink">Show as table</a>
+        </div>
+        <div>
+          <sc-for list="{{countries}}" as="g" hint-placeholder-count="7">
+            <div class="brow">
+              <span>{{g.label}}</span>
+              <span class="track" aria-hidden="true"><span style="display: block; height: 14px; width: {{g.w}}%; background: {{g.c}};"></span></span>
+              <span class="num" style="text-align: right; font-weight: 600;">{{g.v}}</span>
+              <span class="num" style="text-align: right; color: var(--text2);">{{g.share}}</span>
+              <span class="num" style="text-align: right; font-size: 13px; color: var(--text2);">{{g.d}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="d-title">
+        <div class="chead">
+          <div>
+            <h3 id="d-title">{{devTitle}}</h3>
+            <p class="lead">Every device type with traffic. Change in percentage points of share.</p>
+          </div>
+          <a href="#" class="tlink">Show as table</a>
+        </div>
+        <div>
+          <sc-for list="{{devices}}" as="g" hint-placeholder-count="4">
+            <div class="brow">
+              <span>{{g.label}}</span>
+              <span class="track" aria-hidden="true"><span style="display: block; height: 14px; width: {{g.w}}%; background: {{g.c}};"></span></span>
+              <span class="num" style="text-align: right; font-weight: 600;">{{g.v}}</span>
+              <span class="num" style="text-align: right; color: var(--text2);">{{g.share}}</span>
+              <span class="num" style="text-align: right; font-size: 13px; color: var(--text2);">{{g.d}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: var(--muted); max-width: 100ch;">Only your own traffic. You never see what the other side paid, the exchange margin or other companies. Figures update every few minutes.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"mode":{"editor":"enum","options":["buyer","both"],"default":"both"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { measure: 'money', cell: null, side: 'seller' };
+  }
+  _theme() { return (this.state && this.state.theme) || this.props.theme || 'light'; }
+  renderVals() {
+    const dark = this._theme() === 'dark';
+    return Object.assign(this._vals(), {
+      themeCls: dark ? 'app dark' : 'app',
+      lightCls: dark ? '' : 'on', darkCls: dark ? 'on' : '',
+      lightPressed: dark ? 'false' : 'true', darkPressed: dark ? 'true' : 'false',
+      pickLight: () => this.setState({ theme: 'light' }), pickDark: () => this.setState({ theme: 'dark' }),
+    });
+  }
+  _vals() {
+    const S = this.state;
+    const mode = this.props.mode || 'both';
+    const both = mode === 'both';
+    const side = both ? S.side : 'buyer';
+    const money = S.measure === 'money';
+    const BUY = {
+      company: both ? 'BrightBid' : 'Apex Demand',
+      moneyLabel: 'Your spend', moneyWord: 'you spent',
+      funnelTitle: 'From bid requests to clicks',
+      steps: both
+        ? [['Bid requests sent to you', 1.22e9, null, null], ['Your bids', 214e6, 17.5, 0.6], ['Wins', 103.9e6, 48.6, 0.9], ['Impressions', 96.6e6, 93.0, -0.4], ['Clicks', 232e3, 0.24, 0.0]]
+        : [['Bid requests sent to you', 1.31e9, null, null], ['Your bids', 221e6, 16.9, 0.8], ['Wins', 104.4e6, 47.2, -2.1], ['Impressions', 98.2e6, 94.1, 0.2], ['Clicks', 246e3, 0.25, 0.0]],
+      sentence: both
+        ? 'You win 48.6% of your bids (▲ 0.9 pp), and 93.0% of your wins become an impression.'
+        : 'You win 47.2% of your bids, ▼ 2.1 pp: you bid more often than in Jun – Aug and lost more auctions. 94.1% of your wins become an impression.',
+      perDay: both ? 2510 : 2543, imps: both ? 1.06e6 : 1.08e6, total: both ? '$228.4K' : '$231.4K', totalImp: both ? '96.6M' : '98.2M',
+      c: 'var(--b)',
+      G: [['United States', 46.0, 1.2], ['United Kingdom', 16.1, -0.3], ['Germany', 12.4, 0.4], ['France', 9.0, -0.6], ['Ukraine', 6.2, 0.8], ['Singapore', 5.1, -0.9], ['Canada', 3.0, 0.1], ['Other (4 countries)', 2.2, -0.7]],
+      D: [['Connected TV', 41.9, 3.1], ['Phone', 26.0, -1.2], ['Desktop', 20.4, -1.3], ['Mobile / tablet', 11.7, -0.6]],
+    };
+    const SELL = {
+      company: 'BrightBid', moneyLabel: 'Your revenue', moneyWord: 'you earned',
+      funnelTitle: 'From your requests to clicks',
+      steps: [['Requests you sent', 388e6, null, null], ['Bids you received', 64.1e6, 16.5, -0.4], ['Impressions', 29.4e6, 45.9, 1.1], ['Clicks', 71e3, 0.24, 0.0]],
+      sentence: 'Fill rate 7.6%: of every 100 requests you send, about 8 become a paid impression (▲ 0.3 pp).',
+      perDay: 673, imps: 0.32e6, total: '$61.2K', totalImp: '29.4M',
+      c: 'var(--s)',
+      G: [['United Kingdom', 62.3, 1.4], ['United States', 19.5, -0.8], ['Ireland', 9.7, 0.2], ['Germany', 8.5, -0.8]],
+      D: [['Desktop', 44.0, -2.0], ['Phone', 31.2, 1.1], ['Mobile / tablet', 24.8, 0.9]],
+    };
+    const SC = side === 'seller' ? SELL : BUY;
+    const big = (v) => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'K';
+    const funnel = SC.steps.map((s, i) => ({
+      label: s[0], count: big(s[1]),
+      w: i === 0 ? 100 : Math.max(s[2], 1.5).toFixed(1),
+      c: i === 0 ? 'var(--spark)' : SC.c,
+      rate: i === 0 ? 'first step' : s[2] + '%',
+      delta: s[3] === null ? '' : (s[3] > 0 ? '▲ ' : s[3] < 0 ? '▼ ' : '') + Math.abs(s[3]).toFixed(1) + ' pp',
+    }));
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAYL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const off = side === 'seller' ? 1 : 0;
+    const shape = (d, h) => {
+      const hour = 0.3 + 0.7 * (1 + Math.cos((h - 20 - off) / 24 * 2 * Math.PI)) / 2;
+      const wk = d >= 5 ? 0.8 : 1 + (d === 2 ? 0.04 : 0);
+      const n = 0.92 + 0.16 * ((Math.sin(d * 5.1 + h * 2.3 + off) + 1) / 2);
+      return hour * wk * n;
+    };
+    let sum = 0; const cells = [];
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) { const v = shape(d, h); cells.push([d, h, v]); sum += v; }
+    const scale = (money ? SC.perDay : SC.imps) * 7 / sum;
+    let max = 0, min = Infinity, maxC = null, minC = null;
+    cells.forEach((c) => { c[2] *= scale; if (c[2] > max) { max = c[2]; maxC = c; } if (c[2] < min) { min = c[2]; minC = c; } });
+    const fmt = (v) => money ? '$' + Math.round(v).toLocaleString('en-US') : (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v / 1e3) + 'K');
+    const unit = money ? SC.moneyWord : 'impressions';
+    const hh = (h) => String(h).padStart(2, '0') + ':00';
+    const bgOf = (v) => 'color-mix(in srgb, ' + SC.c + ' ' + Math.round(8 + 87 * (v - min) / (max - min)) + '%, var(--surface))';
+    const hmRows = DAYS.map((day, d) => ({
+      day,
+      cells: cells.filter((c) => c[0] === d).map((c) => ({
+        bg: bgOf(c[2]),
+        aria: DAYL[d] + ' ' + hh(c[1]) + ': ' + (money ? unit + ' ' + fmt(c[2]) : fmt(c[2]) + ' impressions') + ' per day',
+        show: () => this.setState({ cell: [d, c[1], c[2]] }),
+      })),
+    }));
+    const cur = S.cell;
+    const readOne = (c) => DAYL[c[0]] + ', ' + hh(c[1]) + '–' + hh((c[1] + 1) % 24) + ': ' + (money ? unit + ' ' + fmt(c[2]) : fmt(c[2]) + ' impressions') + ' per day';
+    const tot = parseFloat(SC.total.replace(/[$K]/g, '')) * 1000;
+    const bars = (list) => list.map((x) => ({
+      label: x[0], w: (x[1] / list[0][1] * 100).toFixed(1),
+      c: x[0].indexOf('Other') === 0 ? 'var(--spark)' : SC.c,
+      v: money ? '$' + (tot * x[1] / 100 / 1000).toFixed(1) + 'K' : (parseFloat(SC.totalImp) * x[1] / 100).toFixed(1) + 'M',
+      share: x[1].toFixed(1) + '%',
+      d: (x[2] > 0 ? '▲ ' : x[2] < 0 ? '▼ ' : '') + Math.abs(x[2]).toFixed(1) + ' pp',
+    }));
+    const word = money ? SC.moneyLabel : 'Impressions';
+    return {
+      company: SC.company, isBoth: both,
+      navLabel: both ? 'My numbers' : 'My purchases',
+      buyerNavCls: both ? '' : 'on', bothNavCls: both ? 'on' : '',
+      showBuyerPill: both || true, showSellerPill: both,
+      logoTop: 'var(--b)', logoBottom: both ? 'var(--s)' : 'var(--line2)',
+      sectionLead: both
+        ? 'One side at a time. As a seller: what happens to the traffic you send us. As a buyer: what happens to your bids.'
+        : 'What happens to the bid requests we send you, and when and where your money goes. Sep – Nov 2026.',
+      sellCls: side === 'seller' ? 'on' : '', buyCls: side === 'buyer' ? 'on' : '',
+      sellPressed: side === 'seller' ? 'true' : 'false', buyPressed: side === 'buyer' ? 'true' : 'false',
+      pickSell: () => this.setState({ side: 'seller', cell: null }), pickBuy: () => this.setState({ side: 'buyer', cell: null }),
+      moneyLabel: SC.moneyLabel,
+      moneyCls: money ? 'on' : '', impCls: money ? '' : 'on', moneyPressed: money ? 'true' : 'false', impPressed: money ? 'false' : 'true',
+      pickMoney: () => this.setState({ measure: 'money', cell: null }), pickImp: () => this.setState({ measure: 'imp', cell: null }),
+      funnelTitle: SC.funnelTitle, funnel, funnelSentence: SC.sentence,
+      funnelAria: SC.funnelTitle + ': ' + funnel.map((f) => f.label + ' ' + f.count).join(', '),
+      hmTitle: word + ' by hour and weekday', hmRows,
+      hours: Array.from({ length: 24 }, (_, h) => (h % 3 === 0 ? String(h).padStart(2, '0') : '')),
+      hmReadout: cur ? readOne(cur) : 'Hover or focus a cell to read its value.',
+      hmAria: word + ' by hour and weekday. Peak ' + readOne(maxC) + '; weakest ' + readOne(minC) + '.',
+      hmSentence: 'Peak: ' + readOne(maxC) + '. Weakest: ' + readOne(minC) + '. Weekends bring about a fifth less.',
+      geoTitle: word + ' by country', devTitle: word + ' by device',
+      total: money ? SC.total : SC.totalImp + ' impressions',
+      countries: bars(SC.G), devices: bars(SC.D),
+    };
+  }
+}
+</script>
+</body>
+</html>
