@@ -27,9 +27,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 
 ### L0 — contract
 - **Runs:** first, alone, committed before L1 and L2
-- **Owned paths:** `backend/api/openapi.yaml`, `docs/architecture/api-contract.md`, `ui/src/api/contract.js`,
-  `ui/src/mocks/fixtures/changes-*.json`, `ui/src/mocks/catalog.js`, `ui/src/mocks/README.md`,
-  `ui/tests/contract/**`, `ui/tests/fixtures/**`
+- **Owned paths:** `backend/api/openapi.yaml`, `docs/architecture/api-contract.md`, `ui/src/api/contract.js`, `ui/src/mocks/fixtures/changes-*.json`, `ui/src/mocks/catalog.js`, `ui/src/mocks/README.md`, `ui/tests/contract/**`, `ui/tests/fixtures/**`
 - **Skills:** `security`, `frontend-architecture`
 - **Gotchas:**
   - `openapi.yaml` is the contract: only add things. No field is removed or renamed; `compare` stays optional
@@ -56,8 +54,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 
 ### L1 — backend
 - **Runs:** after L0, parallel with L2
-- **Owned paths:** `backend/src/Domain/Reporting/**`, `backend/src/Application/Reporting/**`,
-  `backend/src/Presentation/Http/**`, `backend/tests/**`, `backend/INSIGHTS.md`
+- **Owned paths:** `backend/src/Domain/Reporting/**`, `backend/src/Application/Reporting/**`, `backend/src/Presentation/Http/**`, `backend/tests/**`, `backend/INSIGHTS.md`
 - **Skills:** `onion-architecture`, `phpunit-testing`
 - **Gotchas:**
   - Do not touch `backend/api/openapi.yaml` (L0 owns it). If it is wrong, stop and hand off.
@@ -105,10 +102,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 
 ### L2 — frontend
 - **Runs:** after L0, parallel with L1
-- **Owned paths:** `ui/src/stores/changes.js`, `ui/src/stores/useCompanyChanges*.js`, `ui/src/stores/periods.js`,
-  `ui/src/reports/exchange/WhatChanged*`, `ui/src/reports/exchange/exchangeCopy.js`, `ui/src/reports/exchange/urlState.js`, `ui/src/reports/screenHeader.js`,
-  `ui/src/components/AppHeader/**`, `ui/src/mocks/mockTransport*.js`, `ui/src/mocks/generate.mjs`, `ui/src/mocks/fixtures/changes-year*.json`, `ui/tests/whatChanged.test.js`,
-  `ui/tests/urlState.test.js`, `ui/tests/router.test.js`, `ui/tests/ui/__screenshots__/**`, `ui/INSIGHTS.md`
+- **Owned paths:** `ui/src/stores/changes.js`, `ui/src/stores/useCompanyChanges*.js`, `ui/src/stores/periods.js`, `ui/src/reports/exchange/WhatChanged*`, `ui/src/reports/exchange/exchangeCopy.js`, `ui/src/reports/exchange/urlState.js`, `ui/src/reports/screenHeader.js`, `ui/src/components/AppHeader/**`, `ui/src/mocks/mockTransport*.js`, `ui/src/mocks/generate.mjs`, `ui/src/mocks/fixtures/changes-year*.json`, `ui/tests/whatChanged.test.js`, `ui/tests/urlState.test.js`, `ui/tests/router.test.js`, `ui/tests/ui/__screenshots__/**`, `ui/INSIGHTS.md`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`
 - **Gotchas:**
   - No business rules in the UI: the baseline dates, `hasData` and `coveredFrom` come from the response. The
@@ -155,8 +149,7 @@ nav. Kinds, thresholds, order and formulas stay as they are.
 
 ### L3 — ui-tests repair (added 2026-12-03, decided by the person)
 - **Runs:** after L2; its own commit `fix(ui-tests): pre-existing failures`
-- **Owned paths:** `ui/src/components/**/*.stories.js`, `ui/src/components/MultiSelect/**`, `ui/src/reports/**/*.stories.js`,
-  `ui/tests/ui/**`, `ui/INSIGHTS.md`
+- **Owned paths:** `ui/src/components/**/*.stories.js`, `ui/src/components/MultiSelect/**`, `ui/src/reports/**/*.stories.js`, `ui/tests/ui/**`, `ui/INSIGHTS.md`, `docker/ui-tests/entrypoint.sh`, `ui/vite.config.mjs`, `ui/tests/e2e/**`
 - **Skills:** `vue2-best-practices`, `frontend-architecture`
 - **Gotchas:**
   - These failures exist on the base `cmp-base-year-ago` (3d2fd19) before any of this run's code: 4 story tests
