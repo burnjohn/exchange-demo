@@ -16,7 +16,7 @@
                 <circle cx="12" cy="7.5" r="0.6" fill="currentColor" />
             </svg>
         </button>
-        <span :id="id" role="tooltip" class="tip__bubble" :class="{ 'tip__bubble--open': open }">{{ text }}</span>
+        <span :id="id" role="tooltip" class="tip__bubble" :class="{ 'tip__bubble--open': open, 'tip__bubble--end': align === 'end' }">{{ text }}</span>
     </span>
 </template>
 
@@ -33,6 +33,8 @@ defineProps({
     /** What the tip explains, for the button name: "About Net profit". */
     label: { type: String, required: true },
     text: { type: String, required: true },
+    /** 'end' anchors the bubble to the right edge (last column of a table), so it never widens the scroll box. */
+    align: { type: String, default: 'center' },
 });
 
 seq += 1;
@@ -82,10 +84,17 @@ const open = ref(false);
     white-space: normal;
     text-align: left;
     transform: translateX(-50%);
-    visibility: hidden;
+    /* Closed: no box at all, so a hidden bubble never adds scroll width; aria-describedby still reads it. */
+    display: none;
+}
+
+.tip__bubble--end {
+    left: auto;
+    right: 0;
+    transform: none;
 }
 
 .tip__bubble--open {
-    visibility: visible;
+    display: block;
 }
 </style>

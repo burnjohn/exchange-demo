@@ -59,7 +59,7 @@ Format:
 - [x] T19 ReportState (all states, §4 copy) — RD AC-3, AC-32 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T20 HeroFigure, CalculationLine, KpiTile — RD AC-4, AC-5, AC-20–AC-22, AC-25 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T21 MirroredBarChart, SideBarChart, Sparkline — RD AC-6, AC-7, AC-22–AC-24, AC-36 — VERIFY OK scope=frontend full=0 (2026-12-03)
-- [ ] T22 CompanyTable — RD AC-8–AC-12, AC-27, AC-29, AC-35 — check: same
+- [x] T22 CompanyTable — RD AC-8–AC-12, AC-27, AC-29, AC-35 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [ ] T23 PeriodGrid — RD AC-16–AC-19 — check: same
 - [ ] T24 CompanyPanel — RD AC-14, AC-15, AC-30 — check: same
 - Hand-off 2026-12-03 (agent 1 of 2): done T16–T20 (commits "L3 T16"…"L3 T20"); next: T21–T24 (fresh agent); state: `scripts/verify.sh --scope frontend` → VERIFY OK (40 stories, traceability 14/32); blocked: no; watch out:
