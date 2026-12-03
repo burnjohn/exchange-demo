@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exchange · Traffic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.app{--bg:#EEF0F4;--surface:#FFFFFF;--ink:#16182A;--text2:#454B5F;--muted:#555B6E;--line:#E1E4EB;--line2:#C5CAD6;--line3:#D5D9E2;--grid:#DADDE5;--soft:#F3F4F8;--ring:#CDD2DC;--b:#3B2FE3;--b-hover:#251BA8;--b-soft:#C9C5F8;--s:#E8970C;--s-soft:#F6D9A3;--loss:#B3261E;--loss-deep:#9E2410;--loss-bg:#FBE0DA;--pb-bg:#E3E0FF;--pb-fg:#2A20B8;--ps-bg:#FCE6BC;--ps-fg:#6E4300;--na:#8A90A2;--spark:#9AA0B4;--axis:#B4B9C6;--btn-hover:#8F96A8;color-scheme:light}
+.app.dark{--bg:#0B1020;--surface:#141A2E;--ink:#E9ECF5;--text2:#C1C8DA;--muted:#9AA3BC;--line:#262E4A;--line2:#3A4466;--line3:#1F2740;--grid:#2A3350;--soft:#1B2238;--ring:#3A4466;--b:#8587FF;--b-hover:#B0B2FF;--b-soft:#3A3C7A;--s:#F0A030;--s-soft:#6B4A17;--loss:#FF7A6E;--loss-deep:#FF9C8F;--loss-bg:#4A1E1A;--pb-bg:#2A2C6B;--pb-fg:#C9CBFF;--ps-bg:#4A3410;--ps-fg:#FFD48A;--na:#6F7895;--spark:#5E6785;--axis:#4A5578;--btn-hover:#6F7895;color-scheme:dark}
+.selw{position:relative;display:inline-flex}
+.selw .select{appearance:none;-webkit-appearance:none;padding:0 40px 0 14px;min-width:190px;cursor:pointer}
+.selw .select:hover{border-color:var(--btn-hover)}
+.selw svg{position:absolute;right:14px;top:50%;margin-top:-8px;pointer-events:none;color:var(--muted)}
+a{color:var(--b)}a:hover{color:var(--b-hover)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.wide{font-variation-settings:'wdth' 125}
+.seg{display:flex;gap:2px;padding:3px;background:var(--line);border-radius:7px;flex-wrap:wrap}
+.seg button,.seg a{border:0;background:transparent;padding:0 14px;min-height:38px;border-radius:5px;font-size:14px;color:var(--text2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.seg .on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.select{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--surface);font-size:14px;color:var(--ink)}
+.nav a{text-decoration:none;padding:21px 2px;font-size:14.5px;color:var(--muted);border-bottom:2px solid transparent}
+.nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+p{line-height:1.45}
+.card{background:var(--surface);border-radius:10px;padding:24px 26px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{margin:0;font-size:18px;font-weight:700}
+.lead{margin:0;font-size:14px;color:var(--muted)}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.frow{display:grid;grid-template-columns:150px 110px minmax(0,1fr) 96px 96px;column-gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.frow.h{border-top:0;padding:0 0 4px;font-size:12.5px;color:var(--muted)}
+.track{display:block;height:14px;background:var(--soft);border-radius:3px;overflow:hidden}
+.hm{display:grid;grid-template-columns:40px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
+.hm button{border:0;padding:0;height:28px;border-radius:3px;cursor:pointer}
+.hm button:hover{box-shadow:0 0 0 2px var(--ink)}
+.hm .lab{font-size:12px;color:var(--muted)}
+.brow{display:grid;grid-template-columns:130px minmax(0,1fr) 84px 60px 70px;column-gap:12px;align-items:center;font-size:14px;padding:7px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px}
+.tlink{font-size:13.5px}
+.statebox{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px dashed var(--line2);border-radius:8px}
+</style>
+</helmet>
+<div class="{{themeCls}}" style="min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif;">
+
+  <header style="border-bottom: 1px solid var(--line3);">
+    <div style="max-width: 1392px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px;">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 12.5a11 11 0 0 1 22 0z" style="fill: var(--b);"></path><path d="M3 15.5h22a11 11 0 0 1-22 0z" style="fill: var(--s);"></path></svg>
+        <span class="wide" style="font-weight: 800; font-size: 18px; letter-spacing: -0.01em;">Exchange</span>
+      </a>
+      <nav class="nav" aria-label="Reports" style="display: flex; gap: 24px; flex-wrap: wrap;">
+        <a href="Main.dc.html">Financial report</a>
+        <a href="#">Financial overview</a>
+        <a href="#">Profit by</a>
+        <a href="#">ARPC</a>
+        <a href="Traffic.dc.html" class="on" aria-current="page">Traffic</a>
+      </nav>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0;">
+        <span style="font-size: 13px; color: var(--muted);">View as</span>
+        <div class="seg" role="group" aria-label="Persona">
+          <a href="Traffic.dc.html" class="on" aria-current="page">Exchange</a>
+          <a href="TrafficBuyer.dc.html">Buyer</a>
+          <a href="TrafficBoth.dc.html">Both sides</a>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: var(--ps-fg); background: var(--ps-bg); border-radius: 4px; padding: 4px 8px;">Demo</span>
+        <div class="seg" role="group" aria-label="Theme"><button type="button" class="{{lightCls}}" aria-pressed="{{lightPressed}}" onClick="{{pickLight}}">Light</button><button type="button" class="{{darkCls}}" aria-pressed="{{darkPressed}}" onClick="{{pickDark}}">Dark</button></div>
+      </div>
+    </div>
+  </header>
+
+  <section aria-label="Filters" style="max-width: 1392px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 16px;">
+    <label class="field">Period
+      <span class="selw"><select class="select"><option>Sep – Nov 2026</option><option>Last 6 months</option><option>Year to date</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+    </label>
+    <label class="field">Company and side
+      <span class="selw"><select class="select" onChange="{{pickScope}}" style="min-width: 260px;"><option value="all">All companies</option><option value="apex">Apex Demand · as a buyer</option><option value="stream">StreamNest TV · as a seller</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+    </label>
+    <label class="field">Account manager
+      <span class="selw"><select class="select"><option>All managers</option><option>Olivia Carter</option><option>Liam Brooks</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>
+    </label>
+    <div class="field">Measure
+      <div class="seg" role="group" aria-label="Measure for the heatmap and the bars">
+        <button type="button" class="{{moneyCls}}" aria-pressed="{{moneyPressed}}" onClick="{{pickMoney}}">Net profit</button>
+        <button type="button" class="{{impCls}}" aria-pressed="{{impPressed}}" onClick="{{pickImp}}">Impressions</button>
+      </div>
+    </div>
+  </section>
+
+  <main style="max-width: 1392px; margin: 0 auto; padding: 0 24px 56px; display: flex; flex-direction: column; gap: 18px;">
+    <div>
+      <h1 class="wide" style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em;">{{title}}</h1>
+      <p style="margin: 6px 0 0; font-size: 14.5px; color: var(--muted); max-width: 90ch;">{{subtitle}}</p>
+    </div>
+
+    <section class="card" aria-labelledby="funnel-title">
+      <div class="chead">
+        <div>
+          <h2 id="funnel-title">Where the traffic goes</h2>
+          <p class="lead">Each step against the one before it. Change against Jun – Aug 2026.</p>
+        </div>
+        <a href="#" class="tlink">Show as table</a>
+      </div>
+      <div role="table" aria-label="{{funnelAria}}">
+        <div role="row" class="frow h"><span role="columnheader">Step</span><span role="columnheader" style="text-align: right;">Count</span><span role="columnheader">Share of the step before</span><span role="columnheader" style="text-align: right;">Of first step</span><span role="columnheader" style="text-align: right;">Change</span></div>
+        <sc-for list="{{funnel}}" as="f" hint-placeholder-count="5">
+          <div role="row" class="frow">
+            <span role="cell" style="font-weight: 600;">{{f.label}}</span>
+            <span role="cell" class="num wide" style="text-align: right; font-size: 17px; font-weight: 700;">{{f.count}}</span>
+            <span role="cell" style="display: flex; align-items: center; gap: 12px;"><span class="track" aria-hidden="true" style="flex: 1 1 auto;"><span style="display: block; height: 14px; width: {{f.w}}%; background: {{f.c}};"></span></span><span class="num" style="min-width: 108px; font-size: 13.5px; color: var(--text2);">{{f.rate}}</span></span>
+            <span role="cell" class="num" style="text-align: right; color: var(--muted);">{{f.ofFirst}}</span>
+            <span role="cell" class="num" style="text-align: right; font-weight: 600; color: {{f.dFg}};">{{f.delta}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 14.5px; color: var(--text2); border-top: 1px solid var(--line); padding-top: 14px;">{{funnelSentence}}</p>
+    </section>
+
+    <section class="card" aria-labelledby="hm-title">
+      <div class="chead">
+        <div>
+          <h2 id="hm-title">{{hmTitle}}</h2>
+          <p class="lead">Average per day of each weekday, Sep – Nov 2026. Hours in UTC.</p>
+        </div>
+        <a href="#" class="tlink">Show as table</a>
+      </div>
+      <p aria-live="polite" class="num" style="margin: 0; min-height: 22px; font-size: 14px; color: var(--text2);">{{hmReadout}}</p>
+      <div role="img" aria-label="{{hmAria}}" style="display: flex; flex-direction: column; gap: 3px;">
+        <sc-for list="{{hmRows}}" as="r" hint-placeholder-count="7">
+          <div class="hm">
+            <span class="lab">{{r.day}}</span>
+            <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="24">
+              <button type="button" aria-label="{{c.aria}}" onMouseEnter="{{c.show}}" onFocus="{{c.show}}" style="background: {{c.bg}};"></button>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div class="hm" aria-hidden="true" style="margin-top: 4px;">
+          <span></span>
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="24"><span class="lab num" style="text-align: center; font-size: 11px;">{{h}}</span></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px;">
+        <p style="margin: 0; font-size: 14.5px; color: var(--text2);">{{hmSentence}}</p>
+        <div aria-hidden="true" style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted);">
+          <span class="num">{{hmMin}}</span>
+          <span style="display: block; width: 140px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, {{hmLow}}, {{hmHigh}});"></span>
+          <span class="num">{{hmMax}}</span>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 18px;">
+      <section class="card" aria-labelledby="geo-title">
+        <div class="chead">
+          <div>
+            <h2 id="geo-title">{{geoTitle}}</h2>
+            <p class="lead">8 largest, the rest in Other. Bars add up to {{total}}.</p>
+          </div>
+          <a href="#" class="tlink">Show as table</a>
+        </div>
+        <div>
+          <sc-for list="{{countries}}" as="g" hint-placeholder-count="9">
+            <div class="brow">
+              <span>{{g.label}}</span>
+              <span class="track" aria-hidden="true"><span style="display: block; height: 14px; width: {{g.w}}%; background: {{g.c}};"></span></span>
+              <span class="num" style="text-align: right; font-weight: 600;">{{g.v}}</span>
+              <span class="num" style="text-align: right; color: var(--text2);">{{g.share}}</span>
+              <span class="num" style="text-align: right; font-size: 13px; color: {{g.dFg}};">{{g.d}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="dev-title">
+        <div class="chead">
+          <div>
+            <h2 id="dev-title">{{devTitle}}</h2>
+            <p class="lead">Every device type with traffic. Change in percentage points of share.</p>
+          </div>
+          <a href="#" class="tlink">Show as table</a>
+        </div>
+        <div>
+          <sc-for list="{{devices}}" as="g" hint-placeholder-count="4">
+            <div class="brow">
+              <span>{{g.label}}</span>
+              <span class="track" aria-hidden="true"><span style="display: block; height: 14px; width: {{g.w}}%; background: {{g.c}};"></span></span>
+              <span class="num" style="text-align: right; font-weight: 600;">{{g.v}}</span>
+              <span class="num" style="text-align: right; color: var(--text2);">{{g.share}}</span>
+              <span class="num" style="text-align: right; font-size: 13px; color: {{g.dFg}};">{{g.d}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: var(--text2); border-top: 1px solid var(--line); padding-top: 14px;">{{devSentence}}</p>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="conc-title">
+      <div class="chead">
+        <div>
+          <h2 id="conc-title">Margin and concentration, Dec 2025 – Nov 2026</h2>
+          <p class="lead">Whole exchange, whatever company is picked above. Exchange only: never shown in a cabinet.</p>
+        </div>
+        <a href="#" class="tlink">Show as table</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 28px 40px;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 600;">Margin: 1 − sold ÷ bought</h3>
+            <span class="num" style="font-size: 14px;"><b class="wide" style="font-size: 20px;">28.5%</b> in Sep – Nov, ▼ 0.3 pp</span>
+          </div>
+          <div style="position: relative; padding-left: 44px;">
+            <span aria-hidden="true" class="num" style="position: absolute; left: 0; top: -8px; font-size: 12px; color: var(--muted);">31%</span>
+            <span aria-hidden="true" class="num" style="position: absolute; left: 0; top: 82px; font-size: 12px; color: var(--muted);">28%</span>
+            <span aria-hidden="true" class="num" style="position: absolute; left: 0; top: 172px; font-size: 12px; color: var(--muted);">25%</span>
+            <svg role="img" aria-label="{{marginAria}}" viewBox="0 0 600 180" preserveAspectRatio="none" style="display: block; width: 100%; height: 180px; overflow: visible;">
+              <line x1="0" y1="0" x2="600" y2="0" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" style="stroke: var(--grid);"></line>
+              <line x1="0" y1="90" x2="600" y2="90" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" style="stroke: var(--grid);"></line>
+              <line x1="0" y1="180" x2="600" y2="180" vector-effect="non-scaling-stroke" style="stroke: var(--axis);"></line>
+              <rect x="450" y="0" width="150" height="180" style="fill: var(--soft);"></rect>
+              <polyline points="{{marginPts}}" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke: var(--ink);"></polyline>
+            </svg>
+            <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 8px;">
+              <sc-for list="{{months}}" as="m" hint-placeholder-count="12"><span style="font-size: 12px; text-align: center; color: {{m.c}}; font-weight: {{m.fw}};">{{m.l}}</span></sc-for>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 14px; color: var(--text2);">Margin held between 28.1% and 29.4% all year. The shaded months are the selected period.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 600;">Share of the 5 largest companies</h3>
+            <div class="legend"><span><i class="sw" style="background: var(--b);"></i>Buyers, of bought from us</span><span><i class="sw" style="background: var(--s);"></i>Sellers, of sold to us</span></div>
+          </div>
+          <div style="position: relative; padding-left: 44px;">
+            <span aria-hidden="true" class="num" style="position: absolute; left: 0; top: -8px; font-size: 12px; color: var(--muted);">100%</span>
+            <span aria-hidden="true" class="num" style="position: absolute; left: 0; top: 82px; font-size: 12px; color: var(--muted);">50%</span>
+            <span aria-hidden="true" class="num" style="position: absolute; left: 0; top: 172px; font-size: 12px; font-weight: 600;">0%</span>
+            <svg role="img" aria-label="{{concAria}}" viewBox="0 0 600 180" preserveAspectRatio="none" style="display: block; width: 100%; height: 180px; overflow: visible;">
+              <line x1="0" y1="0" x2="600" y2="0" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" style="stroke: var(--grid);"></line>
+              <line x1="0" y1="90" x2="600" y2="90" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" style="stroke: var(--grid);"></line>
+              <line x1="0" y1="180" x2="600" y2="180" stroke-width="2" vector-effect="non-scaling-stroke" style="stroke: var(--ink);"></line>
+              <rect x="450" y="0" width="150" height="180" style="fill: var(--soft);"></rect>
+              <polyline points="{{buyPts}}" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke: var(--b);"></polyline>
+              <polyline points="{{sellPts}}" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke: var(--s);"></polyline>
+            </svg>
+            <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 8px;">
+              <sc-for list="{{months}}" as="m" hint-placeholder-count="12"><span style="font-size: 12px; text-align: center; color: {{m.c}}; font-weight: {{m.fw}};">{{m.l}}</span></sc-for>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 14px; color: var(--text2);">In Nov 2026 the 5 largest buyers brought <b>74.0%</b> of what we sold (Apex Demand, BrightBid, Falcon Programmatic, Kinetic Video Ads, Orbit Media), up from 68.2% in Dec 2025. The 5 largest sellers: <b>51.6%</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Other states" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 10px;">
+      <div class="statebox"><span style="font-size: 12.5px; font-weight: 600; color: var(--muted);">State · empty</span><p style="margin: 0; font-size: 14px;">“No traffic in Sep – Nov 2026 for StreamNest TV as a buyer.”</p></div>
+      <div class="statebox"><span style="font-size: 12.5px; font-weight: 600; color: var(--muted);">State · partial month</span><p style="margin: 0; font-size: 14px;">“December so far: Dec 1 – 3. Rates compare the same 3 days of the previous period.”</p></div>
+      <div class="statebox"><span style="font-size: 12.5px; font-weight: 600; color: var(--muted);">State · no rate</span><p style="margin: 0; font-size: 14px;">A step with nothing before it shows “—”, never 0%.</p></div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2280}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { scope: 'all', measure: 'money', cell: null };
+  }
+  _theme() { return (this.state && this.state.theme) || this.props.theme || 'light'; }
+  renderVals() {
+    const dark = this._theme() === 'dark';
+    return Object.assign(this._vals(dark), {
+      themeCls: dark ? 'app dark' : 'app',
+      lightCls: dark ? '' : 'on', darkCls: dark ? 'on' : '',
+      lightPressed: dark ? 'false' : 'true', darkPressed: dark ? 'true' : 'false',
+      pickLight: () => this.setState({ theme: 'light' }), pickDark: () => this.setState({ theme: 'dark' }),
+    });
+  }
+  _vals(dark) {
+    const S = this.state;
+    const money = S.measure === 'money';
+    const SC = {
+      all: {
+        title: 'Traffic of the whole exchange', subtitle: 'Sep – Nov 2026, all companies. Net profit and impressions; buyers and sellers see the same charts for their own side in their cabinets.',
+        steps: [['Requests', 7.12e9, null, null], ['Bids', 1.21e9, 17.0, 0.4], ['Wins', 582e6, 48.1, -1.2], ['Impressions', 547e6, 94.0, 0.3], ['Clicks', 1.37e6, 0.25, 0.01]],
+        sentence: 'Win rate 48.1% (▼ 1.2 pp) is the step that moved most: buyers bid as often, but win less of what they bid on.',
+        perDay: 2950, imps: 6.01e6, total: '$268.4K', totalImp: '547M', moneyName: 'net profit',
+        c: 'var(--ink)',
+      },
+      apex: {
+        title: 'Apex Demand as a buyer', subtitle: 'Sep – Nov 2026. Net profit we made on its purchases; its own cabinet shows the same charts with its spend instead.',
+        steps: [['Bid requests sent to it', 1.31e9, null, null], ['Its bids', 221e6, 16.9, 0.8], ['Wins', 104.4e6, 47.2, -2.1], ['Impressions', 98.2e6, 94.1, 0.2], ['Clicks', 246e3, 0.25, 0.0]],
+        sentence: 'Apex wins 47.2% of its bids, ▼ 2.1 pp: it bid more often than in Jun – Aug and lost more auctions.',
+        perDay: 690, imps: 1.08e6, total: '$62.8K', totalImp: '98.2M', moneyName: 'net profit',
+        c: 'var(--b)',
+      },
+      stream: {
+        title: 'StreamNest TV as a seller', subtitle: 'Sep – Nov 2026. New seller: first deals in Oct 2026, so Sep is empty and the change says New.',
+        steps: [['Requests from it', 412e6, null, null], ['Bids it received', 71.2e6, 17.3, null], ['Impressions', 31.8e6, 44.7, null], ['Clicks', 79e3, 0.25, null]],
+        sentence: 'Fill rate 7.7%: of every 100 requests StreamNest sends, about 8 become an impression. The exchange average is 7.7% too.',
+        perDay: 160, imps: 0.52e6, total: '$9.6K', totalImp: '31.8M', moneyName: 'net profit',
+        c: 'var(--s)',
+      },
+    }[S.scope];
+    const big = (v) => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'K';
+    const first = SC.steps[0][1];
+    const funnel = SC.steps.map((s, i) => ({
+      label: s[0], count: big(s[1]),
+      w: i === 0 ? 100 : Math.max(s[2], 1.5).toFixed(1),
+      c: i === 0 ? 'var(--spark)' : SC.c,
+      rate: i === 0 ? 'first step' : s[2] + '%',
+      ofFirst: i === 0 ? '100%' : (s[1] / first * 100 < 0.1 ? (s[1] / first * 100).toFixed(3) : (s[1] / first * 100).toFixed(1)) + '%',
+      delta: s[3] === null ? (S.scope === 'stream' ? 'New' : '') : (s[3] > 0 ? '▲ ' : s[3] < 0 ? '▼ ' : '') + Math.abs(s[3]).toFixed(s[3] === 0 ? 1 : (Math.abs(s[3]) < 0.1 ? 2 : 1)) + ' pp',
+      dFg: s[3] !== null && s[3] < -1 ? 'var(--loss)' : 'var(--text2)',
+    }));
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAYL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const shape = (d, h) => {
+      const hour = 0.3 + 0.7 * (1 + Math.cos((h - 20) / 24 * 2 * Math.PI)) / 2;
+      const wk = d >= 5 ? 0.8 : 1 + (d === 3 ? 0.05 : 0);
+      const n = 0.92 + 0.16 * ((Math.sin(d * 7.3 + h * 1.7) + 1) / 2);
+      return hour * wk * n;
+    };
+    let sum = 0, cells = [];
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) { const v = shape(d, h); cells.push([d, h, v]); sum += v; }
+    const scale = (money ? SC.perDay : SC.imps) * 7 / sum;
+    let max = 0, min = Infinity, maxC = null, minC = null;
+    cells.forEach((c) => { c[2] *= scale; if (c[2] > max) { max = c[2]; maxC = c; } if (c[2] < min) { min = c[2]; minC = c; } });
+    const fmt = (v) => money ? '$' + Math.round(v).toLocaleString('en-US') : (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v / 1e3) + 'K');
+    const unit = money ? SC.moneyName : 'impressions';
+    const hh = (h) => String(h).padStart(2, '0') + ':00';
+    const tint = SC.c;
+    const bgOf = (v) => 'color-mix(in srgb, ' + tint + ' ' + Math.round(8 + 87 * (v - min) / (max - min)) + '%, var(--surface))';
+    const hmRows = DAYS.map((day, d) => ({
+      day,
+      cells: cells.filter((c) => c[0] === d).map((c) => ({
+        bg: bgOf(c[2]),
+        aria: DAYL[d] + ' ' + hh(c[1]) + ': ' + fmt(c[2]) + ' ' + unit + ' per day',
+        show: () => this.setState({ cell: [d, c[1], c[2]] }),
+      })),
+    }));
+    const cur = S.cell;
+    const hours = Array.from({ length: 24 }, (_, h) => (h % 3 === 0 ? String(h).padStart(2, '0') : ''));
+    const G = S.scope === 'stream'
+      ? [['United Kingdom', 58.4, 2.1], ['United States', 21.7, -1.0], ['Germany', 9.8, null], ['Ireland', 6.2, null], ['Netherlands', 3.9, null]]
+      : [['United States', 41.2, 0.6], ['United Kingdom', 14.8, -0.4], ['Germany', 11.3, 0.2], ['France', 8.1, -0.3], ['Ukraine', 6.4, 1.1], ['Singapore', 5.9, -0.5], ['Canada', 4.2, 0.1], ['Netherlands', 3.1, -0.2], ['Other (6 countries)', 5.0, -0.6]];
+    const D = S.scope === 'stream'
+      ? [['Connected TV', 71.5, null], ['Desktop', 16.2, null], ['Phone', 8.9, null], ['Mobile / tablet', 3.4, null]]
+      : [['Connected TV', 38.4, 2.3], ['Phone', 27.9, -0.8], ['Desktop', 21.6, -1.1], ['Mobile / tablet', 12.1, -0.4]];
+    const tot = money ? parseFloat(SC.total.replace(/[$K]/g, '')) * 1000 : null;
+    const totImp = SC.totalImp;
+    const bars = (list, isGeo) => {
+      const top = list[0][1];
+      return list.map((x) => ({
+        label: x[0], w: (x[1] / top * 100).toFixed(1),
+        c: x[0].indexOf('Other') === 0 ? 'var(--spark)' : SC.c,
+        v: money ? '$' + (tot * x[1] / 100 / 1000).toFixed(1) + 'K' : (parseFloat(totImp) * x[1] / 100).toFixed(1) + 'M',
+        share: x[1].toFixed(1) + '%',
+        d: x[2] === null ? (S.scope === 'stream' ? 'New' : '') : (x[2] > 0 ? '▲ ' : x[2] < 0 ? '▼ ' : '') + Math.abs(x[2]).toFixed(1) + ' pp',
+        dFg: 'var(--text2)',
+      }));
+    };
+    const MON = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+    const MARGIN = [28.9, 29.1, 29.4, 29.0, 28.7, 28.8, 28.9, 28.6, 28.9, 28.4, 28.7, 28.3];
+    const BUY5 = [68.2, 68.9, 69.4, 70.1, 70.0, 70.8, 71.6, 72.0, 72.5, 73.1, 73.6, 74.0];
+    const SELL5 = [49.8, 50.3, 50.1, 50.6, 51.0, 50.7, 51.2, 51.4, 51.0, 51.3, 51.9, 51.6];
+    const pts = (arr, lo, hi) => arr.map((v, i) => ((i + 0.5) * 50).toFixed(1) + ',' + (180 - (v - lo) / (hi - lo) * 180).toFixed(1)).join(' ');
+    const months = MON.map((l, i) => ({ l, c: i >= 9 ? 'var(--ink)' : 'var(--muted)', fw: i >= 9 ? 600 : 400 }));
+    return {
+      title: SC.title, subtitle: SC.subtitle,
+      moneyCls: money ? 'on' : '', impCls: money ? '' : 'on', moneyPressed: money ? 'true' : 'false', impPressed: money ? 'false' : 'true',
+      pickMoney: () => this.setState({ measure: 'money', cell: null }), pickImp: () => this.setState({ measure: 'imp', cell: null }),
+      pickScope: (e) => this.setState({ scope: e.target.value, cell: null }),
+      funnel, funnelSentence: SC.sentence,
+      funnelAria: SC.title + ', funnel: ' + funnel.map((f) => f.label + ' ' + f.count).join(', '),
+      hmTitle: (money ? 'Net profit' : 'Impressions') + ' by hour and weekday',
+      hmRows, hours,
+      hmReadout: cur ? DAYL[cur[0]] + ', ' + hh(cur[1]) + '–' + hh((cur[1] + 1) % 24) + ': ' + fmt(cur[2]) + ' ' + unit + ' per day' : 'Hover or focus a cell to read its value.',
+      hmAria: (money ? 'Net profit' : 'Impressions') + ' by hour and weekday. Peak ' + DAYL[maxC[0]] + ' ' + hh(maxC[1]) + ', ' + fmt(max) + ' per day; weakest ' + DAYL[minC[0]] + ' ' + hh(minC[1]) + ', ' + fmt(min) + '.',
+      hmSentence: 'Peak: ' + DAYL[maxC[0]] + ' ' + hh(maxC[1]) + '–' + hh((maxC[1] + 1) % 24) + ', ' + fmt(max) + ' per day. Weakest: ' + DAYL[minC[0]] + ' ' + hh(minC[1]) + ', ' + fmt(min) + '. Weekends bring about a fifth less.',
+      hmMin: fmt(min), hmMax: fmt(max),
+      hmLow: 'color-mix(in srgb, ' + tint + ' 8%, var(--surface))', hmHigh: 'color-mix(in srgb, ' + tint + ' 95%, var(--surface))',
+      geoTitle: (money ? 'Net profit' : 'Impressions') + ' by country', devTitle: (money ? 'Net profit' : 'Impressions') + ' by device',
+      total: money ? SC.total : SC.totalImp + ' impressions',
+      countries: bars(G, true), devices: bars(D, false),
+      devSentence: S.scope === 'stream' ? 'StreamNest is a TV app: 71.5% of its traffic is Connected TV.' : 'Connected TV grew to 38.4% of net profit, ▲ 2.3 pp; desktop is shrinking.',
+      months, marginPts: pts(MARGIN, 25, 31), buyPts: pts(BUY5, 0, 100), sellPts: pts(SELL5, 0, 100),
+      marginAria: 'Margin by month, Dec 2025 to Nov 2026: from 28.9% to 28.3%, between 28.3% and 29.4%.',
+      concAria: 'Share of the 5 largest buyers rose from 68.2% to 74.0%; of the 5 largest sellers from 49.8% to 51.6%.',
+    };
+  }
+}
+</script>
+</body>
+</html>

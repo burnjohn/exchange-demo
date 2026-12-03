@@ -32,6 +32,8 @@ and every shared document below about that part.
 | [specs/2026-12-02-report-ui-storybook.md](specs/2026-12-02-report-ui-storybook.md) | You build the UI kit and the redesigned screens in Storybook on contract mocks (phase A of the redesign, now) |
 | [specs/2026-12-03-share-chart.md](specs/2026-12-03-share-chart.md) | Draft: share chart of buyers and sellers on the Totals screen (RPT-05), frontend only |
 | [specs/2026-12-03-what-changed.md](specs/2026-12-03-what-changed.md) | Draft: "What changed" vs the previous period (INS-01–03), new named report `company-changes` |
+| [specs/2026-12-03-traffic-charts.md](specs/2026-12-03-traffic-charts.md) | Approved, demo feature: traffic funnel, hour × weekday heatmap, countries and devices for every persona (own side), margin and concentration for the exchange; new named report `traffic` |
+| [specs/2026-12-03-what-changed-year-ago.md](specs/2026-12-03-what-changed-year-ago.md) | Approved, demo feature: "What changed" against the same period last year (`compare=year`) and in the exchange nav |
 | [design/README.md](design/README.md) | You need the design: the live canvas link, its source in `design/canvas/`, and the concept docs (what each screen shows and why) |
 | [specs/2026-12-03-workflow-comparison.md](specs/2026-12-03-workflow-comparison.md) | Draft: how Workflow 1 and Workflow 2 are compared on the share chart and "What changed": audit findings, fixes before the first run, what is measured |
 | [process/workflow.md](process/workflow.md) | You run any task: stages, agents, gates, `verify.sh`, `ship.sh`, `/goal`, `backlog.md`, `DECISIONS.md` |
