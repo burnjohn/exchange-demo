@@ -236,7 +236,7 @@ function cellClass(v, c) {
 .shade--neg-2 { background: color-mix(in srgb, var(--shade-neg) 18%, transparent); }
 .shade--neg-3 { background: color-mix(in srgb, var(--shade-neg) 26%, transparent); }
 .shade--neg-4 { background: color-mix(in srgb, var(--shade-neg) 34%, transparent); }
-.shade--zero { background: var(--color-ground); }
+.shade--zero { background: var(--color-surface-seg); } /* grey zero, visible on the ground colour */
 
 .pgrid__legend {
     display: flex;

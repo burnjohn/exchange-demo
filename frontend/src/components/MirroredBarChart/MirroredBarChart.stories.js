@@ -22,6 +22,9 @@ export const Exchange = {
         await expect(canvas.getAllByRole('button')).toHaveLength(12);
         await expect(canvas.getByText('$0')).toBeInTheDocument();
         await expect(canvas.getByText('Selected period')).toBeInTheDocument();
+        // Layout guard: a <button> column must give its bars width (Chromium's button default is align-items: flex-start).
+        const bar = canvasElement.querySelectorAll('[data-test="bar-up"]')[11];
+        await expect(bar.getBoundingClientRect().width).toBeGreaterThan(10);
     },
 };
 

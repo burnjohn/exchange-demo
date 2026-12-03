@@ -266,6 +266,8 @@ function pick(m) {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
+    /* Chromium gives <button> align-items: flex-start; the bar spans need the full column width. */
+    align-items: stretch;
     border: 0;
     background: none;
     padding: 0 3px;

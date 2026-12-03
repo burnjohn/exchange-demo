@@ -22,3 +22,10 @@
 - 2026-12-03 axe treats `label-content-name-mismatch` (aria-label without the visible text) and opacity-dimmed text
   (contrast) as serious: grey stale data with `filter: grayscale()` and a frame, not opacity; `<output>` is a
   `status` landmark, so it collides with a component's own `role="status"` in story queries.
+- 2026-12-03 Chromium's UA stylesheet gives `<button>` `align-items: flex-start`: a chart month built as a flex
+  column `<button>` collapsed its bar spans to 0 width while jsdom tests passed. Set `align-items: stretch` and
+  assert a bar's rendered width in the story play function.
+- 2026-12-03 A `visibility: hidden` absolutely positioned tooltip still counts toward its scroll container's width:
+  the last header's InfoTip made the company table overflow at 1280 px. Closed bubbles are `display: none`.
+- 2026-12-03 @vue/test-utils 1 `trigger('focus')` did not reach a listener on `<component :is="'button'">`; mount
+  with `attachTo: document.body` and call `element.focus()`.

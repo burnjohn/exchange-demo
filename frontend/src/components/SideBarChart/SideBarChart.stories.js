@@ -25,6 +25,8 @@ export const Buyer = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('link', { name: 'Show as table' })).toHaveAttribute('href', '#table');
+        const bars = canvasElement.querySelectorAll('[data-test="bar"]');
+        await expect(bars[11].getBoundingClientRect().width).toBeGreaterThan(10);
         await expect(canvasElement.querySelector('[data-test="summary"]')).toHaveTextContent(
             'highest $79,800 in Nov 2026, lowest $58,900 in Jan 2026',
         );

@@ -41,7 +41,9 @@ const pick = {
 export function byPeriod(metric) {
     const rows = companyRows.map((c, i) => {
         const arr = pick[metric](monthly(c, i));
-        const values = COLS.map((m) => (arr ? arr[m] : null));
+        const start = START[c.id] ?? 0;
+        // Before the company's first month there is no value at all ("—"), as on the Period canvas.
+        const values = COLS.map((m) => (arr && m >= start ? arr[m] : null));
         const total = arr ? sum(arr, COLS) : null;
         return {
             id: c.id,

@@ -107,3 +107,17 @@ export const Phone = {
         await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
     },
 };
+
+export const ReducedMotion = {
+    name: 'Reduced motion: the chevron turns without animation · AC-36',
+    args: { rows: companyRows.slice(0, 2), total: null },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'BrightBid' }));
+        const chev = canvasElement.querySelector('.chev--open');
+        await waitFor(() => expect(chev).not.toBeNull());
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            await expect(getComputedStyle(chev).transitionDuration).toBe('0s');
+        }
+    },
+};
