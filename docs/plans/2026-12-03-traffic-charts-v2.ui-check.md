@@ -34,3 +34,12 @@ Observations, not failures of this change:
   Carter's accounts).
 
 Verdict: pass
+
+## Recheck after review round 1 fixes (1b17333)
+
+| # | AC | Persona | Route | Result | What I saw |
+|---|----|---------|-------|--------|------------|
+| UC1 | AC-22 | Exchange | `/finance/financialreport/traffic` | pass | "In Nov 2026 the 5 largest buyers brought 85.5% … (Vertex Sports, Kinetic Video Ads, BlueOrbit Media, BrightBid, Ion Performance)": five named, no company-less wording needed on the demo seed |
+| UC2 | AC-3 | Exchange | same, "Company and side" opened | pass | 28 unique options ("All companies" + company · side), none with "null"; no console error |
+
+Verdict: pass
