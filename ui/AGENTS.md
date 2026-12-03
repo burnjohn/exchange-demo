@@ -52,7 +52,8 @@ Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you 
 | `docker compose exec -T ui npm run build` | Production build |
 | `scripts/verify.sh --scope ui` | Tests, then the build |
 
-For UI changes also check at http://localhost:8080 (Vite dev server behind nginx).
+For UI changes also check at http://localhost:8080 (Vite dev server behind nginx): the `ui-check` skill walks the
+app there through the Playwright MCP. There is no end-to-end suite; do not add one.
 
 ## Report UI kit and Storybook (redesign)
 

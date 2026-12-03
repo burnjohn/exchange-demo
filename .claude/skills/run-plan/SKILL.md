@@ -19,13 +19,14 @@ You own the run. Subagents do one lane or one review and return a short report. 
    ```text
    /goal backlog.md has no open tasks for <plan> (contents shown);
    scripts/verify.sh --full --plan <plan> ended with VERIFY OK (output shown);
+   docs/plans/<plan>.ui-check.md ends with "Verdict: pass", or says why no UI check was needed (shown);
    the review report has no Must finding, OR 3 review rounds are used up;
    scripts/ship.sh ended with SHIP OK (output shown).
    Budget: at most <N> lane-agents or <X> hours, then stop and write a report.
    ```
 
 3. Quick mode: do it yourself, run `scripts/verify.sh --scope <scope>`, done. Small mode: work through
-   `backlog.md` yourself, then go to *Review*. Big mode: continue below.
+   `backlog.md` yourself, then go to *UI check*. Big mode: continue below.
 
 ## Lanes
 
@@ -61,10 +62,17 @@ Merge the lanes, remove mocks, then run the long checks **yourself**, not in a s
 an hour, a subagent's five minutes): `scripts/verify.sh --full --plan <plan>`. A red result goes back to the
 owning lane as a task, with the output, or you fix a seam yourself.
 
+## UI check
+
+When the change touches anything a person sees, run the `ui-check` skill **yourself** (the subagents have no
+browser): `make up`, then walk the spec's screen scenarios in the app through the Playwright MCP and write
+`docs/plans/<plan>.ui-check.md`. A `fail` row becomes a task for the owning lane; after the fix, rerun only
+that scenario. Never write end-to-end test files instead: this project has none.
+
 ## Review (the gate, once per branch)
 
 Start one `reviewer` with: the round (`Round 1/3`), the spec, the plan, the contracts, the base ref, the
-output of `verify.sh --full`, and `DECISIONS.md`. Append each round's report to
+output of `verify.sh --full`, the UI check report, and `DECISIONS.md`. Append each round's report to
 `docs/plans/<plan>.review.md` (the file keeps all rounds; the last verdict counts). **You count the rounds:
 never start a fourth reviewer for the same branch.**
 

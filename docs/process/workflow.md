@@ -24,7 +24,8 @@ flowchart LR
     MS --> V["verify.sh --full<br/>main session"]
     L1 --> V
     L2 --> V
-    V --> R["reviewer<br/>clean, read-only"]
+    V --> UC["UI check<br/>main session, Playwright MCP"]
+    UC --> R["reviewer<br/>clean, read-only"]
     R -->|Must, max 3 rounds| RUN
     R --> SH[scripts/ship.sh]
 ```
@@ -36,6 +37,7 @@ flowchart LR
 | Spec | main session, skill `write-spec` | Opus, high | `docs/specs/YYYY-MM-DD-<slug>.md` |
 | Plan | main session after `/clear`, skill `write-plan` | Opus, high | `docs/plans/YYYY-MM-DD-<slug>.md`, lanes in `backlog.md` |
 | Orchestration | main session, skill `run-plan`, under `/goal` | Opus, high | `backlog.md`, `DECISIONS.md`, integration, long checks |
+| UI check | main session, skill `ui-check`, Playwright MCP | Opus, high | `docs/plans/<plan>.ui-check.md` + screenshots |
 | Lane | `implementer` agent, one per lane, recreated on hand-off | Sonnet, medium | code **and its tests**, inside the lane's owned paths |
 | Gate | `reviewer` agent, once per branch | Opus, high | review report: ACs + findings Must / Should / Consider |
 | Ship | `scripts/ship.sh` | — | push, PR, CI watch |
@@ -97,11 +99,21 @@ after the first runs with `/workflow-retro`: context size per agent, cost, and w
   session at integration. Long runs stay in the main session.
 - `scripts/check-owned-paths.sh <plan>` fails when the branch touched files outside the lanes' owned paths.
 
+## The UI check (no end-to-end suite)
+
+The project has **no end-to-end tests**: no lane, task or file writes them. What a person sees in the real app
+is checked by one step instead: after `verify.sh --full` is green, the main session runs the `ui-check` skill.
+It opens the running, seeded stack (`make up`, http://localhost:8080) through the Playwright MCP
+(`.mcp.json`), walks the spec's screen scenarios as each persona and writes `docs/plans/<plan>.ui-check.md`:
+a pass/fail row per scenario with what it saw, and screenshots. A `fail` goes back to the owning lane as a
+task. The reviewer takes a `pass` row as the evidence for a screen AC. Backend-only changes skip the step and
+say so in the report.
+
 ## The gate: one reviewer
 
 One `reviewer` replaces a plan verifier, a code reviewer and an architecture reviewer. Clean context, read
-only. Input: the spec, the plan, the contracts, the base ref for the diff, the `verify.sh --full` output and
-`DECISIONS.md`. It follows the `review-rules` skill: every AC `done` / `partial` / `missing` with evidence,
+only. Input: the spec, the plan, the contracts, the base ref for the diff, the `verify.sh --full` output, the
+UI check report and `DECISIONS.md`. It follows the `review-rules` skill: every AC `done` / `partial` / `missing` with evidence,
 the project's hard rules, code and architecture, each finding proven with a failing input.
 
 | Severity | Effect |
@@ -126,7 +138,7 @@ unfinished work). The exact condition is in the `run-plan` skill.
 | File | Written by | After merge |
 |---|---|---|
 | `docs/specs/*.md` | main session + person | Its current behavior and contracts go into the module docs; the spec is archived |
-| `docs/plans/*.md`, `*.review.md` | main session, reviewer | Deleted; leftovers move to `backlog.md` |
+| `docs/plans/*.md`, `*.review.md`, `*.ui-check.md` | main session, reviewer | Deleted; leftovers move to `backlog.md` |
 | `backlog.md` | main session; implementers tick their lane and write hand-offs | The run's lines are removed |
 | `DECISIONS.md` | main session, from the implementers' decisions blocks | Lasting ones become ADRs or PDRs; the run's section is cleared |
 | `INSIGHTS.md` | main session, from the agents' *insight candidates* | Curated at retro: a checkable insight becomes a lint rule or a test |
