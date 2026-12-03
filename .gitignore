@@ -13,3 +13,4 @@ node_modules
 /backend/storage/*.key
 /frontend/dist
 *.sqlite*
+/backend/.deptrac.cache

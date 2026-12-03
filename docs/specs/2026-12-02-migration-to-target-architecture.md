@@ -1,6 +1,6 @@
 ---
 id: SPEC-2026-12-02-migration-to-target-architecture
-status: draft
+status: done
 date: 2026-12-02
 requirements: [CON-01, CON-02, CON-03, CON-05, NFR-01, NFR-03, RPT-01, RPT-02, RPT-03, ACC-01, ACC-02, ACC-03, ACC-04, ACC-05, CMP-01, EXP-01]
 supersedes: none
@@ -47,14 +47,14 @@ flowchart LR
 | Step | What it achieves | Behavior change | Status |
 |---|---|---|---|
 | **R0. Safety net** | Golden snapshots of every API response and export the UI produces, on a frozen seed | none | **done** (2026-12-02) |
-| **R1. Three parts** | `backend/`, `frontend/`, `database/` as separate parts with their own build and container | none | next |
-| **R2. Onion skeleton** | `Domain`, `Application`, `Infrastructure`, `Presentation` layers with an automated layer check; legacy fenced off | none | |
-| **R3. Metric registry** | Every metric defined once and compiled for every statistics table | only where a PDR says so | |
-| **R4. Named reports** | Reports requested by name over a versioned API with an allow-list and an OpenAPI contract | new endpoints only | |
-| **R5. Actor and access** | Every request runs for an actor; buyer and seller get only their own data | buyer and seller views appear | |
-| **R6. Frontend on the API** | Report pages are configuration over shared components and use only the new API; persona switcher in the shell | UI only | |
-| **R7. Company identity by id** | One company with a supply and/or demand account, linked by id; the *by company* report | yes, by its own spec | |
-| **R8. Remove legacy** | No legacy layer, legacy routes or free-form columns left | none | |
+| **R1. Three parts** | `backend/`, `frontend/`, `database/` as separate parts with their own build and container | none | **done** (2026-12-02) |
+| **R2. Onion skeleton** | `Domain`, `Application`, `Infrastructure`, `Presentation` layers with an automated layer check; legacy fenced off | none | **done** (2026-12-02) |
+| **R3. Metric registry** | Every metric defined once and compiled for every statistics table | only where a PDR says so | **done** (2026-12-02) |
+| **R4. Named reports** | Reports requested by name over a versioned API with an allow-list and an OpenAPI contract | new endpoints only | **done** (2026-12-02) |
+| **R5. Actor and access** | Every request runs for an actor; buyer and seller get only their own data | buyer and seller views appear | **done** (2026-12-02) |
+| **R6. Frontend on the API** | Report pages are configuration over shared components and use only the new API; persona switcher in the shell | UI only | **done** (2026-12-02) |
+| **R7. Company identity by id** | One company with a supply and/or demand account, linked by id; the *by company* report | yes, by its own spec | **done** (2026-12-02) |
+| **R8. Remove legacy** | No legacy layer, legacy routes or free-form columns left | none | **done** (2026-12-02); the name-keyed `sa_ssp_company` / `sa_dsp_company` dictionaries stay (settings reference accounts by name) |
 
 R3 and R5 may run in parallel worktrees after R2; R6 and R7 may overlap after R4. Steps before R2 are
 sequential.

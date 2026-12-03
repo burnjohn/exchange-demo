@@ -5,10 +5,11 @@ namespace Tests\Golden;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Testing\TestResponse;
-use Modules\Statistic\Services\ClickHouseSchemaService;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\TestCase;
 
 /**
@@ -49,23 +50,42 @@ class GoldenSnapshotTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @param  array{persona: string, company: string}|null  $actor
      */
     #[DataProvider('cases')]
-    public function test_response_matches_snapshot(string $route, array $payload, bool $export = false): void
+    public function test_response_matches_snapshot(string $report, array $payload, bool $export = false, ?array $actor = null): void
     {
-        $response = $this->postJson(route($route), $payload);
+        $url = '/api/v1/reports/'.$report.($export ? '/export' : '');
+        $response = $this->postJson($url, $payload, $this->actorHeaders($actor));
         $response->assertOk();
 
-        $this->assertMatchesSnapshot($export ? $this->exportContent($response) : $this->jsonContent($response));
+        $this->assertMatchesSnapshot($export ? $response->getContent() : $this->jsonContent($response));
     }
 
     /**
-     * @return array<string, array{0: string, 1: array<string, mixed>, 2: bool}>
+     * The exchange unless the case names a buyer or seller company (resolved to its id in the seeded data).
+     *
+     * @param  array{persona: string, company: string}|null  $actor
+     * @return array<string, string>
+     */
+    private function actorHeaders(?array $actor): array
+    {
+        if ($actor === null) {
+            return ['X-Persona' => 'exchange'];
+        }
+
+        $model = $actor['persona'] === 'buyer' ? DspCompany::class : SspCompany::class;
+
+        return ['X-Persona' => $actor['persona'], 'X-Company-Id' => (string) $model::query()->where('name', $actor['company'])->value('id')];
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<string, mixed>, 2: bool, 3: array{persona: string, company: string}|null}>
      */
     public static function cases(): array
     {
         return array_map(
-            fn (array $case): array => [$case['route'], $case['payload'], $case['export'] ?? false],
+            fn (array $case): array => [$case['report'], $case['payload'], $case['export'] ?? false, $case['actor'] ?? null],
             GoldenCases::all(),
         );
     }
@@ -89,14 +109,6 @@ class GoldenSnapshotTest extends TestCase
             $response->json(),
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION,
         )."\n";
-    }
-
-    private function exportContent(TestResponse $response): string
-    {
-        $base = $response->baseResponse;
-        $this->assertInstanceOf(BinaryFileResponse::class, $base);
-
-        return (string) file_get_contents($base->getFile()->getPathname());
     }
 
     private function assertMatchesSnapshot(string $actual): void

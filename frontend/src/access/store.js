@@ -1,0 +1,61 @@
+import { defineStore } from 'pinia';
+import { getActor, getMe, getReference, loadActor, setActor } from '@/api';
+import { useReferenceStore } from '@/stores/reference';
+
+/**
+ * Who is acting and what the UI may offer. Capabilities from `/api/v1/me` only hide UI; the server enforces access
+ * on every request, so a hidden control that is somehow used still gets a 401, 403 or 422.
+ */
+export const useAccessStore = defineStore('access', {
+    state: () => ({
+        me: null,
+        loaded: false,
+        error: null,
+        choices: { buyers: [], sellers: [] },
+    }),
+    getters: {
+        persona: (state) => state.me?.persona ?? 'exchange',
+        capabilities: (state) => state.me?.capabilities ?? [],
+        switcherEnabled: (state) => state.me?.personaSwitcherEnabled === true,
+        /** What config functions get: the persona and a capability check. */
+        context() {
+            return { persona: this.persona, capabilities: this.capabilities };
+        },
+    },
+    actions: {
+        can(capability) {
+            return this.capabilities.includes(capability);
+        },
+        async load() {
+            loadActor();
+            try {
+                this.me = await getMe();
+                this.error = null;
+            } catch (error) {
+                this.me = null;
+                this.error = error?.apiError ?? { status: null, message: 'Cannot reach the API' };
+            }
+            this.loaded = true;
+            if (this.switcherEnabled && this.choices.buyers.length === 0) {
+                await this.loadChoices();
+            }
+        },
+        async loadChoices() {
+            const names = async (list) => (Array.isArray(list?.data) ? list.data : []).map((company) => ({ id: company.id, name: company.name }));
+            try {
+                const [buyers, sellers] = await Promise.all([getReference('dsp-companies', true), getReference('ssp-companies', true)]);
+                this.choices = { buyers: await names(buyers), sellers: await names(sellers) };
+            } catch {
+                this.choices = { buyers: [], sellers: [] };
+            }
+        },
+        async switchTo(persona, companyId = null) {
+            setActor({ persona, companyId });
+            useReferenceStore().reset();
+            await this.load();
+        },
+        currentChoice() {
+            return getActor();
+        },
+    },
+});

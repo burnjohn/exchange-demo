@@ -2,14 +2,14 @@
 
 namespace Database\Tests;
 
-use App\Database\ClickHouseConnection;
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\ClickHouse\ClickHouseConnection;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
-use Modules\Statistic\Services\ClickHouseSchemaService;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\TestCase;
 
@@ -31,7 +31,7 @@ class SchemaTest extends TestCase
     ];
 
     private const array DICTIONARIES = [
-        'sa_ssp', 'sa_dsp', 'sa_ssp_company', 'sa_dsp_company', 'sa_exchange_users', 'sa_swym_deals',
+        'sa_ssp', 'sa_dsp', 'sa_company', 'sa_ssp_account', 'sa_dsp_account', 'sa_exchange_users', 'sa_swym_deals',
         'sa_ssp_working_account_managers', 'sa_dsp_working_account_managers',
         'sa_ssp_working_sales_managers', 'sa_dsp_working_sales_managers',
     ];
@@ -46,6 +46,21 @@ class SchemaTest extends TestCase
     {
         foreach (['users', 'ssp_companies', 'dsp_companies', 'ssp_settings', 'dsp_settings'] as $table) {
             $this->assertTrue(DB::getSchemaBuilder()->hasTable($table), "MySQL table $table is missing");
+        }
+    }
+
+    public function test_company_identity_tables_are_migrated(): void
+    {
+        $schema = DB::getSchemaBuilder();
+
+        foreach (['companies', 'company_links'] as $table) {
+            $this->assertTrue($schema->hasTable($table), "MySQL table $table is missing");
+        }
+        foreach (['ssp_companies', 'dsp_companies'] as $accounts) {
+            $this->assertTrue($schema->hasColumn($accounts, 'company_id'), "$accounts.company_id is missing");
+        }
+        foreach (['company_id', 'supply_account_id', 'demand_account_id', 'linked_by', 'linked_at'] as $column) {
+            $this->assertTrue($schema->hasColumn('company_links', $column), "company_links.$column is missing");
         }
     }
 
@@ -80,9 +95,45 @@ class SchemaTest extends TestCase
 
         $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
 
-        $row = $this->query("SELECT dictGetString('sa_ssp', 'company_name', toUInt64({$ssp->id})) AS company")[0];
+        $row = $this->query("SELECT dictGetString('sa_ssp_account', 'name', dictGetUInt64('sa_ssp', 'account_id', toUInt64({$ssp->id}))) AS company")[0];
 
         $this->assertSame('Schema Test Media', $row['company']);
+    }
+
+    public function test_company_dictionaries_are_keyed_by_id_and_a_rename_changes_only_the_label(): void
+    {
+        $company = DB::table('companies')->insertGetId(['name' => 'Before Rename', 'created_at' => now(), 'updated_at' => now()]);
+        $account = SspCompany::factory()->create(['name' => 'Account Name Stays']);
+        DB::table('ssp_companies')->where('id', $account->id)->update(['company_id' => $company]);
+        $schema = $this->app->make(ClickHouseSchemaService::class);
+
+        $schema->reloadDictionaries();
+        $this->assertSame('Before Rename', $this->query("SELECT dictGetString('sa_company', 'name', toUInt64($company)) AS v")[0]['v']);
+        $this->assertSame((string) $company, (string) $this->query("SELECT dictGetUInt64('sa_ssp_account', 'company_id', toUInt64({$account->id})) AS v")[0]['v']);
+
+        DB::table('companies')->where('id', $company)->update(['name' => 'After Rename']);
+        $schema->reloadDictionaries();
+
+        $this->assertSame('After Rename', $this->query("SELECT dictGetString('sa_company', 'name', toUInt64($company)) AS v")[0]['v']);
+        $this->assertSame((string) $company, (string) $this->query("SELECT dictGetUInt64('sa_ssp_account', 'company_id', toUInt64({$account->id})) AS v")[0]['v']);
+        $this->assertSame('Account Name Stays', $this->query("SELECT dictGetString('sa_ssp_account', 'name', toUInt64({$account->id})) AS v")[0]['v']);
+    }
+
+    public function test_endpoint_attributes_resolve_through_the_account_id_and_survive_an_account_rename(): void
+    {
+        $account = SspCompany::factory()->create(['name' => 'Before Account Rename', 'status' => 'active']);
+        $ssp = SettingsSsp::factory()->forCompany($account)->create();
+        $schema = $this->app->make(ClickHouseSchemaService::class);
+        $status = "SELECT dictGetString('sa_ssp_account', 'status', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64({$ssp->id})))) AS v";
+
+        $schema->reloadDictionaries();
+        $this->assertSame((string) $account->id, (string) $this->query("SELECT dictGetUInt64('sa_ssp', 'account_id', toUInt64({$ssp->id})) AS v")[0]['v']);
+        $this->assertSame('active', $this->query($status)[0]['v']);
+
+        DB::table('ssp_companies')->where('id', $account->id)->update(['name' => 'After Account Rename']);
+        $schema->reloadDictionaries();
+
+        $this->assertSame('active', $this->query($status)[0]['v']);
     }
 
     /**

@@ -9,7 +9,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * The column set mirrors the ClickHouse dictionary "sa_ssp_company".
+     * The column set mirrors the ClickHouse dictionary "sa_ssp_account".
      */
     public function up(): void
     {

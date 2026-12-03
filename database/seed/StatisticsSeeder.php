@@ -2,17 +2,17 @@
 
 namespace Database\Seeders;
 
-use App\Enums\CompanyStatus;
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Enums\CompanyStatus;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
-use Modules\Statistic\Models\PlatformStatistics;
-use Modules\Statistic\Services\ClickHouseSchemaService;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatistics;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -96,7 +96,7 @@ class StatisticsSeeder extends Seeder
         foreach ($dspEndpoints as $dspEndpoint) {
             /** @var DspCompany $dspCompany */
             $dspCompany = $dspEndpoint->company;
-            $endpointsInCompany = $dspEndpoints->where('company_name', $dspCompany->name)->count();
+            $endpointsInCompany = $dspEndpoints->where('account_id', $dspCompany->id)->count();
             // Collection::shuffle() has no seed since Laravel 11, a seeded Randomizer keeps the data reproducible.
             $randomizer = new Randomizer(new Mt19937(mt_rand()));
             $sellers = collect($randomizer->shuffleArray($sspEndpoints->all()))->take(mt_rand(3, 6));

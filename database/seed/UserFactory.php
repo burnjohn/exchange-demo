@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\UserRole;
-use App\Models\User;
+use Exchange\Infrastructure\Persistence\Enums\UserRole;
+use Exchange\Infrastructure\Persistence\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

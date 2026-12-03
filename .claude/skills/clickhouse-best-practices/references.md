@@ -31,5 +31,5 @@ Not verified directly (stated from the repo, not docs): the README claim that a 
 the "Cascade probe" in examples.md.
 
 Repo sources: README.md ("Differences from the main project"), database/clickhouse/01_dictionaries.sql,
-database/clickhouse/02_platform_statistics.sql, Modules/Statistic/Models/*.php, Modules/Statistic/Repositories/PlatformStatisticRepository.php
+database/clickhouse/02_platform_statistics.sql, backend/src/Infrastructure/ClickHouse/Models/*.php, backend/src/Infrastructure/ClickHouse/PlatformStatisticRepository.php
 (`getQuery`), docs/architecture/target-architecture.md ("Database"), docs/specs/abstract-project-spec.md (CMP-01, RPT-02, CON-03, NFR-01/02).

@@ -1,0 +1,198 @@
+<?php
+
+namespace Tests\Feature\Company;
+
+use Exchange\Application\Company\RenameCompany;
+use Exchange\Domain\Access\Actor;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Facades\DB;
+use Tests\Concerns\InteractsWithClickHouse;
+use Tests\Feature\Access\Concerns\SeedsMarket;
+use Tests\TestCase;
+
+/**
+ * AC20/AC21 (DEMO-AC-4): one row per company, a missing side is null, and the rows reconcile with what sellers
+ * were paid and what buyers spent over the same period.
+ */
+class ByCompanyReconciliationTest extends TestCase
+{
+    use DatabaseTruncation;
+    use InteractsWithClickHouse;
+    use SeedsMarket;
+
+    private int $linked;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpClickHouse();
+        $this->seedMarket();
+        // Sky (seller) and Apex (buyer) are one company; Moon only sells, Beta only buys.
+        $this->linked = $this->company('Sky Apex', [['ssp_companies', $this->sky->id], ['dsp_companies', $this->apex->id]]);
+        $this->company('Moon Supply', [['ssp_companies', $this->moon->id]]);
+        $this->company('Beta Demand', [['dsp_companies', $this->beta->id]]);
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+    }
+
+    public function test_one_row_per_company_and_a_missing_side_is_null(): void
+    {
+        $rows = $this->rows();
+
+        $this->assertCount(3, $rows);
+        $byName = array_column($rows, null, 'companyName');
+        $this->assertSame($this->linked, $byName['Sky Apex']['companyId']);
+        $this->assertSame(['seller', 'buyer'], $byName['Sky Apex']['sides']);
+        $this->assertEquals(70, $byName['Sky Apex']['sold']);
+        $this->assertEquals(100, $byName['Sky Apex']['bought']);
+        $this->assertSame(['seller'], $byName['Moon Supply']['sides']);
+        $this->assertEquals(150, $byName['Moon Supply']['sold']);
+        $this->assertNull($byName['Moon Supply']['bought']);
+        $this->assertSame(['buyer'], $byName['Beta Demand']['sides']);
+        $this->assertNull($byName['Beta Demand']['sold']);
+        $this->assertEquals(200, $byName['Beta Demand']['bought']);
+    }
+
+    public function test_sold_and_bought_reconcile_with_seller_payout_and_buyer_spend(): void
+    {
+        $rows = $this->rows();
+
+        $payout = 0.0;
+        foreach ([$this->sky, $this->moon] as $seller) {
+            $payout += $this->sum('platform-statistics', $this->asSeller($seller), ['dateMonth', 'sspCompanyName'], 'sspSpend');
+        }
+        $spend = 0.0;
+        foreach ([$this->apex, $this->beta] as $buyer) {
+            $spend += $this->sum('platform-statistics', $this->asBuyer($buyer), ['dateMonth', 'dspCompanyName'], 'dspSpend');
+        }
+
+        $this->assertEquals(220, $payout);
+        $this->assertEquals(300, $spend);
+        $this->assertEqualsWithDelta($payout, array_sum(array_column($rows, 'sold')), 0.005);
+        $this->assertEqualsWithDelta($spend, array_sum(array_column($rows, 'bought')), 0.005);
+    }
+
+    public function test_an_account_without_a_company_still_reconciles_as_a_row_of_its_own(): void
+    {
+        $orphan = SspCompany::factory()->create(['name' => 'Orphan Supply']);
+        $endpoint = SettingsSsp::factory()->forCompany($orphan)->create();
+        $this->insertStatistics([['YMD' => '2026-01-25', 'sspId' => $endpoint->id, 'dspId' => $this->endpointOf($this->beta), 'dspSpend' => 40, 'sspSpend' => 30]]);
+
+        $rows = $this->rows();
+        $row = array_column($rows, null, 'companyName')['Orphan Supply'];
+
+        $this->assertNull($row['companyId']);
+        $this->assertEquals(30, $row['sold']);
+        $this->assertEqualsWithDelta(250, array_sum(array_column($rows, 'sold')), 0.005);
+    }
+
+    public function test_a_rename_changes_the_label_and_no_number(): void
+    {
+        $before = $this->rows();
+        $this->app->make(RenameCompany::class)->handle(Actor::exchange(), $this->linked, 'Sky Apex Holdings');
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+        $after = $this->rows();
+
+        $strip = fn (array $rows): array => array_map(fn (array $r): array => array_diff_key($r, ['companyName' => 1]), $rows);
+        $this->assertSame($strip($before), $strip($after));
+        $this->assertContains('Sky Apex Holdings', array_column($after, 'companyName'));
+        $this->assertNotContains('Sky Apex', array_column($after, 'companyName'));
+    }
+
+    public function test_linking_two_accounts_merges_their_rows_into_one_company(): void
+    {
+        $this->postJson('/api/v1/companies/links', ['supplyAccountId' => $this->moon->id, 'demandAccountId' => $this->beta->id], $this->asExchange())->assertCreated();
+
+        $rows = $this->rows();
+        $byName = array_column($rows, null, 'companyName');
+
+        $this->assertCount(2, $rows);
+        $this->assertSame(['seller', 'buyer'], $byName['Moon Supply']['sides']);
+        $this->assertEquals(150, $byName['Moon Supply']['sold']);
+        $this->assertEquals(200, $byName['Moon Supply']['bought']);
+    }
+
+    public function test_the_report_is_exchange_only_and_inside_the_allow_list(): void
+    {
+        $payload = $this->payload();
+
+        $this->postJson('/api/v1/reports/by-company', $payload, $this->asBuyer($this->apex))->assertNotFound();
+        $this->postJson('/api/v1/reports/by-company', $payload, $this->asSeller($this->sky))->assertNotFound();
+        $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['profit']], $this->asExchange())->assertUnprocessable();
+        $this->postJson('/api/v1/reports/by-company', [...$payload, 'filters' => [['name' => 'sspId', 'operator' => '=', 'value' => 1]]], $this->asExchange())->assertUnprocessable();
+        $this->getJson('/api/v1/me', $this->asExchange())->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'export', 'company-links']]);
+    }
+
+    public function test_ordering_and_paging(): void
+    {
+        $rows = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'orderField' => 'companyName', 'orderDirection' => 'asc', 'perPage' => 2], $this->asExchange())
+            ->assertOk()->assertJsonPath('total', 3)->json('data');
+
+        $this->assertSame(['Beta Demand', 'Moon Supply'], array_column($rows, 'companyName'));
+    }
+
+    public function test_only_the_requested_metrics_are_returned(): void
+    {
+        $rows = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'metrics' => ['sold']], $this->asExchange())->assertOk()->json('data');
+
+        $this->assertSame(['companyId', 'companyName', 'sides', 'sold'], array_keys($rows[0]));
+    }
+
+    public function test_the_export_has_the_same_rows(): void
+    {
+        $csv = $this->post('/api/v1/reports/by-company/export', [...$this->payload(), 'format' => 'csv'], $this->asExchange())->assertOk()->getContent();
+
+        $this->assertStringContainsString('Sky Apex', (string) $csv);
+        $this->assertStringContainsString('Moon Supply', (string) $csv);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(): array
+    {
+        return $this->postJson('/api/v1/reports/by-company', $this->payload(), $this->asExchange())->assertOk()->json('data');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payload(): array
+    {
+        return ['dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', 'dimensions' => ['companyId', 'companyName', 'sides'], 'metrics' => ['sold', 'bought', 'netProfit']];
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     * @param  list<string>  $dimensions
+     */
+    private function sum(string $report, array $headers, array $dimensions, string $metric): float
+    {
+        $rows = $this->postJson("/api/v1/reports/$report", [
+            'dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', 'dimensions' => $dimensions, 'metrics' => [$metric], 'dateGroup' => 'month',
+        ], $headers)->assertOk()->json('data');
+
+        return (float) array_sum(array_column($rows, $metric));
+    }
+
+    /**
+     * @param  list<array{0: string, 1: int}>  $accounts
+     */
+    private function company(string $name, array $accounts): int
+    {
+        $id = DB::table('companies')->insertGetId(['name' => $name, 'created_at' => now(), 'updated_at' => now()]);
+        foreach ($accounts as [$table, $accountId]) {
+            DB::table($table)->where('id', $accountId)->update(['company_id' => $id]);
+        }
+
+        return $id;
+    }
+
+    private function endpointOf(DspCompany $company): int
+    {
+        return (int) DB::table('dsp_settings')->where('account_id', $company->id)->value('id');
+    }
+}

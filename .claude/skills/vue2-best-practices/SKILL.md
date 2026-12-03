@@ -196,7 +196,7 @@ the wrappers change. Also note bootstrap-vue is not maintained for Vue 3.
   (the table below already is one).
 - Focus: after a filter change keep focus where it was; after navigation move focus to the page `<h1>`.
 
-## Legacy — don't copy (file:line in `resources/js`)
+## Legacy — don't copy (the removed `resources/js`, kept as history)
 
 | Where | What | Do instead |
 |---|---|---|

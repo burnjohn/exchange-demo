@@ -5,9 +5,10 @@
 > [Quick start](#quick-start). The code is a sandbox. It has no authentication and contains only synthetic data,
 > so never deploy it to a public host.
 
-A training sandbox containing a single module from the main project: the **Finance → Financial Report** page
-(tabs *Financial Report*, *Profit by*, *ARPC*). The module code was ported from the main repository almost
-unchanged. There is no authentication, and the data is synthetic.
+A training sandbox containing a single module from the main project: the **Finance** reports (*Financial Report*,
+*Profit by*, *ARPC*, *By company*). The repository has three parts: `frontend/` (Vue SPA), `backend/` (Laravel API
+in onion layers) and `database/` (MySQL migrations, ClickHouse SQL, seed). The SPA talks to the API only through
+`/api/v1`. There is no authentication (a persona switcher stands in for it), and the data is synthetic.
 
 ## Tech stack
 
@@ -17,7 +18,7 @@ unchanged. There is no authentication, and the data is synthetic.
 | Frontend | Vue 2.7 (Options API), Vue Router 3, Pinia 2, Bootstrap 3.3 + bootstrap-vue, vue-google-charts, vue-multiselect, Vite 5, Sass |
 | Reference data | MySQL 8.0 (companies, endpoints, managers) |
 | Statistics | ClickHouse 24.8 (raw table, aggregating materialized views, dictionaries that read from MySQL) |
-| Infrastructure | Docker Compose: `backend` (`php:8.4-fpm`, Xdebug installed, disabled), `frontend` (`node:20-alpine`, Vite dev server, mounts only `frontend/`), `web` (`nginx:1.27-alpine` on :8080: `/api` and `/web-api` to php-fpm, the rest to the frontend), `mysql:8.0`, `clickhouse/clickhouse-server:24.8` |
+| Infrastructure | Docker Compose: `backend` (`php:8.4-fpm`, Xdebug installed, disabled), `frontend` (`node:20-alpine`, Vite dev server, mounts only `frontend/`), `web` (`nginx:1.27-alpine` on :8080: `/api` to php-fpm, the rest to the frontend), `mysql:8.0`, `clickhouse/clickhouse-server:24.8` |
 | Quality | PHPUnit 11 (feature tests against a real ClickHouse), PHPStan / Larastan level 5 with a baseline, Laravel Pint |
 | CI | GitLab CI (`.gitlab-ci.yml`): Pint, PHPStan, PHPUnit with MySQL and ClickHouse service containers |
 
@@ -33,7 +34,7 @@ make up          # builds images, installs dependencies, runs migrations, seeds 
 make logs        # follow the first start (a few minutes)
 ```
 
-Open http://localhost:8080 → **Finance → Financial Report**. Check the setup with `make test`.
+Open http://localhost:8080 → **Finance → Financial Report**. Check the setup with `make test`, or everything with `scripts/verify.sh --full`.
 
 ### Troubleshooting
 
@@ -59,7 +60,7 @@ First start: building the PHP image, `composer install`, `npm install`, migratio
 | What | Where |
 |---|---|
 | UI | http://localhost:8080 |
-| API | http://localhost:8080/web-api/... |
+| API | http://localhost:8080/api/v1/... ([contract](backend/api/openapi.yaml)) |
 | Vite dev server (HMR) | http://localhost:5173 |
 | MySQL | localhost:33306, `workshop` / `secret` |
 | ClickHouse HTTP | http://localhost:18123, `workshop` / `secret` |
@@ -67,26 +68,29 @@ First start: building the PHP image, `composer install`, `npm install`, migratio
 Other commands:
 
 ```bash
-make test      # PHPUnit, separate workshop_test databases (does not touch demo data)
+make test      # PHPUnit (code suites, then Golden), separate workshop_test databases (does not touch demo data)
 make fresh     # recreate the databases and regenerate demo data
 make lint      # Pint
 make stan      # PHPStan (Larastan)
 make shell     # bash in the PHP container
+make build     # production frontend build
+scripts/verify.sh --full   # Pint, PHPStan, Deptrac, all tests, frontend tests and build
 ```
 
 Xdebug is installed but disabled: set `XDEBUG_MODE=debug` in `.env` and run `docker compose up -d backend`.
-In PhpStorm, configure a server with the path mapping `<project> → /var/www/html`.
+In PhpStorm, configure a server with the path mapping `<project>/backend → /var/www/backend`.
 
 ## Architecture
 
 ```
-Vue 2 SPA ──► Laravel (web-api/*) ──► ClickHouse: platform_statistics + materialized views
-                    │                        │ dictGet('sa_dsp_company', ...)
+Vue 2 SPA ──► Laravel (/api/v1/*) ──► ClickHouse: platform_statistics + materialized views
+                    │                        │ dictGet('sa_ssp_account', ...)
                     └──► MySQL ◄─────────────┘  ClickHouse dictionaries read reference data from MySQL
 ```
 
-- **MySQL**: reference data. Companies (`ssp_companies`, `dsp_companies`), their endpoints
-  (`ssp_settings`, `dsp_settings`), managers (`users`).
+- **MySQL**: reference data. Companies (`companies`), their supply and demand accounts (`ssp_companies`,
+  `dsp_companies`) with the links between them (`company_links`), endpoints (`ssp_settings`, `dsp_settings`),
+  managers (`users`).
 - **ClickHouse**: statistics. The raw `platform_statistics` table and aggregating materialized views
   (`monthly_*`, `yearly_*`, `endpoints_hourly_*`, `platform_statistics_profit_history`).
   Company names, managers, priorities and statuses are resolved at query time via dictionaries
@@ -95,21 +99,23 @@ Vue 2 SPA ──► Laravel (web-api/*) ──► ClickHouse: platform_statistic
 
 ### Request flow
 
-1. `frontend/legacy/js/views/finance/financialReport/*.vue` collects filters into `StatisticFiltersDTO`
-   and sends them via `lib/services/StatisticService.js`.
-2. `backend/legacy/app/Http/Controllers/Finance/FinancialReportController.php` → `QueryFiltersRequest` → `QueryFiltersDTO`.
-3. `backend/legacy/Modules/Statistic/Services/StatisticService.php` → `Repositories/PlatformStatisticRepository.php`
-   picks the table (`getQuery()`) and builds the SQL.
-4. `backend/legacy/Modules/Statistic/Models/PlatformStatistics*.php`: `$mappedColumns` turn "logical" columns
-   (`dspCompanyName`, `netProfit`, ...) into ClickHouse expressions, and `Models/Builder.php` substitutes them.
-5. `Transformers/StatisticGroupedByDateTransformer.php` pivots rows into per-period columns
-   (`2026-05__profit`) and computes totals, averages and percentages.
+1. `frontend/src/reports/*.js` (one config per report) build a request; `frontend/src/api/` sends it as
+   `POST /api/v1/reports/{name}` with the persona headers.
+2. `backend/src/Presentation` validates it against the named `ReportDefinition` (allow-list, else 422) and calls the
+   `RunReport` use case (`backend/src/Application`), which scopes it to the actor and strips what the persona may not see.
+3. `backend/src/Infrastructure/ClickHouse`: `TableSelector` picks the statistics table, the `PlatformStatistics*`
+   models turn logical columns (`dspCompanyName`, `netProfit`, ...) into ClickHouse expressions (metrics come from
+   the domain `MetricRegistry` via `MetricCompiler`), `Models/Builder.php` substitutes them.
+4. `StatisticGroupedByDateTransformer` pivots rows into per-period columns (`2026-05__profit`) and computes
+   totals, averages and percentages. `/export` runs the same use case.
 
 To see the resulting SQL: `Log::info($builder->toSql())` in `PlatformStatisticRepository::getStatistics()`.
+Layers and rules: [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md).
 
 ### Differences from the main project
 
-- No authentication or roles: `hasPermission()` on the frontend always returns `true`, and the API has no middleware.
+- No authentication: the persona (exchange, buyer, seller) and company come from the `X-Persona` / `X-Company-Id`
+  headers, honoured only while `DEMO_PERSONA_SWITCHER` is on (the demo stack). Without them the API answers 401.
 - Reference-data endpoints (companies, managers, countries) are cut down to the minimum the filters need.
 - ClickHouse dictionaries are created via DDL in the ClickHouse database rather than XML configs. This lets tests
   get their own pair of `workshop_test` databases.
@@ -117,10 +123,14 @@ To see the resulting SQL: `Log::info($builder->toSql())` in `PlatformStatisticRe
   a materialized view on top of another materialized view.
 - The `appProvider` and `trafficTypes` filters, which depend on other modules, have been removed from
   `PlatformStatisticRepository`.
+- The name-keyed dictionaries `sa_ssp_company` / `sa_dsp_company` still exist next to the id-keyed
+  `sa_company` / `sa_*_account`: the settings tables reference their account by name.
 
 ## Tests
 
-`tests/Feature/*` hit a real ClickHouse instance. The `tests/Concerns/InteractsWithClickHouse.php` trait
+Suites (`backend/phpunit.xml`): `Unit`, `Feature`, `Contract` (against `openapi.yaml`), `Architecture` (layout,
+Deptrac, `NoLegacyTest`), `Database` (`database/tests`) and `Golden` (snapshots of the numbers; run on their own).
+`backend/tests/Feature/*` hit a real ClickHouse instance. The `tests/Concerns/InteractsWithClickHouse.php` trait
 recreates the test database once and clears the statistics before each test. First create the
 reference data with factories, then call `insertStatistics([...])`: the method reloads the dictionaries
 and inserts the rows. MySQL is cleaned with `DatabaseTruncation` rather than transactions, because
@@ -129,6 +139,6 @@ ClickHouse reads MySQL over its own connection and cannot see uncommitted data.
 ## CI
 
 `.gitlab-ci.yml` runs on pushes to `main`/`dev` and on merge requests: `pint --test` and PHPStan first, then
-PHPUnit against MySQL and ClickHouse service containers. PHPStan runs at level 5; errors in the code ported from
-the main project are recorded in `phpstan-baseline.neon`, so only new errors fail the pipeline. After fixing one
-of them, regenerate the baseline: `docker compose exec backend vendor/bin/phpstan analyse --generate-baseline`.
+PHPUnit against MySQL and ClickHouse service containers. PHPStan runs at level 5; the few errors that came from the
+code ported from the main project are recorded in `backend/phpstan-baseline.neon`, so only new errors fail the
+pipeline. The baseline only shrinks: fix an error and remove its entry.

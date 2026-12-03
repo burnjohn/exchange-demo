@@ -9,8 +9,8 @@ version: 1.0.0
 
 MySQL holds **reference data that people edit**: companies, accounts, endpoints, managers, deals. ClickHouse holds
 statistics and reads this data through dictionaries keyed by id. Stack: `mysql:8.0` in Docker Compose
-(localhost:33306), Laravel migrations in `database/migrations/` (target: `database/mysql/` as part of the
-separate `database/` part), factories in `database/factories/`, seeders in `database/seeders/`.
+(localhost:33306), Laravel migrations in `database/mysql/`, factories and seeders in `database/seed/` (all part of the
+separate `database/` part).
 
 Sections marked **Target** describe the model we are aiming for (target-architecture.md "Database",
 spec CMP-01..04). They are a description, not a migration plan: each step becomes its own feature spec.
@@ -136,7 +136,7 @@ Principles (CMP-01..04, "Ids, not names"):
   idempotent and re-runnable on the demo seed.
 - Do not put reference data in migrations unless the application cannot run without it (fixed vocabularies).
   Demo data goes in seeders.
-- Factories (`database/factories`) produce valid rows for tests (a company, an account, endpoints); tests create
+- Factories (`database/seed`) produce valid rows for tests (a company, an account, endpoints); tests create
   reference data with factories, and `DatabaseTruncation` cleans MySQL (not transactions: ClickHouse reads MySQL on a
   separate connection and cannot see uncommitted rows).
 - Mass assignment: models declare `$fillable`/guarded; enums cast via `casts()`.

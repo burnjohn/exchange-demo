@@ -17,9 +17,10 @@ logs:
 fresh:
 	docker compose exec backend php artisan workshop:setup --fresh
 
-## PHPUnit on separate workshop_test databases (demo data is not touched)
+## PHPUnit on separate workshop_test databases (demo data is not touched); Golden runs on its own, it shares ClickHouse
 test:
-	docker compose exec backend php artisan test --compact
+	docker compose exec backend php artisan test --compact --testsuite=Unit,Feature,Contract,Architecture,Database
+	docker compose exec backend php artisan test --compact --testsuite=Golden
 
 ## Golden snapshots only: today's API responses and exports on a frozen demo seed (also part of `make test`)
 golden:

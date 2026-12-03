@@ -46,7 +46,7 @@ invoiced?" (Q4, Q5) and "which companies are new or lost?" (UC-16, later).
 
 ## 2. Number inventory
 
-Formulas are from `Modules/Statistic/Models/PlatformStatistics.php` `$mappedColumns` and
+Formulas are from the metric registry (`backend/src/Domain/Reporting`) and the removed `Modules/Statistic/Models/PlatformStatistics.php` `$mappedColumns` and
 `Transformers/StatisticGroupedByDateTransformer.php`. Shorthand used below:
 
 - `P_dsp` = `has([7504, 8562, 8563, 1891], dspId) AND NOT has([2598, 8299, 8300], sspId)` (pass-through buyers),

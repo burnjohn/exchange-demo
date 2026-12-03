@@ -23,11 +23,9 @@ Examples: [examples.md](examples.md). Sources: [references.md](references.md).
 
 ## Where we are and where we go
 
-Today the UI lives in `resources/js` and `resources/sass` inside the Laravel app. Pages talk
-to endpoints through `lib/services/StatisticService.js` using a DTO that builds
-**column names and filters by raw field name** (`StatisticFiltersDTO.addFilter('profit', '>', 0)`).
-The target is a separate `frontend/` part with its own `package.json`, container and
-`AGENTS.md`, talking to `backend/` only through `backend/api/openapi.yaml`.
+The UI is the separate `frontend/` part (code in `frontend/src`) with its own `package.json`, container and
+`AGENTS.md`, talking to `backend/` only through `backend/api/openapi.yaml`. The old `resources/js` (a DTO that built
+**column names and filters by raw field name**) is gone.
 Each migration step is its own feature spec; do not restructure as a side effect of another change.
 
 ## Layout (CRITICAL)
@@ -197,7 +195,6 @@ Notes:
 - `no-restricted-imports` with `patterns: [{ group, message }]` is core ESLint (ESLint 8.x flat
   config and 9). `eslint-plugin-vue` (v9, Vue 2 config `plugin:vue/recommended`) lints `.vue`
   files with `vue-eslint-parser`; `files` globs must include `**/*.vue`.
-- The legacy `resources/js` can be exempted by a block without these rules until it moves.
 - A flat per-folder block does **not** forbid a *relative* import like `../../api/x`; add
   `'../*'` patterns or set `no-restricted-imports` `patterns` for `**/api/**` as well. Prefer the
   `@` alias everywhere and forbid parent-relative imports across folders.

@@ -13,10 +13,9 @@ file next to its `AGENTS.md`:
 
 | Code you touched | File |
 |---|---|
-| `app/`, `Modules/Statistic/` (backend) | `Modules/Statistic/INSIGHTS.md` |
-| `resources/js/` (frontend) | `resources/js/INSIGHTS.md` |
+| `backend/` (Laravel API, onion layers) | `backend/INSIGHTS.md` |
+| `frontend/` (Vue SPA) | `frontend/INSIGHTS.md` |
 | `database/` (schemas, dictionaries, seed) | `database/INSIGHTS.md` |
-| A new part (`backend/`, `frontend/`, `database/`) | the `INSIGHTS.md` next to that part's `AGENTS.md` |
 
 A lesson about the boundary between two modules goes to the module where the next agent will trip over it. Do
 not copy it into both.

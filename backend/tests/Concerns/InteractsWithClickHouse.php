@@ -2,8 +2,8 @@
 
 namespace Tests\Concerns;
 
-use Modules\Statistic\Models\PlatformStatistics;
-use Modules\Statistic\Services\ClickHouseSchemaService;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
+use Exchange\Infrastructure\ClickHouse\Models\PlatformStatistics;
 
 /**
  * Tests use the "workshop_test" ClickHouse database (see phpunit.xml).

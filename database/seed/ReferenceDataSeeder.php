@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Enums\CompanyStatus;
-use App\Enums\UserRole;
-use App\Models\DspCompany;
-use App\Models\SettingsDsp;
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
-use App\Models\User;
+use Exchange\Infrastructure\Persistence\Enums\CompanyStatus;
+use Exchange\Infrastructure\Persistence\Enums\UserRole;
+use Exchange\Infrastructure\Persistence\Models\DspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -145,7 +145,7 @@ class ReferenceDataSeeder extends Seeder
 
             SettingsSsp::query()->create([
                 'statname' => Str::slug($company->name, '_').'_'.strtolower($region).'_'.$i,
-                'company_name' => $company->name,
+                'account_id' => $company->id,
                 'region' => $region,
                 ...$integrations[mt_rand(0, count($integrations) - 1)],
             ]);
@@ -162,7 +162,7 @@ class ReferenceDataSeeder extends Seeder
 
             SettingsDsp::query()->create([
                 'keyname' => Str::slug($company->name, '_').'_'.strtolower($region).'_'.$i,
-                'company_name' => $company->name,
+                'account_id' => $company->id,
                 'region' => $region,
                 'revenue_share' => [0, 0, 5, 10, 15][mt_rand(0, 4)],
                 ...$integrations[mt_rand(0, count($integrations) - 1)],

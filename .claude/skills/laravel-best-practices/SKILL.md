@@ -11,8 +11,9 @@ Stack: Laravel 12, PHP 8.4, Pint, Larastan level 5 with `phpstan-baseline.neon`,
 The target backend is an onion architecture (`docs/architecture/target-architecture.md`): domain and application code
 do not know Laravel. Everything below is about **new code**.
 
-> **Legacy — don't copy.** The current code (`app/`, `Modules/Statistic/`) is a port of an older project. Where it
-> breaks a rule below it is marked "legacy — don't copy" with file:line. These are warnings for what you write
+> **Legacy — don't copy.** The old code (`app/`, `Modules/Statistic/`, removed in R8; its query engine now lives in
+> `backend/src/Infrastructure/ClickHouse`) was a port of an older project. Where it
+> broke a rule below it is marked "legacy — don't copy" with file:line. These are warnings for what you write
 > next to it, not a refactor backlog. Do not "fix" legacy files as a side effect of an unrelated change.
 
 Longer before/after code: [examples.md](examples.md). Sources: [references.md](references.md). Product rules (persona, exchange-only): [security](../security/SKILL.md) R1-R3.
@@ -184,7 +185,7 @@ Legacy — don't copy: `Builder.php:134` carries a `// @phpstan-ignore-line`; th
 - Thin: parse input, call a use case/service, print, return `self::SUCCESS` / `self::FAILURE`.
 - Constructor or `handle()` injection; no business logic in `handle()`.
 - Destructive commands (`--fresh`) must refuse outside local/demo (`app()->environment(...)`) and say so.
-- `php artisan routes:export` must be re-run when API routes change (`make routes`).
+- The API routes live in `backend/routes/api-v1.php` under `/api/v1`; change `backend/api/openapi.yaml` with them.
 
 ## 13. Performance (MEDIUM)
 
