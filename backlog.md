@@ -32,10 +32,10 @@ Format:
 - [x] T9 traffic statistics: allow-listed weekday/hour/country/deviceType, table pinned — AC-13, AC-17 — check: --filter=TrafficStatisticsTest — VERIFY OK scope=backend
 - [x] T10 RunTraffic: actor scope, previous period, partial, concentration — AC-4, AC-10, AC-20, AC-21, AC-24 — check: --filter='Traffic(Test|Reconciliation)' — VERIFY OK scope=backend
 - [x] T11 TrafficHttpRequest + controller + route; 422; forbidden-key scan — AC-26, AC-27 — check: --filter=TrafficAccessTest — VERIFY OK scope=backend
-- [ ] T12 reference list device-types — AC-18 — check: --filter=ReferenceScopeTest
-- [ ] T13 OpenAPI response cases for traffic — AC-26, AC-27 — check: --filter=OpenApiResponseTest
-- [ ] T14 four new golden snapshots, none existing changed — AC-30 — check: make golden-update; git status shows only traffic-*.json; make golden
-- [ ] T15 backend docs; verify backend — check: scripts/verify.sh --scope backend
+- [x] T12 reference list device-types — AC-18 — check: --filter=ReferenceScopeTest — VERIFY OK scope=backend
+- [x] T13 OpenAPI response cases for traffic — AC-26, AC-27 — check: --filter=OpenApiResponseTest — VERIFY OK scope=backend
+- [x] T14 four new golden snapshots, none existing changed — AC-30 — check: make golden-update; git status shows only traffic-*.json; make golden — VERIFY OK scope=backend
+- [x] T15 backend docs; verify backend — check: scripts/verify.sh --scope backend — VERIFY OK scope=backend
 - Hand-off 2026-12-03: done T7, T8, T9, T10, T11 (VERIFY OK scope=backend, 308 tests); next T12 (reference list `device-types`: `Traffic::deviceNames()` in Domain/Reporting is the list, add the `ReferenceData` port method, repository, `GetReference`), then T13-T15; state: nothing half-done; blocked: no; watch out: (1) `POST /reports/traffic` is `TrafficController` -> `RunTraffic` (Application/Reporting) -> `StatisticsStore` with `Reports\TrafficStatistics` (internal definition, pinned to the raw table via `ReportDefinition::$table` -> `TableRequest::$pinned`; not in `ReportCatalog`). (2) Test fixture for T13/T14: `tests/Feature/Reporting/Concerns/SeedsTraffic.php` (hand-worked numbers in its docblock; BrightBid is the both-sided company). (3) `RunTraffic` takes a `?Closure $today` (tests pass a fixed day; HTTP uses the real UTC day), so contract/golden cases must use past periods (Sep-Nov 2026) to avoid `partial`. (4) Pint turns `test_AC_8_x` into `test_a_c_8_x`: name tests `test_ac_8_...`. (5) `make golden` was NOT run by this agent: T7-T9 touched the engine (`wins` in `PlatformStatisticRepository::getMetrics`, `weekday` mapped column, `accountManagerId` filter, pinned table); run `make golden` first and expect no diff before `golden-update` in T14.
 ### L3 frontend
 - [ ] T16 reports/traffic.js helpers — AC-9, AC-10, AC-11, AC-14, AC-17, AC-19 — check: docker compose exec -T ui npx vitest run src/reports/traffic.test.js

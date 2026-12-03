@@ -76,4 +76,14 @@ class ReferenceScopeTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['code' => 'AFG', 'name' => 'Afghanistan']);
     }
+
+    public function test_device_types_for_every_persona(): void
+    {
+        foreach ([$this->asExchange(), $this->asBuyer($this->apex), $this->asSeller($this->sky)] as $headers) {
+            $list = $this->getJson('/api/v1/reference/device-types', $headers)->assertOk()->json();
+
+            $this->assertCount(7, $list);
+            $this->assertSame(['code' => 2, 'name' => 'Desktop'], $list[1]);
+        }
+    }
 }

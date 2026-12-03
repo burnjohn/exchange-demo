@@ -6,6 +6,7 @@ namespace Exchange\Infrastructure\Persistence;
 
 use Exchange\Application\Reference\ReferenceData;
 use Exchange\Domain\Access\Persona;
+use Exchange\Domain\Reporting\Traffic;
 use Exchange\Infrastructure\Persistence\Enums\CompanyPotential;
 use Exchange\Infrastructure\Persistence\Enums\CompanyStatus;
 use Exchange\Infrastructure\Persistence\Models\DspCompany;
@@ -73,6 +74,19 @@ final class ReferenceDataRepository implements ReferenceData
         }
 
         return $countries;
+    }
+
+    /**
+     * @return list<array{code: int, name: string}>
+     */
+    public function deviceTypes(): array
+    {
+        $types = [];
+        foreach (Traffic::deviceNames() as $code => $name) {
+            $types[] = ['code' => $code, 'name' => $name];
+        }
+
+        return $types;
     }
 
     public function countryGroups(): array

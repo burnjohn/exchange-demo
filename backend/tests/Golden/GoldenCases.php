@@ -48,6 +48,25 @@ final class GoldenCases
             ...array_map(self::toNamedReport(...), $legacy),
             ...self::actors(),
             ...self::byCompany(),
+            ...self::traffic(),
+        ];
+    }
+
+    /**
+     * The traffic charts (traffic-charts-v2): the exchange, one company of it (BrightBid, id 2, both sides on the
+     * seed, its seller side), and a buyer and a seller cabinet. A past quarter, so nothing is partial.
+     *
+     * @return array<string, array{report: string, payload: array<string, mixed>, actor?: array{persona: string, company: string}}>
+     */
+    private static function traffic(): array
+    {
+        $payload = ['period' => ['from' => '2026-09-01', 'to' => '2026-11-30'], 'measure' => 'money'];
+
+        return [
+            'traffic-exchange' => ['report' => 'traffic', 'payload' => $payload],
+            'traffic-exchange-company' => ['report' => 'traffic', 'payload' => [...$payload, 'companyId' => 2, 'side' => 'seller']],
+            'traffic-buyer' => ['report' => 'traffic', 'actor' => ['persona' => 'buyer', 'company' => 'Falcon Programmatic'], 'payload' => [...$payload, 'side' => 'buyer']],
+            'traffic-seller' => ['report' => 'traffic', 'actor' => ['persona' => 'seller', 'company' => 'BlueOrbit Media'], 'payload' => $payload],
         ];
     }
 

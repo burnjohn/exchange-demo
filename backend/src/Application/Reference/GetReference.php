@@ -15,7 +15,7 @@ final class GetReference
 {
     public const array NAMES = [
         'ssp-companies', 'dsp-companies', 'ssp-integration-types', 'dsp-integration-types', 'managers',
-        'countries', 'country-groups', 'company-statuses', 'company-potentials',
+        'countries', 'device-types', 'country-groups', 'company-statuses', 'company-potentials',
     ];
 
     public function __construct(private readonly ReferenceData $data) {}
@@ -40,6 +40,7 @@ final class GetReference
             'managers' => $this->exchangeOnly($actor, $name, fn (): array => $this->data->managers()),
             'company-potentials' => $this->exchangeOnly($actor, $name, fn (): array => $this->data->companyPotentials()),
             'countries' => $this->data->countries(),
+            'device-types' => $this->data->deviceTypes(),
             'country-groups' => $this->data->countryGroups(),
             'company-statuses' => $this->data->companyStatuses(),
         };

@@ -63,14 +63,14 @@ have it yet.
 | Folder | What is there now | Target, not in the code yet |
 |---|---|---|
 | `Domain/Company/` | `Company`, `SupplyAccount`, `DemandAccount`, `CompanyLink`, `LinkSuggestion`, `NameSimilarity`, port `CompanyRepository`, errors | — |
-| `Domain/Reporting/` | `Metric`, `MetricRegistry` (every metric formula), `Measure`, `MetricVisibility`, `ReportDefinition`, `ReportCatalog`, `ReportRequest`, `ReportScope`, `StatisticsTable`, port `StatisticsStore`, errors | `ReportQuery` (today `ReportRequest`) |
-| `Domain/Reporting/Reports/` | The named reports: `FinancialOverview`, `ProfitBy`, `Arpc`, `ByCompany`, `PlatformStatistics` | — |
+| `Domain/Reporting/` | `Traffic` (funnel steps per side, weekday counts, top 8 + Other, top-5 per month, device names), `Metric`, `MetricRegistry` (every metric formula), `Measure`, `MetricVisibility`, `ReportDefinition`, `ReportCatalog`, `ReportRequest`, `ReportScope`, `StatisticsTable`, port `StatisticsStore`, errors | `ReportQuery` (today `ReportRequest`) |
+| `Domain/Reporting/Reports/` | The named reports: `FinancialOverview`, `ProfitBy`, `Arpc`, `ByCompany`, `PlatformStatistics`; the internal `TrafficStatistics` (not in `ReportCatalog`) | — |
 | `Domain/Access/` | `Actor`, `Persona`, `AccessPolicy`, ports `ActorResolver` and `CompanyDirectory` | — |
 | `Domain/Shared/` | `PassThroughIds` (hard-coded ids, see `../../AGENTS.md` → Rules) | **target:** `Money`, `Period`, `Granularity` |
-| `Application/Reporting/` | `RunReport`, `ExportReport`, `ReportResult`, port `ReportExporter` | — |
+| `Application/Reporting/` | `RunReport`, `ExportReport`, `RunTraffic`, `ReportResult`, port `ReportExporter` | — |
 | `Application/Company/` | `LinkCompanyAccounts`, `SuggestLinks`, `ListCompanyLinks`, `RenameCompany` | — |
 | `Application/Access/` | `GetCurrentActor`, `DescribeActor` | — |
-| `Application/Reference/` | `GetReference`, port `ReferenceData` (filter lists) | not in the target layout |
+| `Application/Reference/` | `GetReference`, port `ReferenceData` (filter lists, including `device-types`) | not in the target layout |
 | `Infrastructure/ClickHouse/` | `ClickHouseStatisticsStore`, `MetricCompiler`, `TableSelector`, `PlatformStatisticRepository`, `StatisticGroupedByDateTransformer`, `Models/` (one model per statistics table + `Builder`), `Query/` | — |
 | `Infrastructure/Persistence/` | Eloquent models and enums (MySQL), `CompanyDatabaseRepository`, `ReferenceDataRepository`, `ReferenceCompanyDirectory` | — |
 | `Infrastructure/Auth/` | `PersonaSwitcherResolver`, `ApiServiceProvider` | **target:** `SessionActorResolver` (sign-in) |
@@ -105,6 +105,19 @@ under `/api/v1`), `config/`, `tests/`.
   - **AccessPolicy** turns a request plus an actor into a permitted query. It scopes the query to the actor's
     company and removes or rejects metrics the persona may not see.
   - The policy runs before any query is built, so a forbidden column never reaches SQL.
+
+- **Traffic report.** `POST /api/v1/reports/traffic` is its own endpoint (`TrafficController` -> `RunTraffic`), not
+  a named report: the response is a funnel, an hour-by-weekday heatmap, countries and device types, and for the
+  exchange a 12-month concentration card.
+  - It reads `StatisticsStore` with the internal `TrafficStatistics` definition, whose allow-listed dimensions
+    `weekday`, `hour`, `country` and `deviceType` have fixed expressions. No request string reaches SQL.
+  - The table is pinned to raw `platform_statistics`: only it has the hour together with `wins`, `requests`,
+    `bids`, `country` and `deviceType`.
+  - `wins` is a registry count (`everyone`); the rates are not metrics, the API returns sums and the UI divides.
+  - The scope comes from the actor. A buyer or seller sending `companyId`, `side` or `managerId` gets 422. The
+    concentration part is exchange-only and absent for the other personas.
+  - The money is `netProfit`, `dspSpend` or `sspSpend` by persona; the `margin` of the card is the registry one
+    and equals by-company for the same month.
 
 Who sees what, in product terms: [personas](../../../docs/product/personas.md).
 
