@@ -61,8 +61,8 @@ final class GoldenCases
         $payload = [
             'dateFrom' => '2026-01-01',
             'dateTo' => '2026-11-30',
-            'dimensions' => ['companyId', 'companyName', 'sides'],
-            'metrics' => ['sold', 'bought', 'netProfit'],
+            'dimensions' => ['companyId', 'companyName', 'companySides'],
+            'metrics' => ['sspSpend', 'dspSpend', 'netProfit'],
         ];
 
         return [

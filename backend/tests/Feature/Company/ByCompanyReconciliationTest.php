@@ -45,15 +45,15 @@ class ByCompanyReconciliationTest extends TestCase
         $this->assertCount(3, $rows);
         $byName = array_column($rows, null, 'companyName');
         $this->assertSame($this->linked, $byName['Sky Apex']['companyId']);
-        $this->assertSame(['seller', 'buyer'], $byName['Sky Apex']['sides']);
-        $this->assertEquals(70, $byName['Sky Apex']['sold']);
-        $this->assertEquals(100, $byName['Sky Apex']['bought']);
-        $this->assertSame(['seller'], $byName['Moon Supply']['sides']);
-        $this->assertEquals(150, $byName['Moon Supply']['sold']);
-        $this->assertNull($byName['Moon Supply']['bought']);
-        $this->assertSame(['buyer'], $byName['Beta Demand']['sides']);
-        $this->assertNull($byName['Beta Demand']['sold']);
-        $this->assertEquals(200, $byName['Beta Demand']['bought']);
+        $this->assertSame('buyer,seller', $byName['Sky Apex']['companySides']);
+        $this->assertEquals(70, $byName['Sky Apex']['sspSpend']);
+        $this->assertEquals(100, $byName['Sky Apex']['dspSpend']);
+        $this->assertSame('seller', $byName['Moon Supply']['companySides']);
+        $this->assertEquals(150, $byName['Moon Supply']['sspSpend']);
+        $this->assertNull($byName['Moon Supply']['dspSpend']);
+        $this->assertSame('buyer', $byName['Beta Demand']['companySides']);
+        $this->assertNull($byName['Beta Demand']['sspSpend']);
+        $this->assertEquals(200, $byName['Beta Demand']['dspSpend']);
     }
 
     public function test_sold_and_bought_reconcile_with_seller_payout_and_buyer_spend(): void
@@ -71,8 +71,8 @@ class ByCompanyReconciliationTest extends TestCase
 
         $this->assertEquals(220, $payout);
         $this->assertEquals(300, $spend);
-        $this->assertEqualsWithDelta($payout, array_sum(array_column($rows, 'sold')), 0.005);
-        $this->assertEqualsWithDelta($spend, array_sum(array_column($rows, 'bought')), 0.005);
+        $this->assertEqualsWithDelta($payout, array_sum(array_column($rows, 'sspSpend')), 0.005);
+        $this->assertEqualsWithDelta($spend, array_sum(array_column($rows, 'dspSpend')), 0.005);
     }
 
     public function test_an_account_without_a_company_still_reconciles_as_a_row_of_its_own(): void
@@ -85,8 +85,8 @@ class ByCompanyReconciliationTest extends TestCase
         $row = array_column($rows, null, 'companyName')['Orphan Supply'];
 
         $this->assertNull($row['companyId']);
-        $this->assertEquals(30, $row['sold']);
-        $this->assertEqualsWithDelta(250, array_sum(array_column($rows, 'sold')), 0.005);
+        $this->assertEquals(30, $row['sspSpend']);
+        $this->assertEqualsWithDelta(250, array_sum(array_column($rows, 'sspSpend')), 0.005);
     }
 
     public function test_a_rename_changes_the_label_and_no_number(): void
@@ -110,18 +110,19 @@ class ByCompanyReconciliationTest extends TestCase
         $byName = array_column($rows, null, 'companyName');
 
         $this->assertCount(2, $rows);
-        $this->assertSame(['seller', 'buyer'], $byName['Moon Supply']['sides']);
-        $this->assertEquals(150, $byName['Moon Supply']['sold']);
-        $this->assertEquals(200, $byName['Moon Supply']['bought']);
+        $this->assertSame('buyer,seller', $byName['Moon Supply']['companySides']);
+        $this->assertEquals(150, $byName['Moon Supply']['sspSpend']);
+        $this->assertEquals(200, $byName['Moon Supply']['dspSpend']);
     }
 
     public function test_the_report_is_exchange_only_and_inside_the_allow_list(): void
     {
         $payload = $this->payload();
 
-        $this->postJson('/api/v1/reports/by-company', $payload, $this->asBuyer($this->apex))->assertNotFound();
-        $this->postJson('/api/v1/reports/by-company', $payload, $this->asSeller($this->sky))->assertNotFound();
-        $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['profit']], $this->asExchange())->assertUnprocessable();
+        // The company list is the exchange's: a buyer or seller asking for companies is refused, not stripped.
+        $this->postJson('/api/v1/reports/by-company', $payload, $this->asBuyer($this->apex))->assertUnprocessable();
+        $this->postJson('/api/v1/reports/by-company', $payload, $this->asSeller($this->sky))->assertUnprocessable();
+        $this->postJson('/api/v1/reports/by-company', [...$payload, 'metrics' => ['sold']], $this->asExchange())->assertUnprocessable();
         $this->postJson('/api/v1/reports/by-company', [...$payload, 'filters' => [['name' => 'sspId', 'operator' => '=', 'value' => 1]]], $this->asExchange())->assertUnprocessable();
         $this->getJson('/api/v1/me', $this->asExchange())->assertJsonFragment(['capabilities' => ['financial-overview', 'profit-by', 'arpc', 'platform-statistics', 'by-company', 'export', 'company-links']]);
     }
@@ -136,9 +137,9 @@ class ByCompanyReconciliationTest extends TestCase
 
     public function test_only_the_requested_metrics_are_returned(): void
     {
-        $rows = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'metrics' => ['sold']], $this->asExchange())->assertOk()->json('data');
+        $rows = $this->postJson('/api/v1/reports/by-company', [...$this->payload(), 'metrics' => ['sspSpend']], $this->asExchange())->assertOk()->json('data');
 
-        $this->assertSame(['companyId', 'companyName', 'sides', 'sold'], array_keys($rows[0]));
+        $this->assertSame(['companyId', 'companyName', 'companySides', 'sspSpend'], array_keys($rows[0]));
     }
 
     public function test_the_export_has_the_same_rows(): void
@@ -162,7 +163,7 @@ class ByCompanyReconciliationTest extends TestCase
      */
     private function payload(): array
     {
-        return ['dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', 'dimensions' => ['companyId', 'companyName', 'sides'], 'metrics' => ['sold', 'bought', 'netProfit']];
+        return ['dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31', 'dimensions' => ['companyId', 'companyName', 'companySides'], 'metrics' => ['sspSpend', 'dspSpend', 'netProfit']];
     }
 
     /**
