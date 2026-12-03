@@ -24,6 +24,12 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 task T-22: dark theme stays out (redesign non-goal; needs its own spec) — by: person
 - 2026-12-03 task T-22: kit donut in `src/components/ShareDonut/`, helper `src/reports/shareSlices.js` — why: the old `components/ShareChart.vue` and `reports/shareChart.js` live until T28 — by: orchestrator
 - 2026-12-03 task T-22: checks run in an isolated compose project (`COMPOSE_PROJECT_NAME=exchange-t22`, other ports), ui scope with that project's DBs stopped — why: the shared stack belongs to another worktree; the 3.7 GB host OOMs in build-storybook — by: orchestrator
+- 2026-12-03 S6: the person asked for the redesign only, done in one go without the T25 design-note review; Financial overview, Profit by and ARPC keep their configs (requests, columns, URL) and render through one kit screen `reports/ReportScreen.vue` — by: person / orchestrator
+- 2026-12-03 S6: the SPA loads `tokens.css`, `base.css` and the bundled Archivo in `main.js` (before, only Storybook did, so the routed redesign screens had no tokens) and no longer loads Bootstrap or the old Sass — by: orchestrator
+- 2026-12-03 S6: the old dark workshop header is replaced by a token-styled "Demo · View as" strip; every screen draws the kit `AppHeader`, whose exchange nav gains "Financial overview" — by: orchestrator
+- 2026-12-03 S6: new tokens `--color-gain` (positive %, ARPC at or above the general one), `--color-highlight-row` (new-company rows) and `--color-series-1…10` (line and pie slices; lines 11–19 dashed, the 20th and "Other" muted) — by: orchestrator
+- 2026-12-03 S6: exports of the three reports offer Excel and CSV as two buttons (was one split button); the request is the screen's, unchanged — by: orchestrator
+- 2026-12-03 S6: e2e (L3 T20–T23a, T29 e2e part, T31) not run in this pass, by the person's instruction — by: person
 
 ## Previous run (report-ui-storybook, shipped)
 - 2026-12-03 plan report-ui-storybook: big mode, lanes L0→L4 strictly in order, no worktrees — why: compose has a fixed project name, so a worktree's docker compose would take over the shared stack — by: orchestrator

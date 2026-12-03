@@ -1,0 +1,391 @@
+<template>
+    <div class="screen" :class="`report-${config.name}`">
+        <AppHeader v-bind="header" routed @navigate="emit('navigate', $event)" />
+
+        <div class="page">
+            <h1 class="title wide">{{ heading }}</h1>
+
+            <!-- General ARPC: average revenue per company within a priority, this year up to last month. -->
+            <section v-if="showGeneral" class="card" aria-labelledby="general-title">
+                <div class="card__head">
+                    <h2 id="general-title" class="card__title">General ARPC</h2>
+                    <InfoTip label="General ARPC" text="Average revenue per company within a priority" />
+                </div>
+                <p v-if="report.generalStatus.value === 'loading'" class="note" role="status">Loading…</p>
+                <p v-else-if="report.generalStatus.value === 'error'" class="note note--error" role="alert">General ARPC could not be loaded.</p>
+                <p v-else-if="!generalTable" class="note">No full month this year yet.</p>
+                <DataTable
+                    v-else
+                    caption="General ARPC per month and priority"
+                    :fields="generalTable.fields"
+                    :items="generalTable.items"
+                    :top-headers="generalTable.topHeaders"
+                    no-footer
+                />
+            </section>
+
+            <section class="card" :aria-label="config.filteredTitle || 'Report'">
+                <h2 v-if="config.filteredTitle" class="card__title">{{ config.filteredTitle }}</h2>
+
+                <form class="filters" aria-label="Filters" @submit.prevent="report.run()">
+                    <template v-for="control in controls">
+                        <RangeField
+                            v-if="control.type === 'daterange' || control.type === 'monthrange'"
+                            :key="`${control.keyFrom}-range`"
+                            :label="textOf(control.label)"
+                            :kind="control.type === 'daterange' ? 'date' : 'month'"
+                            :from="params[control.keyFrom]"
+                            :to="params[control.keyTo]"
+                            @change="setRange(control, $event)"
+                        />
+                        <MultiSelect
+                            v-else-if="control.type === 'multi'"
+                            :key="control.key"
+                            :label="textOf(control.label)"
+                            :options="optionsOf(control)"
+                            :value="params[control.key]"
+                            @change="report.set(control.key, $event)"
+                        />
+                        <div v-else :key="control.key" class="filters__select">
+                            <SelectField
+                                :label="textOf(control.label)"
+                                :options="selectOptions(control)"
+                                :value="String(params[control.key] ?? '')"
+                                @change="report.set(control.key, $event)"
+                            />
+                            <InfoTip v-if="tipOf(control)" class="filters__tip" :label="textOf(control.label)" :text="tipOf(control)" />
+                        </div>
+                    </template>
+                    <div class="filters__actions">
+                        <AppButton type="submit" variant="primary" :disabled="report.status.value === 'loading'">Generate</AppButton>
+                    </div>
+                </form>
+
+                <div v-if="view" class="tools">
+                    <MultiSelect
+                        v-if="!config.noToggles && toggles.length"
+                        label="Columns"
+                        placeholder="None"
+                        :options="toggleOptions"
+                        :value="visibleToggles"
+                        @change="setToggles"
+                    />
+                    <AppButton v-if="view.charts" :aria-pressed="showCharts ? 'true' : 'false'" @click="showCharts = !showCharts">
+                        {{ showCharts ? 'Hide charts' : 'Show charts' }}
+                    </AppButton>
+                    <template v-if="!config.noExport && can('export')">
+                        <AppButton icon="download" :disabled="report.exporting.value" @click="report.download('xlsx')">
+                            {{ report.exporting.value ? 'Exporting…' : 'Export Excel' }}
+                        </AppButton>
+                        <AppButton :disabled="report.exporting.value" @click="report.download('csv')">CSV</AppButton>
+                    </template>
+                    <p v-if="report.exportFailed.value" class="note note--error" role="alert">{{ report.exportFailed.value }}</p>
+                    <p v-if="config.legend" class="legend"><span class="legend__swatch" aria-hidden="true"></span>{{ config.legend }}</p>
+                </div>
+
+                <div v-if="view && view.charts && showCharts" class="charts">
+                    <TrendChart class="charts__trend" :title="view.charts.title" :rows="view.charts.trend" />
+                    <ShareChart class="charts__share" :title="view.charts.title" :rows="view.charts.share" />
+                </div>
+
+                <div v-if="view && view.tableTitle" class="card__head">
+                    <h3 class="card__subtitle">{{ view.tableTitle }}</h3>
+                    <InfoTip v-if="config.tooltip" :label="view.tableTitle" :text="config.tooltip" />
+                </div>
+
+                <p v-if="report.status.value === 'idle'" class="note">Choose the filters and press Generate.</p>
+                <p v-else-if="report.status.value === 'loading'" class="note" role="status">Loading…</p>
+                <div v-else-if="report.status.value === 'error'" class="alert" role="alert">
+                    <p class="alert__message">{{ report.error.value.message }}</p>
+                    <ul v-if="report.error.value.reasons.length" class="alert__reasons">
+                        <li v-for="reason in report.error.value.reasons" :key="reason">{{ reason }}</li>
+                    </ul>
+                    <AppButton icon="retry" @click="report.run()">Try again</AppButton>
+                </div>
+                <p v-else-if="view && view.items.length === 0" class="note">No data to display.</p>
+                <DataTable
+                    v-else-if="view"
+                    :key="tableKey"
+                    :caption="view.tableTitle || heading"
+                    :fields="tableFields"
+                    :items="view.items"
+                    :totals="view.totals"
+                    :top-headers="tableHeaders"
+                    :no-footer="view.noFooter"
+                    :row-class="view.rowClass"
+                    :cell-class="view.cellClass"
+                    :sorting="view.sorting"
+                    :empty-value="view.emptyValue || ''"
+                    :sort-by="config.sort.by"
+                    :sort-desc="config.sort.desc"
+                />
+            </section>
+        </div>
+    </div>
+</template>
+
+<script setup>
+// One screen for the config-driven reports (redesign S6, AC-40–AC-42): Financial overview, Profit by and ARPC
+// drawn with the kit (header, filter row, select/multi/range fields, states, DataTable, TrendChart, ShareChart).
+// The config builds the request and the table exactly as before; the parameters live in the URL.
+import { computed, onMounted, ref, watch } from 'vue';
+import { useActor } from '../access/actor.js';
+import { useAccessStore } from '../access/store.js';
+import AppButton from '../components/AppButton/AppButton.vue';
+import AppHeader from '../components/AppHeader/AppHeader.vue';
+import DataTable from '../components/DataTable/DataTable.vue';
+import InfoTip from '../components/InfoTip/InfoTip.vue';
+import MultiSelect from '../components/MultiSelect/MultiSelect.vue';
+import RangeField from '../components/RangeField/RangeField.vue';
+import SelectField from '../components/SelectField/SelectField.vue';
+import ShareChart from '../components/ShareChart/ShareChart.vue';
+import TrendChart from '../components/TrendChart/TrendChart.vue';
+import { useConfigReport } from '../stores/useConfigReport.js';
+import { generalRequest, monthsBetween, POTENTIALS } from './arpc.js';
+import { exchangeHeader } from './screenHeader.js';
+
+const props = defineProps({
+    config: { type: Object, required: true },
+    /** The URL query the screen opens with. */
+    query: { type: Object, default: () => ({}) },
+});
+const emit = defineEmits(['navigate', 'sync-query']);
+
+const access = useAccessStore();
+const actor = useActor();
+const getContext = () => ({ persona: access.persona, capabilities: access.capabilities });
+const can = (capability) => access.capabilities.includes(capability);
+
+const report = useConfigReport(props.config, getContext, { query: props.query, onQuery: (query) => emit('sync-query', query) });
+const params = report.params;
+const toggles = report.toggles;
+const view = report.view;
+const showCharts = ref(false);
+
+const header = computed(() => exchangeHeader(actor, props.config.name));
+const heading = computed(() => props.config.tab || props.config.title);
+document.title = `${heading.value} | AdExchange`;
+
+const textOf = (value) => (typeof value === 'function' ? value(params.value) : value);
+const tipOf = (control) => (control.tooltip ? control.tooltip(params.value) : '');
+
+const controls = computed(() => props.config.controls.filter((control) => !control.show || control.show(params.value, report.ctx.value)));
+
+function optionsOf(control) {
+    if (control.type === 'manager') {
+        return report.reference.managers(textOf(control.kind), control.side(params.value)).map((user) => ({ code: String(user.id), label: user.name }));
+    }
+    return control.options(report.reference, report.ctx.value, params.value);
+}
+
+/** A select: config options as { value, label }; filters that may be empty get an "All" (or placeholder) first. */
+function selectOptions(control) {
+    const options = optionsOf(control).map((o) => ({ value: String(o.code), label: o.label }));
+    const emptyAllowed = control.type === 'manager' || control.allowEmpty === true;
+    return emptyAllowed ? [{ value: '', label: control.placeholder ?? 'All' }, ...options] : options;
+}
+
+function setRange(control, { from, to }) {
+    report.set(control.keyFrom, from);
+    report.set(control.keyTo, to);
+}
+
+const toggleOptions = computed(() => toggles.value.map((t) => ({ code: t.key, label: t.label })));
+const visibleToggles = computed(() => toggles.value.filter((t) => t.visible).map((t) => t.key));
+function setToggles(keys) {
+    toggles.value = toggles.value.map((t) => ({ ...t, visible: keys.includes(t.key) }));
+}
+
+// The old table had a spacer column at the end (ARPC); the kit table does not need it.
+const isSpacer = (key) => String(key).startsWith('empty');
+const tableFields = computed(() => (view.value ? view.value.fields.filter((f) => !isSpacer(f.key)) : []));
+const tableHeaders = computed(() => (view.value ? (view.value.topHeaders || []).filter((h) => !String(h.cls || '').includes('last-column')) : []));
+// A new column set resets the table's own sort to the config's default.
+const tableKey = computed(() => tableFields.value.map((f) => f.key).join('|'));
+
+const showGeneral = computed(() => props.config.generalArpc && can('arpc'));
+const generalType = computed(() => (props.config.name === 'arpc' ? params.value.type : 'account_manager'));
+
+/** The General ARPC row as a one-row table: months × priorities. */
+const generalTable = computed(() => {
+    const row = report.general.value;
+    if (!row) return null;
+    const body = generalRequest(generalType.value);
+    if (!body) return null;
+    const months = monthsBetween(body.dateFrom.slice(0, 7), body.dateTo.slice(0, 7));
+    const fields = [{ key: 'label', label: '', sortable: false, tdClass: 'name-field' }];
+    months.forEach((m) => POTENTIALS.forEach((p) => fields.push({ key: `${m.key}_${p.key}`, label: p.label, sortable: false })));
+    return {
+        fields,
+        items: [{ label: 'All managers', ...row }],
+        topHeaders: [{ label: '', colspan: 1 }, ...months.map((m) => ({ label: m.label, colspan: POTENTIALS.length }))],
+    };
+});
+
+watch(generalType, (type) => {
+    if (showGeneral.value) report.loadGeneral(type);
+});
+
+watch(report.status, (status) => {
+    if (status === 'ok' && props.config.autoCharts) showCharts.value = true;
+});
+
+onMounted(() => {
+    report.open();
+    if (showGeneral.value) report.loadGeneral(generalType.value);
+});
+</script>
+
+<style scoped>
+.screen {
+    min-height: 100vh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-family);
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-9);
+    max-width: var(--layout-max-exchange);
+    margin: 0 auto;
+    padding: var(--space-10) var(--layout-gutter) 56px;
+}
+
+.title {
+    margin: 0;
+    font-size: var(--size-7xl);
+    font-weight: var(--weight-heavy);
+    letter-spacing: -0.01em;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-9);
+    min-width: 0;
+    padding: clamp(18px, 2.6vw, 32px);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+}
+
+.card :deep(.dt__box) {
+    border: 1px solid var(--color-line);
+}
+
+.card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.card__title {
+    margin: 0;
+    font-size: var(--size-5xl);
+    font-weight: var(--weight-heavy);
+}
+
+.card__subtitle {
+    margin: 0;
+    font-size: var(--size-2xl);
+    font-weight: var(--weight-semibold);
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-7) var(--space-8);
+}
+
+.filters__select {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-1);
+}
+
+.filters__tip {
+    margin-bottom: var(--space-4);
+}
+
+.filters__actions {
+    margin-left: auto;
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-line);
+}
+
+.legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 70ch;
+    margin: 0 0 0 auto;
+    font-size: var(--size-sm-plus);
+    color: var(--color-secondary);
+}
+
+.legend__swatch {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-highlight-row);
+}
+
+.charts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+}
+
+.charts__trend {
+    flex: 1.6 1 520px;
+}
+
+.charts__share {
+    flex: 1 1 380px;
+}
+
+.note {
+    margin: 0;
+    padding: var(--space-6) 0;
+    font-size: var(--size-base);
+    color: var(--color-secondary);
+}
+
+.note--error {
+    color: var(--color-loss);
+}
+
+.alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-9);
+    padding: var(--space-9);
+    border-radius: var(--radius-card);
+    box-shadow: inset 4px 0 0 var(--color-loss);
+    background: var(--color-surface-muted);
+}
+
+.alert__message {
+    margin: 0;
+    font-size: var(--size-xl);
+}
+
+.alert__reasons {
+    flex-basis: 100%;
+    margin: 0;
+    padding-left: var(--space-9);
+    color: var(--color-ink-soft);
+}
+</style>

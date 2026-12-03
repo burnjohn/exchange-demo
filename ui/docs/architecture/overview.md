@@ -13,7 +13,7 @@ or permission logic. How the UI sits next to the backend and the database:
 [target architecture](../../../docs/architecture/target-architecture.md). Rules for agents and the checks:
 [`../../AGENTS.md`](../../AGENTS.md).
 
-Stack: Vue 2.7, Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts, Vite 5; Storybook 7.6 and
+Stack: Vue 2.7, Vue Router 3, Pinia, Vite 5 (no Bootstrap, no chart library: kit SVG charts); Storybook 7.6 and
 Vitest for tests, Playwright in the `ui-tests` container for browser checks.
 
 ## Principles
@@ -33,7 +33,7 @@ The code holds two UIs today, both talking to `/api/v1`:
 
 | | The routed SPA (report pages) | The redesign (report kit and screens) |
 |---|---|---|
-| What | Report pages from configs, rendered by one `ReportPage`; the routes in `src/router.js` | Five redesigned screens (the exchange report by company and by period, the buyer, seller and both-sides cabinets) on a new component kit and design tokens |
+| What | Every route on the kit: the five redesigned screens (the exchange report by company and by period, the buyer, seller and both-sides cabinets), What changed, and Financial overview, Profit by and ARPC from their configs through `reports/ReportScreen.vue`; the routes in `src/router.js` | — |
 | Where | `src/reports/*.js`, `src/components/*.vue` (root), `src/stores/report.js`, `src/api/client.js` | `src/reports/exchange/`, `src/reports/cabinet/`, `src/components/<Kit>/`, `src/stores/use*.js`, `src/api/reportClient.js` |
 | State | In the app at http://localhost:8080 | In Storybook on contract mocks; **not routed yet** — phase B of the redesign replaces the old pages with them ([handoff](../../../docs/handoff/2026-12-03-redesign-phase-b.md)) |
 
@@ -44,13 +44,13 @@ it in that form yet.
 
 | Folder | What is there now | Target, not in the code yet |
 |---|---|---|
-| `src/` (root) | `main.js` (bootstrap, plugins), `App.vue` (shell), `router.js` (one route per report config), `ext.js` | **target:** an `app/` folder for bootstrap, router and shell |
+| `src/` (root) | `main.js` (tokens, base styles, font, router), `App.vue` (shell), `router.js` (routes per persona; one route per report config) | **target:** an `app/` folder for bootstrap, router and shell |
 | `src/access/` | `store.js` (the acting persona and capabilities from `/me`), `PersonaSwitcher.vue`, `actor.js` (actor and clock for the redesigned screens) | — |
 | `src/api/` | `http.js` (the only axios instance and base path), `client.js` (calls of the SPA), `actor.js` (persona headers), `types.js` (shapes of `openapi.yaml` as JSDoc), `contract.js` (report names and persona rules for the screens), `reportClient.js` + `httpTransport.js` (the screens' data layer); [README](../../src/api/README.md) | **target:** a client generated from `openapi.yaml`; today it is hand-written, and only the mock fixtures are checked against the YAML |
 | `src/reports/` | One config per report page (`financialOverview.js`, `profitBy.js`, `arpc.js`, `byCompany.js`), the registry `index.js`, pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`, …); the redesigned screens in `exchange/` and `cabinet/` | — |
-| `src/components/` | Root: the SPA's shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and older widgets (`Multiselect`, `ChartPanel`, `DatePicker/`, …). One folder per kit component (`CompanyTable/`, `PeriodGrid/`, `MirroredBarChart/`, `CompanyPanel/`, `ReportState/`, …) with its stories. Helper folders without stories: `charts/` (chart scale helpers, story data), `format/` (number and date formatting); `_Smoke/` is a Storybook smoke story | — |
+| `src/components/` | One folder per kit component (`CompanyTable/`, `PeriodGrid/`, `MirroredBarChart/`, `CompanyPanel/`, `ReportState/`, `DataTable/`, `MultiSelect/`, `RangeField/`, `TrendChart/`, `ShareChart/`, …) with its stories; no flat legacy components. Helper folders without stories: `charts/` (chart scale helpers, story data), `format/` (number and date formatting); `_Smoke/` is a Storybook smoke story | — |
 | `src/stores/` | Pinia `report.js` (open report, params, rows) and `reference.js` (filter lists) for the SPA; one composable per redesigned screen (`useExchangeTotals.js`, `useBuyerCabinet.js`, …) with `viewModels.js`, `mapping.js`, `requests.js` | — |
-| `src/design/` | Sass of the SPA (`app.scss`, `reports.scss`, …; per-report styles in `views/finance/financial-report/`) and vendored widgets (`vendor/`); the redesign's tokens (`tokens.css`, `tokens.js`, `base.css`) and the bundled Archivo font | — |
+| `src/design/` | The redesign's tokens (`tokens.css`, `tokens.js`, `base.css`) and the bundled Archivo font | — |
 | `src/mocks/` | Contract fixtures and a mock transport, used only by Storybook and tests ([README](../../src/mocks/README.md)) | not in the target layout (test support) |
 
 Next to `src/`: `.storybook/` (Storybook config and decorators), `tests/` (Vitest suites, the contract test of the
@@ -64,7 +64,7 @@ flowchart LR
     URL[URL params] --> Store[store / screen composable]
     Store --> Api[src/api client]
     Api -->|POST /api/v1/reports/name<br/>X-Persona, X-Company-Id| Backend[backend]
-    Backend --> Api --> Store --> View[ReportPage or screen]
+    Backend --> Api --> Store --> View[screen]
     Access[src/access: actor, capabilities] --> Api
     Access --> View
 ```

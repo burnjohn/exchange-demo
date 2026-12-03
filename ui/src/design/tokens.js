@@ -47,6 +47,19 @@ export const color = Object.freeze({
 
     // Charts
     'chart-muted': '#9AA0B4', // sparkline outside the selected period
+    gain: '#1B7A43', // positive change and "at or above" marks in the S6 report tables (AA on white)
+    'highlight-row': '#E9F7F8', // new-company rows of the financial overview (S6)
+    // Line chart series of the S6 reports (trend of the top 20): ten hues, drawn solid then dashed
+    'series-1': '#3B2FE3',
+    'series-2': '#E8970C',
+    'series-3': '#1B7A43',
+    'series-4': '#B3261E',
+    'series-5': '#0E7490',
+    'series-6': '#8A5400',
+    'series-7': '#7C3AED',
+    'series-8': '#4A4CB5',
+    'series-9': '#BE185D',
+    'series-10': '#555B6E',
     // Share donut: six named slices per side, darkest first (canvas Share.dc.html --b1…--b6, --s1…--s6)
     'share-b1': '#2A20B8',
     'share-b2': '#3B2FE3',

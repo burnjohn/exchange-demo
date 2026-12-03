@@ -7,7 +7,12 @@ import { redirectFor } from '@/personaRoutes';
 /** Demo persona switcher: shows who is acting and lets the demo audience change it. Only while the server allows it. */
 const access = useAccessStore();
 
-const label = computed(() => (access.persona === 'exchange' ? 'Exchange' : `${access.persona === 'buyer' ? 'Buyer' : 'Seller'}: ${access.me?.company?.name ?? ''}`));
+const label = computed(() => {
+    const actor = access.actor;
+    if (!actor || actor.persona === 'exchange') return 'Exchange';
+    const side = { buyer: 'Buyer', seller: 'Seller', both: 'Buyer and seller' }[actor.persona];
+    return `${side}: ${actor.company?.name ?? ''}`;
+});
 // The stored choice is what the requests send; `me` is read only so the value re-evaluates after a switch or reload.
 const value = computed(() => {
     void access.me;
@@ -29,22 +34,76 @@ async function change(event) {
 </script>
 
 <template>
-    <div v-if="access.switcherEnabled" class="persona-switcher">
-        <span class="persona-switcher__current" :title="'Acting as ' + label">{{ label }}</span>
-        <select :key="selectKey" class="persona-switcher__select" aria-label="Persona" :value="value" @change="change">
-            <option value="exchange">Exchange</option>
-            <optgroup label="Buyer (DSP)">
-                <option v-for="company in access.choices.buyers" :key="`b${company.id}`" :value="`buyer:${company.id}`">{{ company.name }}</option>
-            </optgroup>
-            <optgroup label="Seller (SSP)">
-                <option v-for="company in access.choices.sellers" :key="`s${company.id}`" :value="`seller:${company.id}`">{{ company.name }}</option>
-            </optgroup>
-        </select>
+    <div v-if="access.switcherEnabled" class="demo">
+        <div class="demo__inner">
+            <span class="demo__tag">Demo</span>
+            <label class="demo__field">
+                <span>View as</span>
+                <select :key="selectKey" class="demo__select" :value="value" @change="change">
+                    <option value="exchange">Exchange</option>
+                    <optgroup label="Buyer (DSP)">
+                        <option v-for="company in access.choices.buyers" :key="`b${company.id}`" :value="`buyer:${company.id}`">{{ company.name }}</option>
+                    </optgroup>
+                    <optgroup label="Seller (SSP)">
+                        <option v-for="company in access.choices.sellers" :key="`s${company.id}`" :value="`seller:${company.id}`">{{ company.name }}</option>
+                    </optgroup>
+                </select>
+            </label>
+            <span class="demo__current" :title="'Acting as ' + label">{{ label }}</span>
+        </div>
     </div>
 </template>
 
 <style scoped>
-.persona-switcher { margin-left: auto; display: flex; align-items: center; gap: 10px; color: #c2cad8; }
-.persona-switcher__current { font-weight: 600; color: #fff; }
-.persona-switcher__select { color: #1c2d3f; height: 28px; max-width: 220px; }
+.demo {
+    border-bottom: 1px solid var(--color-line-header);
+    background: var(--color-surface-muted);
+}
+
+.demo__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    max-width: var(--layout-max-exchange);
+    min-height: 44px;
+    margin: 0 auto;
+    padding: var(--space-2) var(--layout-gutter);
+    font-size: var(--size-md);
+    color: var(--color-secondary);
+}
+
+.demo__tag {
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-ink);
+    color: var(--color-surface);
+    font-size: var(--size-sm);
+    font-weight: var(--weight-semibold);
+}
+
+.demo__field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: 0;
+    font-weight: var(--weight-regular);
+}
+
+.demo__select {
+    max-width: 260px;
+    min-height: 32px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: var(--size-base);
+    color: var(--color-ink);
+}
+
+.demo__current {
+    margin-left: auto;
+    font-weight: var(--weight-semibold);
+    color: var(--color-ink);
+}
 </style>

@@ -5,7 +5,7 @@
 // (exchange screens, which the API refuses).
 import { reports } from '@/reports';
 import { PATHS } from '@/personaRoutes';
-import ReportPage from '@/components/ReportPage.vue';
+import ReportScreen from '@/reports/ReportScreen.vue';
 import ExchangeReport from '@/reports/exchange/ExchangeReport.vue';
 import WhatChanged from '@/reports/exchange/WhatChanged.vue';
 import BothCabinet from '@/reports/cabinet/BothCabinet.vue';
@@ -15,10 +15,10 @@ import { parseChangesQuery, parseExchangeQuery } from '@/reports/exchange/urlSta
 
 const Blank = { render: (h) => h('div') };
 
-/** One route per old report config (same page for all), the redesigned screens, and a catch-all the guard redirects. */
+/** One route per report config (the same kit screen for all), the redesigned screens, and a catch-all the guard redirects. */
 export const routes = [
     { path: '/', name: 'home', component: Blank },
-    ...reports.map((config) => ({ path: config.path, name: config.routeName, component: ReportPage, props: { config } })),
+    ...reports.map((config) => ({ path: config.path, name: config.routeName, component: ReportScreen, props: (route) => ({ config, query: route.query }) })),
     {
         path: PATHS.EXCHANGE,
         name: 'exchange-report',

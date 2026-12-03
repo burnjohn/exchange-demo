@@ -51,13 +51,13 @@ Format:
 - [ ] T23 e2e keyboard + axe — AC-34, AC-35 — check: docker compose run --rm ui-tests e2e
 - [ ] T23a e2e share card + What changed — SC AC-4, WC AC-8, AC-9, AC-14 — check: docker compose run --rm ui-tests e2e
 ### L4 S6 other reports on the kit
-- [ ] T24 request snapshots of the 3 configs, taken first — AC-41, AC-42
-- [ ] T25 design note docs/design/other-reports-on-kit.md (person reviews) — AC-40
-- [ ] T26 kit DataTable, TrendChart, ShareChart + stories — AC-40, AC-34–AC-36
-- [ ] T27 generic ReportScreen; 3 reports moved — AC-40–AC-42, AC-3
-- [ ] T28 delete old components, widgets, styles, deps; widen kit tests — AC-44, AC-40
+- [x] T24 request snapshots of the 3 configs, taken first — AC-41, AC-42 — tests/reportRequests.snapshot.test.js (2026-12-03)
+- [x] T25 skipped by the person (2026-12-03): the reports keep their content, drawn with the kit; no design note
+- [x] T26 kit DataTable, MultiSelect, RangeField, TrendChart, ShareChart + stories — AC-40 (2026-12-03)
+- [x] T27 ReportScreen + useConfigReport; 3 reports moved — AC-40–AC-42, AC-3 (2026-12-03)
+- [x] T28 old components, widgets, Sass, vendor picker and 13 packages deleted; kit tests over all components and screens — AC-44 (2026-12-03)
 - [ ] T29 stories, baselines, e2e smoke, export goldens unchanged — AC-40, AC-43, AC-12
-- [ ] T30 docs: ui/AGENTS.md, docs/README.md
+- [x] T30 docs: ui/AGENTS.md (2026-12-03)
 - [ ] T31 whole-app check: every route × persona on the seed, exports, e2e all-routes — AC-37, AC-40 — check: docker compose run --rm ui-tests e2e
 ### Cleanup (Jarvis)
 - [ ] T32 delete docs/handoff/2026-12-03-redesign-phase-b.md; remove this plan's section and its closed follow-ups from backlog.md — check: grep -c financial-report-redesign backlog.md = 0
@@ -83,4 +83,4 @@ Format:
 - [ ] Redesign spec / canvas: margin Δ and Apex impressions/CPM Δ on the canvas contradict its own monthly numbers; fixtures follow the months
 - [ ] (plan T3) L0 gaps: `dataStartsLabel` has no source report; panel `accounts` text waits for R7 company links
 - [ ] `.claude/skills/vue2-best-practices/SKILL.md:206` still describes the pie "other" bug fixed in 98a94cb; update the row at the next skill cleanup (a person edits skills)
-- [ ] (plan L4) `lineChartData` sorts `tableItems` in place in both report views (resources/js/INSIGHTS.md); fix with a copy when the views are next touched
+- [x] (plan L4) `lineChartData` sorted `tableItems` in place: `trendRows` copies, and the kit DataTable sorts a copy
