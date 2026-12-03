@@ -7,7 +7,7 @@ test('smoke: the exchange opens its report on the seed, with no console error', 
     page.on('pageerror', (error) => errors.push(error.message));
     await openAs(page, { persona: 'exchange' }, '/');
     await expect(page).toHaveURL(/\/finance\/financialreport\/by-company/);
-    await expect(page.getByRole('combobox', { name: 'Persona' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'View as' })).toBeVisible();
     await expect(page.getByTestId('row').first()).toBeVisible();
     expect(errors).toEqual([]);
 });

@@ -24,6 +24,8 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
+        // Vite 5.4.12+ answers 403 to an unknown Host; the e2e suite reaches the app as http://web (nginx service).
+        allowedHosts: ['web'],
         watch: {
             usePolling: process.env.VITE_USE_POLLING === 'true',
             ignored: ['**/node_modules/**', '**/dist/**'],
