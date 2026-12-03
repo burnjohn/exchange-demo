@@ -2,6 +2,7 @@
 // company come from the actor of the data layer (`parameters.persona`), states from `parameters.scenario`.
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 import BuyerCabinet from './BuyerCabinet.vue';
+import { errorPlay, loadingPlay, messagePlay } from '../statePlays.js';
 
 export default {
     title: 'Screens/Buyer cabinet',
@@ -38,4 +39,33 @@ export const ShowAsTable = {
         await userEvent.click(canvas.getByRole('link', { name: 'Show as table' }));
         await waitFor(() => expect(canvas.getByRole('table', { name: 'Your purchases by month' })).toHaveFocus());
     },
+};
+
+// States (spec AC-14, redesign AC-3): copy of financial-report-views.md §6, set through `parameters.scenario`.
+export const Loading = {
+    name: 'Loading skeleton · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'loading' },
+    play: loadingPlay('Loading Sep–Nov 2026…'),
+};
+
+export const Empty = {
+    name: 'Nothing in the period · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'empty' },
+    play: messagePlay('No purchases in Sep–Nov 2026. Try a longer period.'),
+};
+
+export const NoData = {
+    name: 'No statistics for the period · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'no-data' },
+    play: messagePlay('No statistics for Sep–Nov 2026.', { role: 'button', name: 'Use the earliest available period' }),
+};
+
+export const LoadError = {
+    name: 'Error, filters kept, Try again · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'error' },
+    play: errorPlay,
 };

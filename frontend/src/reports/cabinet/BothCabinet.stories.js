@@ -1,6 +1,7 @@
 // Both-sided cabinet, My numbers (canvas Both), opened as Both · BrightBid.
 import { expect, waitFor, within } from '@storybook/test';
 import BothCabinet from './BothCabinet.vue';
+import { errorPlay, loadingPlay, messagePlay } from '../statePlays.js';
 
 export default {
     title: 'Screens/Both cabinet',
@@ -35,4 +36,33 @@ export const MonthReadout = {
         canvas.getByRole('button', { name: /^Sep 2026/ }).focus();
         await waitFor(() => expect(readout).toHaveTextContent(/^Sep 2026: sold \$19,900/));
     },
+};
+
+// States (spec AC-14, redesign AC-3): copy of financial-report-views.md §6, set through `parameters.scenario`.
+export const Loading = {
+    name: 'Loading skeleton · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'loading' },
+    play: loadingPlay('Loading Sep–Nov 2026…'),
+};
+
+export const Empty = {
+    name: 'Nothing in the period · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'empty' },
+    play: messagePlay('No activity in Sep–Nov 2026.'),
+};
+
+export const NoData = {
+    name: 'No statistics for the period · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'no-data' },
+    play: messagePlay('No statistics for Sep–Nov 2026.', { role: 'button', name: 'Use the earliest available period' }),
+};
+
+export const LoadError = {
+    name: 'Error, filters kept, Try again · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'error' },
+    play: errorPlay,
 };

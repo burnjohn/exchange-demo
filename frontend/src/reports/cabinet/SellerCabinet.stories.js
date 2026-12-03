@@ -1,6 +1,7 @@
 // Seller cabinet, My sales (canvas Seller), opened as Seller · StreamNest TV: a new seller (first month Oct 2026).
 import { expect, waitFor, within } from '@storybook/test';
 import SellerCabinet from './SellerCabinet.vue';
+import { errorPlay, loadingPlay, messagePlay } from '../statePlays.js';
 
 export default {
     title: 'Screens/Seller cabinet',
@@ -24,4 +25,33 @@ export const MySalesNewSeller = {
         await expect(within(hero).getAllByText('New')).toHaveLength(1);
         await expect(canvas.getByRole('table', { name: 'Your sales by month' })).toBeInTheDocument();
     },
+};
+
+// States (spec AC-14, redesign AC-3): copy of financial-report-views.md §6, set through `parameters.scenario`.
+export const Loading = {
+    name: 'Loading skeleton · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'loading' },
+    play: loadingPlay('Loading Sep–Nov 2026…'),
+};
+
+export const Empty = {
+    name: 'Nothing in the period · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'empty' },
+    play: messagePlay('No sales in Sep–Nov 2026. Try a longer period.'),
+};
+
+export const NoData = {
+    name: 'No statistics for the period · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'no-data' },
+    play: messagePlay('No statistics for Sep–Nov 2026.', { role: 'button', name: 'Use the earliest available period' }),
+};
+
+export const LoadError = {
+    name: 'Error, filters kept, Try again · AC-3',
+    tags: ['screen'],
+    parameters: { scenario: 'error' },
+    play: errorPlay,
 };
