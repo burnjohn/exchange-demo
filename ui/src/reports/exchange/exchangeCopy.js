@@ -34,3 +34,37 @@ export const METRIC_KPI = Object.freeze({
     dspSpend: { label: 'Bought from us', swatch: 'bought', tip: 'What buyers owe the exchange for the traffic they bought. Equals total buyer spend.' },
     sspSpend: { label: 'Sold to us', swatch: 'sold', tip: "What the exchange owes sellers for their traffic. Equals total seller payout. 'No-pay' inventory counts as $0." },
 });
+
+/** Share card (share-chart spec AC-1, AC-9): the switch and the copy of each side. */
+export const SHARE_SIDES = Object.freeze([
+    { value: 'bought', label: 'Bought from us, by buyer' },
+    { value: 'sold', label: 'Sold to us, by seller' },
+]);
+
+export const SHARE_COPY = Object.freeze({
+    bought: {
+        title: 'Who buys from us: share of the period',
+        lead: (period) => `What each buyer paid the exchange in ${period}, as a share of everything bought. Hover a row or a slice to see its numbers.`,
+        empty: (period) => `No purchases from buyers in ${period}. Try a longer period.`,
+    },
+    sold: {
+        title: 'Who sells to us: share of the period',
+        lead: (period) => `What the exchange paid each seller in ${period}, as a share of everything sold to us. Hover a row or a slice to see its numbers.`,
+        empty: (period) => `No sales to us in ${period}. Try a longer period.`,
+    },
+});
+
+/** The legend Total of the card while loss-making companies are hidden (share-chart spec, open questions). */
+export const SHARE_HIDDEN_NOTE = 'The total counts the companies in the table. Loss-making companies hidden by the filter are not in it.';
+
+/** What changed (what-changed spec; canvas Changes): fixed copy and the empty messages. */
+export const CHANGES_COPY = Object.freeze({
+    LEAD: 'Companies whose net profit moved by 3% and $1K or more against their own previous period, plus new, stopped and loss-making companies. Most urgent first.',
+    FOOT: 'Each company is compared with itself, never with the average. Bars in a card share one scale. A partial month is compared with the same days of the previous period. Exchange only: buyer and seller cabinets never show this list.',
+    /** The message of an empty list (AC-12 for All, a kind-specific one when only that kind is empty). */
+    nothing: (model, kind) => {
+        if (!model.hasPrevious && kind === 'all') return `No data for ${model.previousLabel} to compare with. No new or loss-making companies either.`;
+        if (kind === 'all') return `No company moved by 3% and $1K or more vs ${model.previousLabel}. No new, stopped or loss-making companies.`;
+        return `No company in this kind vs ${model.previousLabel}.`;
+    },
+});

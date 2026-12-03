@@ -56,6 +56,8 @@
  * @property {Array<'buyer' | 'seller'>} sides
  * @property {number | null} sold
  * @property {number | null} bought
+ * @property {number | null} soldPrevious    previous-period value as returned (share card)
+ * @property {number | null} boughtPrevious
  * @property {number | null} net          bought − sold as returned (`netBoughtSold`); a missing side counts as 0 (canvas: +$231.4K for a buyer-only row)
  * @property {number} netProfit
  * @property {Delta} delta

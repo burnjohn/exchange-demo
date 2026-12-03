@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { getActor, getMe, getReference, loadActor, setActor } from '@/api';
 import { useReferenceStore } from '@/stores/reference';
 
+let firstLoad = null;
+
 /**
  * Who is acting and what the UI may offer. Capabilities from `/api/v1/me` only hide UI; the server enforces access
  * on every request, so a hidden control that is somehow used still gets a 401, 403 or 422.
@@ -37,6 +39,12 @@ export const useAccessStore = defineStore('access', {
     actions: {
         can(capability) {
             return this.capabilities.includes(capability);
+        },
+        /** Resolves once the first `/me` answer (or error) is in: the router guard waits for it. */
+        ensureLoaded() {
+            if (this.loaded) return Promise.resolve();
+            firstLoad = firstLoad || this.load();
+            return firstLoad;
         },
         async load() {
             loadActor();

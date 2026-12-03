@@ -36,6 +36,18 @@
     --color-loss-pill: #FBE0DA;
     --color-loss-pill-ink: #9E2410;
     --color-chart-muted: #9AA0B4;
+    --color-share-b1: #2A20B8;
+    --color-share-b2: #3B2FE3;
+    --color-share-b3: #5B51EA;
+    --color-share-b4: #5D5FD6;
+    --color-share-b5: #4A4CB5;
+    --color-share-b6: #3A3C8F;
+    --color-share-s1: #8A5400;
+    --color-share-s2: #B06C00;
+    --color-share-s3: #E8970C;
+    --color-share-s4: #C98420;
+    --color-share-s5: #9C6718;
+    --color-share-s6: #714B12;
     /* font */
     --font-family: 'Archivo', system-ui, sans-serif;
     --font-width-normal: 'wdth' 100;

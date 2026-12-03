@@ -1,11 +1,17 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, getCurrentInstance } from 'vue';
 import { useAccessStore } from '@/access/store';
 import PersonaSwitcher from '@/access/PersonaSwitcher.vue';
-import { visibleReports } from '@/reports';
+import DataLayer from '@/app/DataLayer.vue';
+import { homePath } from '@/personaRoutes';
 
 const access = useAccessStore();
-const first = computed(() => visibleReports(access.capabilities)[0]);
+const home = computed(() => homePath(access.actor));
+const vm = getCurrentInstance().proxy;
+/** A screen asked to go to a link of the app (header nav, "Open in the report"). */
+const go = (to) => vm.$router.push(to).catch(() => {});
+/** A screen keeps its parameters in the URL: the same page, a new query. */
+const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
 </script>
 
 <template>
@@ -13,7 +19,7 @@ const first = computed(() => visibleReports(access.capabilities)[0]);
         <div class="workshop-header">
             <span class="workshop-header__title">AdExchange</span>
             <span class="workshop-header__badge">workshop</span>
-            <router-link v-if="first" :to="{ name: first.routeName }" class="workshop-header__link">Financial Report</router-link>
+            <router-link v-if="access.actor" :to="home" class="workshop-header__link">{{ access.actor.persona === 'exchange' ? 'Financial Report' : 'My numbers' }}</router-link>
             <PersonaSwitcher />
         </div>
         <div class="over-wrap">
@@ -23,7 +29,9 @@ const first = computed(() => visibleReports(access.capabilities)[0]);
                     <template v-else>{{ access.error.message }}</template>
                 </div>
             </div>
-            <router-view v-else-if="access.loaded" :key="`${$route.path}:${access.persona}:${access.me?.company?.id ?? ''}`" />
+            <DataLayer v-else-if="access.loaded && access.actor" :key="`${access.persona}:${access.me?.company?.id ?? ''}`" :actor="access.actor">
+                <router-view :key="$route.path" @navigate="go" @query="replaceQuery" />
+            </DataLayer>
         </div>
     </div>
 </template>
