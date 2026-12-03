@@ -22,6 +22,11 @@ use Random\Randomizer;
  * The numbers are random but deterministic and follow a few business rules so that the reports look alive:
  * the spend depends on the company priority, grows or declines month to month, ramps up after the integration,
  * stops after the company is lost, drops on weekends and for passive companies.
+ *
+ * By default every trading pair gets one row a day: the golden snapshots are pinned to that data. The demo
+ * (`workshop:setup`) sets more slices per day through the `workshop.statistics_slices_per_day` config value: the
+ * day's spend is then split across several hours (busier in the evening) and device types, so the hourly chart
+ * and the breakdowns look alive. Daily totals stay on the same scale.
  */
 class StatisticsSeeder extends Seeder
 {
@@ -39,6 +44,9 @@ class StatisticsSeeder extends Seeder
         '' => 100,
     ];
 
+    /** Runtime config key that `workshop:setup` sets; 1 (the default) keeps the golden data unchanged. */
+    public const string SLICES_CONFIG_KEY = 'workshop.statistics_slices_per_day';
+
     public function __construct(
         private readonly ClickHouseSchemaService $schemaService,
     ) {}
@@ -53,6 +61,7 @@ class StatisticsSeeder extends Seeder
         $pairs = $this->getTradingPairs();
         $start = CarbonImmutable::now()->subMonths(self::MONTHS)->startOfMonth();
         $end = CarbonImmutable::today();
+        $slices = max(1, min(24, (int) config(self::SLICES_CONFIG_KEY, 1)));
 
         // ClickHouse limits the number of partitions (days) in one insert, so insert by months.
         for ($month = $start; $month->lte($end); $month = $month->addMonth()) {
@@ -62,8 +71,11 @@ class StatisticsSeeder extends Seeder
             for ($day = $month; $day->lte($lastDay); $day = $day->addDay()) {
                 foreach ($pairs as $pair) {
                     $row = $this->makeRow($pair, $day, $start);
-                    if ($row !== null) {
-                        $rows[] = $row;
+                    if ($row === null) {
+                        continue;
+                    }
+                    foreach ($slices === 1 ? [$row] : $this->sliceRow($row, $pair, $slices) as $slice) {
+                        $rows[] = $slice;
                     }
                 }
             }
@@ -167,6 +179,47 @@ class StatisticsSeeder extends Seeder
             'sspSpend' => $sspSpend,
             'dspSpend' => $dspSpend,
         ];
+    }
+
+    /**
+     * Splits one day's row into rows for several distinct hours and random device types. The spend shares follow
+     * an evening-peak curve with some noise; counts are derived from each slice's spend like in makeRow().
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>  $pair
+     * @return list<array<string, mixed>>
+     */
+    private function sliceRow(array $row, array $pair, int $slices): array
+    {
+        $randomizer = new Randomizer(new Mt19937(mt_rand()));
+        $hours = array_slice($randomizer->shuffleArray(range(0, 23)), 0, $slices);
+        sort($hours);
+
+        $weights = array_map(fn (int $hour): float => (0.3 + 0.7 * (1 + cos(($hour - 20) / 24 * 2 * M_PI)) / 2) * $this->random(0.7, 1.3), $hours);
+        $weightSum = array_sum($weights);
+        $day = CarbonImmutable::parse($row['YMD']);
+
+        $result = [];
+        foreach ($hours as $i => $hour) {
+            $share = $weights[$i] / $weightSum;
+            $dspSpend = round($row['dspSpend'] * $share, 4);
+            $impressions = (int) round($dspSpend / $pair['ecpm'] * 1000);
+
+            $result[] = [
+                ...$row,
+                'YMDH' => $day->setTime($hour, 0)->toDateTimeString(),
+                'deviceType' => mt_rand(1, 4),
+                'requests' => $impressions * mt_rand(8, 20),
+                'bids' => (int) round($impressions * $this->random(1.5, 3)),
+                'wins' => $impressions,
+                'impressions' => $impressions,
+                'clicks' => (int) round($impressions * $this->random(0.001, 0.004)),
+                'sspSpend' => round($row['sspSpend'] * $share, 4),
+                'dspSpend' => $dspSpend,
+            ];
+        }
+
+        return $result;
     }
 
     private function getMinDate(?Carbon $first, ?Carbon $second): ?Carbon

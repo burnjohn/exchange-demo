@@ -16,6 +16,12 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — Seed density changes only the `mt_rand` sequence after `getTradingPairs()`
+`StatisticsSeeder` draws trading pairs first and then consumes `mt_rand` per day in `makeRow()`. Slicing
+(`sliceRow()`, when `workshop.statistics_slices_per_day` > 1) draws extra numbers, so the demo numbers differ from
+the golden ones, while slices = 1 stays identical to the golden seed. Never add a random draw to the slices = 1 path;
+it would shift all 46 golden snapshots.
+
 ## What doesn't work
 
 ## Tool and library notes

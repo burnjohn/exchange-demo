@@ -35,6 +35,13 @@ UI-like columns tests one table. To pin the others, add such a column: see the `
 
 ## What doesn't work
 
+### 2026-12-03 — Since R1 the tests ran against the demo databases, not `workshop_test`
+`docker-compose.yml:19,22` passes `DB_DATABASE`/`CLICKHOUSE_DATABASE=workshop` to the backend container. A plain
+`<env>` in `phpunit.xml` does not override a real environment variable, and Laravel reads `$_SERVER` first, so
+Feature, Contract, Architecture and Golden truncated and reseeded the demo (the "demo" data was really the golden seed
+frozen at 2026-12-01). Fixed with `force="true"` plus `<server>` entries in `phpunit.xml`. To check, count
+`workshop.users` before and after `--testsuite=Feature`. Any new env var that compose sets and tests override needs both.
+
 ### 2026-12-02 — An empty column expression returns HTTP 500, not 422
 `PlatformStatisticsProfitHistory` maps `clicks` and `requests` to `''` (`Models/PlatformStatisticsProfitHistory.php:91`,
 `:107`). `Models/Builder.php` still emits them, producing `SELECT …,  as m_requests`, and ClickHouse fails with
@@ -52,6 +59,11 @@ metric, else `MetricNotAvailable` → 422 (`TableRoutingTest`).
 query and `AccessPolicy::strip` removes the unrequested ones for buyer/seller — do not drop either half.
 
 ## Tool and library notes
+
+### 2026-12-03 — The single-file mount of `docker-compose.yml` goes stale
+The backend mounts `./docker-compose.yml:/var/www/docker-compose.yml:ro` as a single file. When git or an editor
+replaces the host file (new inode), the container sees a deleted file (`ls` shows link count 0, reads fail), and
+`LayoutTest` fails with "service backend is missing". Fix: `docker compose up -d --force-recreate backend`.
 
 ### 2026-12-03 — Golden must run as its own suite
 The Golden suite shares ClickHouse with the other suites; running all suites in one PHPUnit process truncates data mid-run and

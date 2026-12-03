@@ -12,7 +12,8 @@ class WorkshopSetupCommand extends Command
      * @var string
      */
     protected $signature = 'workshop:setup
-                            {--fresh : Recreate MySQL and ClickHouse databases and seed them again}';
+                            {--fresh : Recreate MySQL and ClickHouse databases and seed them again}
+                            {--slices=6 : Statistics rows per trading pair and day in the demo data (1 = the golden seed)}';
 
     /**
      * @var string
@@ -27,6 +28,8 @@ class WorkshopSetupCommand extends Command
         $this->call('clickhouse:install', ['--fresh' => $fresh]);
 
         if ($fresh || ! $this->isSeeded()) {
+            // The golden tests seed with one slice a day; the demo gets denser data for the hourly and device views.
+            config(['workshop.statistics_slices_per_day' => (int) $this->option('slices')]);
             $this->call('db:seed', ['--force' => true]);
         } else {
             $this->components->info('Demo data already exists, run with --fresh to reseed.');
