@@ -7,7 +7,20 @@ Lasting architecture choices become ADRs, product behavior becomes PDRs (see
 
 Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <orchestrator | person>`
 
-## Current run
+## Current run (financial-report-redesign, phase B + S6)
+- 2026-12-03 SPEC-2026-12-02-financial-report-redesign: spec approved as is, with A1–A8 — by: person
+- 2026-12-03 SPEC-2026-12-02-financial-report-redesign: Financial overview, Profit by and ARPC move onto the new kit and the old components are deleted (new slice S6, AC-40–AC-44) — why: "legacy components are not needed" — by: person
+- 2026-12-03 SPEC-2026-12-02-financial-report-redesign: the Total row stays Σ over all deals whatever the loss-making toggle (RPT-04, AC-11) — by: person
+- 2026-12-03 SPEC-2026-12-02-financial-report-redesign: `week` is added to the OpenAPI `dateGroup` — by: person
+- 2026-12-03 SPEC-2026-12-02-financial-report-redesign: one name set = the spec's (`sspSpend`, `dspSpend`, `companySides`); the backend renames `sold`/`bought`/`sides`, the two by-company golden snapshots change key names only — why: the screens, fixtures and contract tests already use them; the old by-company page is removed — by: orchestrator
+- 2026-12-03 plan financial-report-redesign: big mode, lanes strictly in order L0→L4 in one checkout — why: fixed compose project name — by: orchestrator
+- 2026-12-03 plan financial-report-redesign: everything in one PR; a final whole-app gate (T31: every route × persona on the seed, verify --full) — why: all of it must reach main and work — by: person
+- 2026-12-03 plan financial-report-redesign: `verify.sh --full` runs once, at the end, inside `ship.sh` after the reviewer gate; until then only task checks and `--scope` checks — why: the full run takes ~15 min — by: person
+- 2026-12-03 plan financial-report-redesign: the both-sided persona comes from `/me` `company.sides`, not a new API persona — why: the API keeps three personas; a both-sided company acts as buyer or seller per request — by: orchestrator
+
+- 2026-12-03 plan financial-report-redesign: plan approved; run started on branch feat/financial-report-redesign-phase-b — by: person
+
+## Previous run (report-ui-storybook, shipped)
 - 2026-12-03 plan report-ui-storybook: big mode, lanes L0→L4 strictly in order, no worktrees — why: compose has a fixed project name, so a worktree's docker compose would take over the shared stack — by: orchestrator
 - 2026-12-03 plan report-ui-storybook: plan approved together with the request to start — why: the person asked to "write the plan and start implementing" — by: person
 - 2026-12-03 plan report-ui-storybook: browser checks and the OpenAPI contract test run in a test-only `ui-tests` compose service (Playwright image) — why: alpine cannot run Chromium, and LayoutTest forbids extra mounts on the frontend service — by: orchestrator

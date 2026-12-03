@@ -1,7 +1,8 @@
 ---
 id: SPEC-2026-12-02-financial-report-redesign
-status: draft
+status: approved
 date: 2026-12-02
+approved: 2026-12-03 (person; with A1–A8, slice S6 and the phase-B decisions below)
 requirements: [RPT-03, RPT-04, RPT-05, RPT-06, CMP-03, ACC-02, ACC-03, EXP-01, UI-01, UI-02, UI-03, UI-04, NFR-01, NFR-06]
 supersedes: none
 depends-on: SPEC-2026-12-02-report-ui-storybook (phase A); SPEC-2026-12-02-migration-to-target-architecture R4, R5, R6, R7 (phase B)
@@ -37,13 +38,16 @@ The both-sided screens and ACs (AC-8, AC-25) need a company on both sides in the
 - Goal: buyer, seller and both-sided cabinets that can never show exchange-only numbers.
 - Non-goal: changing any metric formula, aggregation or default filter (see *Numbers*).
 - Non-goal: dark theme, insights (UC-16), billing or invoices, sign-in (ACC-06), Vue 3.
-- Non-goal: other reports (Profit by, ARPC) beyond sharing the new shell and tokens.
+- Goal (S6, added 2026-12-03): Financial overview, Profit by and ARPC move onto the new kit with their data,
+  filters and exports unchanged, and the old report components are deleted.
+- Non-goal: a new information design for Financial overview, Profit by and ARPC: they keep today's columns,
+  filters and charts, only drawn with the kit.
 
 ## Delivery slices
 
 Each slice is shippable on its own, in this order: **S1** design foundation → **S2** exchange Totals →
-**S3** exchange By period → **S4** cabinets → **S5** company drill-down (UC-15). S5 can be dropped without
-touching the rest.
+**S3** exchange By period → **S4** cabinets → **S5** company drill-down (UC-15) → **S6** the other reports on
+the kit. S5 can be dropped without touching the rest. Phase B wires S2–S5 to real data (AC-37–AC-39) and adds S6.
 
 ## User stories
 
@@ -102,7 +106,9 @@ touching the rest.
   Δ SHALL read "New"; IF the current period is zero and the previous was not, THEN Δ SHALL read "Lost". _(observable: component tests: Lumen Apps, StreamNest TV on the seed)_
 - **AC-11.** The system SHALL show a Total row with Σ sold, Σ bought and the report's net profit, and "—" for
   Net (bought − sold), with the footnote that rows overlap. _(observable: contract test: Σ sold = total
-  seller payout, Σ bought = total buyer spend, same filters; UC-03)_
+  seller payout, Σ bought = total buyer spend, same filters; UC-03)_ The Total is Σ over all deals and does
+  not follow the loss-making toggle; with loss-making hidden the footnote also says the hidden companies are
+  included (person, 2026-12-03, RPT-04).
 - **AC-12.** The system SHALL fit the company table without horizontal scrolling at 1280 px and wider; WHERE
   the viewport is narrower than table plus panel, the panel SHALL move below the table; WHERE the viewport
   is a phone, the table SHALL scroll inside its own box. _(observable: screenshot test at 1440, 1280, 1100,
@@ -148,6 +154,17 @@ touching the rest.
   12-month chart and a month table, and links to My sales and My purchases. _(observable: e2e as BrightBid)_
 - **AC-26.** The header of every cabinet SHALL show the persona and the company (UI-04). _(observable: e2e)_
 
+### Phase B wiring (S2–S5 on real data)
+
+- **AC-37.** The app SHALL route the screens by persona: the exchange gets Report by company (Totals and By
+  period); a buyer gets My purchases, a seller My sales, a company with both accounts My numbers; the old
+  by-company page is gone. _(observable: e2e per persona with the persona switcher)_
+- **AC-38.** The screens SHALL get their data from `/api/v1` through one data layer (one transport, one actor
+  source); fixtures stay for Storybook only, and the screenshot baselines of phase A stay unchanged except
+  where real-data fields close a listed contract gap. _(observable: boundary test; `ui-tests screens`)_
+- **AC-39.** WHEN the By period grid is shown, the loss-making toggle and the manager filter SHALL apply to it
+  as they do to Totals. _(observable: e2e on the seed)_
+
 ### S5. Company drill-down (UC-15)
 
 - **AC-27.** WHEN the user clicks a company row, the system SHALL also expand it into one child row per
@@ -177,6 +194,20 @@ touching the rest.
 - **AC-36.** WHERE the user prefers reduced motion, the system SHALL not animate. _(observable: component
   test with the media query)_
 
+### S6. Financial overview, Profit by and ARPC on the kit
+
+- **AC-40.** The three reports SHALL render through the kit (header, filter bar, select and segmented controls,
+  report states, a kit data table and kit charts) with tokens only. _(observable: kit tests over all of `src`)_
+- **AC-41.** For the same URL the three reports SHALL send the same request bodies as before S6 and show the
+  same columns, totals and pie "Other" slice. _(observable: request snapshot per config; golden snapshots
+  unchanged; shareChart tests)_
+- **AC-42.** Every report parameter of the three reports SHALL stay in the URL and a URL from before S6 SHALL
+  open the same report. _(observable: urlState round-trip tests on old URLs)_
+- **AC-43.** Exports of the three reports SHALL stay byte-identical. _(observable: export golden snapshots)_
+- **AC-44.** The old report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`,
+  `ReportStates`, `ExportButton`) and every widget, stylesheet and dependency only they used SHALL be deleted.
+  _(observable: a test that fails if any of them is imported or present)_
+
 ## Numbers
 
 **No formula, aggregation or default filter changes.** Every number on the screens is an existing metric
@@ -195,8 +226,10 @@ touching the rest.
 | Impressions, average CPM paid / earned | `impressions`, `ecpmDsp` / `ecpmSsp`, from sums | existing |
 | Per endpoint, per counterpart | same metrics grouped by endpoint id / counterpart company id | new grouping |
 
-- Existing golden snapshots: **none change**. Each new report field gets a new golden snapshot on the frozen
-  seed.
+- Existing golden snapshots: **none change in values**. The two by-company snapshots (`by-company-year.json`,
+  `export-by-company-csv.csv`) change key names only, to the one name set of *Contracts*: `sold` → `sspSpend`,
+  `bought` → `dspSpend`, `sides` → `companySides` (decided 2026-12-03). Each new report field gets a new golden
+  snapshot on the frozen seed.
 - The loss-making toggle keeps today's default (loss-making hidden) until a PDR decides RPT-04; the canvas
   shows it on only to demonstrate the Loss state.
 
@@ -244,13 +277,14 @@ Storybook fixtures follow.
 | Exchange 12-month chart | `by-company` | `dateMonth` | `dspSpend`, `sspSpend`, `profit`, `netProfit` | last 12 full months |
 | Company table | `by-company` | `companyId`, `companyName`, `companySides` | `sspSpend`, `dspSpend`, `netProfit` | `comparison`; loss-making filter as today |
 | Row sparklines | `by-company` | `companyId`, `dateMonth` | `netProfit` | last 12 full months |
-| By period grid | `by-company` | `companyId`, `companyName`, `companySides` | one of `netProfit`, `dspSpend`, `sspSpend`, `netBoughtSold` | `dateGroup` month/week/day, at most 13 periods |
+| By period grid | `by-company` | `companyId`, `companyName`, `companySides` | one of `netProfit`, `dspSpend`, `sspSpend`, `netBoughtSold` | `dateGroup` month/week/day (`week` added to the OpenAPI `dateGroup` enum, 2026-12-03), at most 13 periods; loss-making and manager filters as the company table |
 | Panel: accounts | `GET /companies/links` | | | existing |
 | Panel: profit split, monthly, month table | `by-company` | `companyId`, `side`, `dateMonth` | `sspSpend`, `dspSpend`, `netProfit` | filter `companyId` |
 | Drill-down: endpoints | `by-company` | `companyId`, `endpointId`, `endpointSide`, `endpointRegion`, `endpointProtocol` | as the company table | filter `companyId`, `comparison` |
 | Drill-down: counterparts | `by-company` | `counterpartCompanyId`, `counterpartCompanyName`, `side` | `dspSpend` or `sspSpend` | filter `companyId`, ordered by volume, top 5; "Other" = side total − top 5 |
 | Cabinets (buyer, seller, both) | `by-company`, run as the actor | none, then `dateMonth` | own side: `dspSpend`, `impressions`, `ecpmDsp` or `sspSpend`, `impressions`, `ecpmSsp` | `comparison`; company from the actor (ACC-02); first active month from the monthly series |
 
+- **One name set:** the names in this table are final; the backend `by-company` renames `sold`/`bought`/`sides`.
 - `netProfitDeduction` (= `profit` − `netProfit`) and `netBoughtSold` (= `dspSpend` − `sspSpend`) are registry
   entries composed of existing metrics, not new formulas.
 - For buyer and seller, `by-company` allows only the own-side metrics above; any other metric, dimension or
@@ -277,4 +311,6 @@ Each is built as stated; a slice that depends on one waits if SmartyAds answers 
 
 ## Open questions
 
-None blocking: all business questions are assumptions A1–A8 above, owned by SmartyAds.
+None blocking: all business questions are assumptions A1–A8 above, owned by SmartyAds. Decided by the person on
+2026-12-03: A1–A8 approved as written; the other reports move to the kit (S6); the Total ignores the
+loss-making toggle (AC-11); `week` is added to the API.

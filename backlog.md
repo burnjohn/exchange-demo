@@ -16,6 +16,45 @@ Format:
 
 ## Open
 
+## docs/plans/2026-12-02-financial-report-redesign.md
+### L0 contract
+- [ ] T1 OpenAPI: `week` in dateGroup; `by-company` report documented — AC-31, AC-16 — check: docker compose exec -T backend php artisan test --compact --filter=ReportRequestValidationTest
+- [ ] T2 OpenAPI `Me.company.sides` — AC-26, AC-37 — check: --filter=OpenApiResponseTest
+- [ ] T3 contract.js: final names, week, filters, both-sided netBoughtSold, view-model gaps — AC-8, AC-14, AC-22, AC-25 — check: docker compose run --rm ui-tests contract
+- [ ] T4 fixtures + generator (generate.mjs:220) follow T1–T3 — AC-38 — check: scripts/verify.sh --scope frontend
+### L1 backend
+- [ ] T5 registry: netProfitDeduction, netBoughtSold — AC-5, AC-25 — check: --filter=MetricRegistryTest
+- [ ] T6 ByCompany definition + rename + golden keys — AC-8, AC-16, AC-31 — check: --filter=ByCompany
+- [ ] T7 totals, month/week/day, sparklines, comparison — AC-4, AC-6, AC-8, AC-16 — check: --filter=ByCompanyTime
+- [ ] T8 filters (loss-making, manager, company, side); Total ignores loss-making — AC-5, AC-11, AC-39 — check: --filter=ByCompanyReconciliation
+- [ ] T9 side split, endpoints, counterparts — AC-14, AC-27, AC-28, AC-30 — check: --filter=ByCompanyDrillDown
+- [ ] T10 cabinets: actor scope, allow-lists, 422, both-sided netBoughtSold, /me sides — AC-20, AC-21, AC-25, AC-31 — check: --filter=ByCompanyCabinetAccess
+- [ ] T11 by-company exports per persona — AC-33 — check: --filter=ExportMatchesScreen
+- [ ] T12 contract tests of new responses; backend scope green — AC-31 — check: scripts/verify.sh --scope backend
+### L2 frontend wiring
+- [ ] T13 one data layer (httpTransport + actor from /me) — AC-38, AC-3 — check: docker compose exec -T frontend npx vitest run tests src/api src/access
+- [ ] T14 app shell, routes per persona, forbidden, old by-company page removed — AC-26, AC-32, AC-37 — check: npx vitest run tests/router.test.js
+- [ ] T15 URL state for the screens — AC-13 — check: npx vitest run tests/urlState.test.js
+- [ ] T16 By period filters, week, Both reads netBoughtSold, view-model gaps — AC-16, AC-22, AC-25, AC-39 — check: npx vitest run src/stores
+- [ ] T17 exports from the screens — AC-33 — check: npx vitest run src/stores
+- [ ] T18 Storybook on the same provider; stories + screenshots green — AC-34–AC-36, AC-38 — check: scripts/verify.sh --scope frontend
+### L3 e2e on the seed
+- [ ] T19 ui-tests e2e mode in verify.sh --full — AC-37 — check: docker compose run --rm ui-tests e2e
+- [ ] T20 e2e exchange Totals — AC-4, AC-6, AC-8, AC-11, AC-13, AC-14, AC-27
+- [ ] T21 e2e exchange By period — AC-16, AC-18, AC-39
+- [ ] T22 e2e cabinets + access + exports — AC-20–AC-22, AC-25, AC-26, AC-31–AC-33
+- [ ] T23 e2e keyboard + axe — AC-34, AC-35 — check: docker compose run --rm ui-tests e2e
+### L4 S6 other reports on the kit
+- [ ] T24 request snapshots of the 3 configs, taken first — AC-41, AC-42
+- [ ] T25 design note docs/design/other-reports-on-kit.md (person reviews) — AC-40
+- [ ] T26 kit DataTable, TrendChart, ShareChart + stories — AC-40, AC-34–AC-36
+- [ ] T27 generic ReportScreen; 3 reports moved — AC-40–AC-42, AC-3
+- [ ] T28 delete old components, widgets, styles, deps; widen kit tests — AC-44, AC-40
+- [ ] T29 stories, baselines, e2e smoke, export goldens unchanged — AC-40, AC-43, AC-12
+- [ ] T30 docs: frontend/AGENTS.md, docs/README.md
+- [ ] T31 whole-app check: every route × persona on the seed, exports, e2e all-routes — AC-37, AC-40 — check: docker compose run --rm ui-tests e2e
+- [ ] Final: reviewer gate, then scripts/ship.sh --plan docs/plans/2026-12-02-financial-report-redesign.md (the one verify --full)
+
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0
@@ -24,16 +63,16 @@ Format:
 - [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope frontend — VERIFY OK scope=frontend full=0
 
 ## Follow-ups
-- [ ] Redesign phase B (screens replace the old pages on real data): see docs/handoff/2026-12-03-redesign-phase-b.md
-- [ ] Phase B: one data layer — the redesign screens use api/reportClient.js + access/actor.js, the SPA uses api/client.js + access/store.js (R6); merge them when connecting the screens
-- [ ] Review #10: `src/mocks/generate.mjs:220` must call `exchangeCompaniesRequest(range, { showLossMaking: true })`, or regenerating fixtures breaks every Totals story (404)
+- [ ] Redesign phase B (screens replace the old pages on real data): planned in docs/plans/2026-12-02-financial-report-redesign.md
+- [ ] (plan T13) Phase B: one data layer — the redesign screens use api/reportClient.js + access/actor.js, the SPA uses api/client.js + access/store.js (R6); merge them when connecting the screens
+- [ ] (plan T4) Review #10: `src/mocks/generate.mjs:220` must call `exchangeCompaniesRequest(range, { showLossMaking: true })`, or regenerating fixtures breaks every Totals story (404)
 - [ ] Review #12: `verify.sh:123` counts layout checks as screenshots ("132" = 108 screenshots + 24 layout checks)
-- [ ] Product (RPT-04): should the Total row follow the loss-making filter? Today: "Total, 21 companies" with Σ from all deals. If yes: a filtered totals fixture (catalog, L0)
-- [ ] By period ignores showLossMaking and managerId (`byPeriodCompaniesRequest`, `byPeriodTotalsRequest` send no filters); the checkbox reloads but changes nothing
+- [x] Product (RPT-04), decided 2026-12-03: Total stays Σ over all deals (spec AC-11): should the Total row follow the loss-making filter? Today: "Total, 21 companies" with Σ from all deals. If yes: a filtered totals fixture (catalog, L0)
+- [ ] (plan T16) By period ignores showLossMaking and managerId (`byPeriodCompaniesRequest`, `byPeriodTotalsRequest` send no filters); the checkbox reloads but changes nothing
 - [ ] Kit: cabinet month table says "New" for the first month where the canvas says "First month"; forbidden state header and page widths do not line up (x 124 vs 48 at 1440); MirroredBarChart has no "Show as table" (canvas Both has none either)
-- [ ] View models: `MonthPoint.net` (panel month table Net column) and `EndpointRow.sparkline` are missing; add with R4 report definitions
-- [ ] R4: allow `netBoughtSold` for a both-sided actor (A2), then drop the sold − bought subtraction in `src/stores` (Both cabinet)
+- [ ] (plan T3, T16) View models: `MonthPoint.net` (panel month table Net column) and `EndpointRow.sparkline` are missing; add with R4 report definitions
+- [ ] (plan T10, T16) R4: allow `netBoughtSold` for a both-sided actor (A2), then drop the sold − bought subtraction in `src/stores` (Both cabinet)
 - [ ] Redesign spec / canvas: margin Δ and Apex impressions/CPM Δ on the canvas contradict its own monthly numbers; fixtures follow the months
-- [ ] L0 gaps: `dataStartsLabel` has no source report; panel `accounts` text waits for R7 company links
+- [ ] (plan T3) L0 gaps: `dataStartsLabel` has no source report; panel `accounts` text waits for R7 company links
 - [ ] `.claude/skills/vue2-best-practices/SKILL.md:206` still describes the pie "other" bug fixed in 98a94cb; update the row at the next skill cleanup (a person edits skills)
-- [ ] `lineChartData` sorts `tableItems` in place in both report views (resources/js/INSIGHTS.md); fix with a copy when the views are next touched
+- [ ] (plan L4) `lineChartData` sorts `tableItems` in place in both report views (resources/js/INSIGHTS.md); fix with a copy when the views are next touched
