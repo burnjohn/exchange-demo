@@ -65,9 +65,22 @@ final class GoldenCases
             'metrics' => ['sspSpend', 'dspSpend', 'netProfit'],
         ];
 
+        $sep = ['dateFrom' => '2026-09-01', 'dateTo' => '2026-11-30', 'dateFromComparison' => '2026-06-01', 'dateToComparison' => '2026-08-31', 'comparison' => true];
+        $year = ['dateFrom' => '2025-12-01', 'dateTo' => '2026-11-30'];
+
         return [
             'by-company-year' => ['report' => 'by-company', 'payload' => $payload],
             'export-by-company-csv' => ['report' => 'by-company', 'payload' => $payload, 'export' => true],
+            // New with the redesign (phase B): the Total with its comparison, 12 months, weeks.
+            'by-company-totals-comparison' => ['report' => 'by-company', 'payload' => [
+                ...$sep, 'dimensions' => [], 'metrics' => ['dspSpend', 'sspSpend', 'profit', 'margin', 'netProfitDeduction', 'netProfit', 'netBoughtSold'],
+            ]],
+            'by-company-months' => ['report' => 'by-company', 'payload' => [
+                ...$year, 'dimensions' => ['dateMonth'], 'dateGroup' => 'month', 'metrics' => ['dspSpend', 'sspSpend', 'profit', 'netProfitDeduction', 'netProfit'],
+            ]],
+            'by-company-weeks' => ['report' => 'by-company', 'payload' => [
+                ...$sep, 'dimensions' => ['dateWeek'], 'dateGroup' => 'week', 'metrics' => ['netProfit'],
+            ]],
         ];
     }
 
