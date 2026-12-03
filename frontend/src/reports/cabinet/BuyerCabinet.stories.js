@@ -29,6 +29,7 @@ export const MyPurchases = {
 
 export const ShowAsTable = {
     name: 'Show as table and month readout · AC-24',
+    tags: ['layout'],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await waitFor(() => expect(canvasElement).toHaveTextContent('$231,400'), { timeout: 4000 });
@@ -44,6 +45,7 @@ export const ShowAsTable = {
 // A both-sided company opens its own purchases from My numbers: the store runs them as buyer (review R1 #1).
 export const BothOpensMyPurchases = {
     name: 'Both opens My purchases, BrightBid',
+    tags: ['layout'],
     parameters: { persona: 'both-brightbid' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);

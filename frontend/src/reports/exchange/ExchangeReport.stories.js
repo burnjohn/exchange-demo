@@ -1,7 +1,8 @@
 // Exchange financial report by company: Totals (canvas Main) and By period (canvas Period). Data comes from the
 // data layer the Storybook decorator provides (persona toolbar or `parameters.persona`, `parameters.scenario`);
 // args are only the first UI state a URL will carry (mode, selected company, By period query). Stories tagged
-// `screen` only assert (their screenshots must not depend on a play's clicks); interaction stories are untagged.
+// `screen` only assert (their screenshots must not depend on a play's clicks); interaction stories are tagged
+// `layout`: no screenshot, but the page-scroll check runs at 3 widths once their play has finished (spec AC-5).
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 import ExchangeReport from './ExchangeReport.vue';
 
@@ -48,6 +49,7 @@ export const Totals = {
 
 export const MonthReadout = {
     name: 'Month readout on hover and focus · AC-7',
+    tags: ['layout'],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await ready(canvasElement, '$268.4K');
@@ -62,6 +64,7 @@ export const MonthReadout = {
 
 export const SelectRow = {
     name: 'Select a row: side panel with counterparts · AC-14, AC-30',
+    tags: ['layout'],
     play: async ({ canvasElement }) => {
         await ready(canvasElement, '$268.4K');
         await expect(within(canvasElement).queryByRole('complementary')).toBeNull();
@@ -75,6 +78,7 @@ export const SelectRow = {
 
 export const ExpandRow = {
     name: 'Expand and collapse endpoint rows · AC-27, AC-29',
+    tags: ['layout'],
     play: async ({ canvasElement }) => {
         await ready(canvasElement, '$268.4K');
         const bright = rowButton(canvasElement, 'BrightBid');
@@ -178,6 +182,7 @@ export const ByPeriodNet = {
 
 export const SwitchMetric = {
     name: 'Switch metric and layout: grid values change, Totals ↔ By period · AC-16',
+    tags: ['layout'],
     args: { mode: 'by-period' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -212,6 +217,7 @@ export const TooManyColumns = {
 
 export const TooManySwitchToMonth = {
     name: 'By period: Switch to Month brings the grid back · AC-18',
+    tags: ['layout'],
     args: { mode: 'by-period', query: { period: 'sep-nov-2026', groupBy: 'day' } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);

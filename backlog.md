@@ -95,7 +95,7 @@ Format:
 - [x] F2 "Show loss-making" defaults to false (redesign: hidden until RPT-04 PDR; src/stores/exchange.js:22); stories that demonstrate Loss set it on explicitly; screenshots updated — check: scripts/verify.sh --scope frontend
 - [x] F3 company panel follows the Totals filters (period), and endpoint loads drop stale responses (request token / latest-wins) (ExchangeTotals.vue:113, useExchangeTotals.js:20) + test — check: docker compose exec -T frontend npx vitest run src/stores
 - [x] F4 forbidden-state stories for By period as buyer and as seller (AC-14) — check: docker compose run --rm ui-tests stories
-- [ ] F5 no-horizontal-scroll check for the 7 untagged screen interaction stories (separate tag, e.g. `layout`, checked at 3 widths without baselines) (AC-5) — check: docker compose run --rm ui-tests screens
+- [x] F5 no-horizontal-scroll check for the 7 untagged screen interaction stories (separate tag, e.g. `layout`, checked at 3 widths without baselines) (AC-5) — check: docker compose run --rm ui-tests screens
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0

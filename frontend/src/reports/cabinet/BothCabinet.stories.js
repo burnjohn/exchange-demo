@@ -28,6 +28,7 @@ export const MyNumbers = {
 
 export const MonthReadout = {
     name: 'Month readout on focus · AC-25',
+    tags: ['layout'],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await waitFor(() => expect(canvasElement).toHaveTextContent('−$167,200'), { timeout: 4000 });
