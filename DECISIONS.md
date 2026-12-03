@@ -37,6 +37,10 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 L3b (implementer): chart months are HTML flex buttons, not SVG rects — why: real controls for AC-35; "SVG" in the plan meant "no network chart library" — by: orchestrator (accepted)
 - 2026-12-03 L3b (implementer): canvas deviations for AA — missing side in secondary ink (canvas #8A90A2 fails AA), visible grey-zero legend swatch, shading via color-mix() on tokens — by: orchestrator (accepted; design review in the PR)
 
+- 2026-12-03 L4 (implementer): KPI tiles stack on a phone (Both at 390 px overflowed); a new seller's tiles show no "New" pill, as canvas Seller — by: orchestrator (accepted)
+- 2026-12-03 L4 (implementer): interaction stories (select, expand, readout, metric switch) are not screenshotted; screen baselines are the default and state stories (34 × 3 widths) — why: interaction end states are asserted in play functions — by: orchestrator (accepted)
+- 2026-12-03 run: the first L4 agent stopped on the account usage limit mid-T27; a fresh agent reviewed and finished its uncommitted work — by: orchestrator
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
