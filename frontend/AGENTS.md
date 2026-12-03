@@ -41,6 +41,8 @@ Skills: `vue2-best-practices`, `frontend-architecture`; `security` when you touc
 - **Story naming.** A story that demonstrates a redesign acceptance criterion ends its name with ` · AC-n`
   (several: ` · AC-8, AC-12`); `tests/traceability.test.js` matches ids on a word boundary (`AC-1` ≠ `AC-10`).
   Screen stories carry `tags: ['screen']` (the screenshot test picks them up) and `layout: 'fullscreen'`.
+  Interaction screen stories (a play that clicks or focuses) carry `tags: ['layout']` instead: page-scroll check at
+  1440/1280/390 after the play, no screenshot. Every story under `src/reports` has one of the two tags.
 - **Stories must pass the runner.** Every story renders and its play function passes, has no serious or
   critical axe violation, requests nothing outside Storybook, and runs no animation or transition under
   `prefers-reduced-motion: reduce`.

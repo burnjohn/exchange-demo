@@ -41,6 +41,9 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 L4 (implementer): interaction stories (select, expand, readout, metric switch) are not screenshotted; screen baselines are the default and state stories (34 × 3 widths) — why: interaction end states are asserted in play functions — by: orchestrator (accepted)
 - 2026-12-03 run: the first L4 agent stopped on the account usage limit mid-T27; a fresh agent reviewed and finished its uncommitted work — by: orchestrator
 
+- 2026-12-03 review R1 fixes (implementer): "Clear filters" resets loss-making to hidden; Loss stories open with `args.query: {showLossMaking: true}`; panel reloads on period change only; stale endpoint answers dropped by a reload generation; `layout` stories checked after their play — by: orchestrator (accepted)
+- 2026-12-03 run: with loss-making hidden, the Total row keeps Σ from all deals (unfiltered totals) while the table lists 21 companies — why: footnote says Total is computed once from all deals; whether Total follows the filter is a product question (RPT-04) — by: orchestrator (open for the person)
+
 ## Previous run (pie-chart-other-slice, shipped)
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: "Other" is hidden when there are 20 rows or fewer — why: slices still add up to the total, a 0 slice is noise — by: person
 - 2026-12-02 SPEC-2026-12-02-pie-chart-other-slice: add Vitest as the first frontend test runner — why: the implementer writes tests with the code; there was no runner — by: person
