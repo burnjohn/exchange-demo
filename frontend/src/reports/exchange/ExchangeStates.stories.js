@@ -64,13 +64,27 @@ export const ByPeriodError = {
 };
 
 export const ForbiddenBuyer = {
-    name: 'Forbidden: exchange report opened as Buyer · Apex Demand · AC-32',
+    name: 'Totals: forbidden, opened as Buyer · Apex Demand · AC-32',
     parameters: { persona: 'buyer-apex' },
     play: messagePlay('This report is not available for Buyer · Apex Demand.', { role: 'link', name: 'Go to My purchases' }),
 };
 
 export const ForbiddenSeller = {
-    name: 'Forbidden: exchange report opened as Seller · StreamNest TV · AC-32',
+    name: 'Totals: forbidden, opened as Seller · StreamNest TV · AC-32',
+    parameters: { persona: 'seller-streamnest' },
+    play: messagePlay('This report is not available for Seller · StreamNest TV.', { role: 'link', name: 'Go to My sales' }),
+};
+
+export const ByPeriodForbiddenBuyer = {
+    name: 'By period: forbidden, opened as Buyer · Apex Demand · AC-32',
+    args: { mode: 'by-period' },
+    parameters: { persona: 'buyer-apex' },
+    play: messagePlay('This report is not available for Buyer · Apex Demand.', { role: 'link', name: 'Go to My purchases' }),
+};
+
+export const ByPeriodForbiddenSeller = {
+    name: 'By period: forbidden, opened as Seller · StreamNest TV · AC-32',
+    args: { mode: 'by-period' },
     parameters: { persona: 'seller-streamnest' },
     play: messagePlay('This report is not available for Seller · StreamNest TV.', { role: 'link', name: 'Go to My sales' }),
 };
