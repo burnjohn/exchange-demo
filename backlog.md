@@ -18,9 +18,10 @@ Format:
 
 ## docs/plans/2026-12-03-traffic-charts-v2.md
 ### L0 contract
-- [ ] T1 OpenAPI: POST /reports/traffic, /reference/device-types, api-contract.md — AC-18, AC-26, AC-27 — check: docker compose exec -T backend php artisan test --compact --filter=ReportRequestValidation
-- [ ] T2 contract.js: report name, per-persona request fields, device-types — AC-23, AC-26 — check: docker compose exec -T ui npx vitest run tests/contract/names.contract.test.js
-- [ ] T3 traffic fixtures + catalog + invariants — AC-8, AC-16, AC-17, AC-24, AC-27 — check: docker compose exec -T ui npx vitest run tests/fixtures/traffic.test.js && docker compose run --rm ui-tests contract
+- [x] T1 OpenAPI: POST /reports/traffic, /reference/device-types, api-contract.md — AC-18, AC-26, AC-27 — check: docker compose exec -T backend php artisan test --compact --filter=ReportRequestValidation — VERIFY OK scope=backend full=0
+- [x] T2 contract.js: report name, per-persona request fields, device-types — AC-23, AC-26 — check: docker compose exec -T ui npx vitest run tests/contract/names.contract.test.js — vitest 830 passed, ui-tests contract 106 passed
+- [x] T3 traffic fixtures + catalog + invariants — AC-8, AC-16, AC-17, AC-24, AC-27 — check: docker compose exec -T ui npx vitest run tests/fixtures/traffic.test.js && docker compose run --rm ui-tests contract — 85 fixtures vs openapi OK; stories 133 passed with --maxWorkers=1, screens 176 passed, trace OK (verify.sh --scope ui itself fails only on story timeouts under machine load ~40; see report)
+- Hand-off 2026-12-03: L0 lane done (T1–T3). Contract notes for L1–L3: `response.side` is the funnel's side (`exchange` only for the whole exchange or a manager; the company's side when the exchange sends companyId+side); heatmap `values` are SUMS and `daysPerWeekday` is Monday-first; `other` is a top-level nullable `{count,value,previous}`; `concentration` has `months`, `top5BuyersMonth`, `top5Buyers`; a one-sided buyer/seller sends no `side`; traffic requests are written in `ui/src/mocks/traffic.mjs` (stores must build the same); `traffic-partial.1` is Dec 1–3, `.2` Dec 1–2 (stories' clock is 2026-12-02); `reference-device-types` is `{report:'reference/device-types'}`.
 ### L1 database
 - [ ] T4 demo slices: impressions ≤ wins ≤ bids — AC-29 — check: docker compose exec -T backend php artisan test --compact --filter=SeedCasesTest
 - [ ] T5 demo slices: 2–5 countries per seller, more than 8 overall — AC-29 — check: --filter=SeedCasesTest

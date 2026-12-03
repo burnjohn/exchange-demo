@@ -88,3 +88,18 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-02 L1 (implementer): ties at the top-20 limit broken by name (localeCompare) — why: identical chart for any input order — by: orchestrator (accepted)
 - 2026-12-02 L1 (implementer): missing or non-numeric measure counts as 0 — why: a bad value must not make the sum NaN — by: orchestrator (accepted)
 - 2026-12-02 run: check-owned-paths now measures from the plan's base: commit, base moved to 10fbccf — why: comparing with main flagged the whole branch — by: orchestrator
+
+## Current run (traffic-charts-v2)
+- 2026-12-03 plan traffic-charts-v2: plan approved; run in its own worktree `worktrees/traffic-charts-v2` on `feat/traffic-charts-v2` with its own compose project `exchange-traffic-v2` (app :23080) — why: keep the main stack on :8080 free — by: person
+- 2026-12-03 L0 T1: `Traffic.side` is the funnel's side: `exchange` only for the whole exchange or a manager; with `companyId`+`side` it is that company's side (a seller company gets 4 steps, no `wins`) — by: orchestrator (L0)
+- 2026-12-03 L0 T1: `other` is a required, nullable top-level `{count, value, previous}`, null at ≤ 8 countries; devices have no Other; `partial` = `{from, to, days}` or null; `previousPeriod` = `{from, to, hasData}` — by: orchestrator (L0)
+- 2026-12-03 L0 T1: added `concentration.top5BuyersMonth` (the label of "the last full month"); margin and top-5 shares are percent numbers — by: orchestrator (L0)
+- 2026-12-03 L0 T1: counts and money are JSON numbers; the heatmap holds sums, the client divides by `daysPerWeekday` (Monday first) — by: orchestrator (L0)
+- 2026-12-03 L0 T1: only a both-sided company sends `side`; the exchange sends `companyId` and `side` together (stated in OpenAPI text, enforced by the mock with 422) — why: YAML cannot express the pairing — by: orchestrator (L0)
+- 2026-12-03 L0 T1: `/reports/traffic` answers 200/401/422 only, no 403; `traffic` is not in the `ReportName` enum — by: orchestrator (L0)
+- 2026-12-03 L0 T3: fixture requests are written in `ui/src/mocks/traffic.mjs`; L3 stores must build the same requests or the mock returns 404 — by: orchestrator (L0)
+- 2026-12-03 L0 T3: previous period = previous whole months (Jun 1–Aug 31 for Sep–Nov); only partial months are cut to the same days — why: same as existing fixtures — by: orchestrator (L0)
+- 2026-12-03 L0 T3: `traffic-partial.2` (Dec 1–2) added next to `.1` (Dec 1–3) — why: the stories' clock is 2026-12-02 — by: orchestrator (L0)
+- 2026-12-03 L0 T3: where the canvas contradicts the repo's series, fixtures follow the series: Apex net profit $52.9K (not $62.8K), 8 buyer countries + Other (3), monthly margin from `exchange-months` (28.58 % Nov) — why: AC-21 reconciliation; listed in `ui/src/mocks/README.md` — by: orchestrator (L0)
+- 2026-12-03 L0 T3: `traffic-loss-hour` = NorthPeak News as seller, Sep–Nov, Sun 05:00 −$1,560; `traffic-empty` = Kiwi Local (114) as seller; `traffic-many-countries` = Jun–Nov, Other of 23 — by: orchestrator (L0)
+- 2026-12-03 L0 T3: `reference-device-types` fixture is `{report: 'reference/device-types', request: {}, response: [{code, name}]}`; mock `empty`/`no-data` scenarios zero every count and keep the concentration card — by: orchestrator (L0)

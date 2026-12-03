@@ -57,6 +57,24 @@ describe('contract.js names', () => {
         expect(Object.values(C.CHANGE_KINDS).sort()).toEqual([...C.CHANGE_KIND_ORDER].sort());
         expect(C.CHANGES_COMPARE_PREVIOUS).toBe('previous');
     });
+
+    it('Traffic (AC-23, AC-26): the report name, the request fields per persona, the funnel steps, device-types', () => {
+        expect(C.REPORTS.TRAFFIC).toBe('traffic');
+        expect(C.REFERENCES.DEVICE_TYPES).toBe('device-types');
+        expect(C.trafficFieldsFor('exchange')).toEqual(['period', 'measure', 'companyId', 'side', 'managerId']);
+        for (const persona of ['buyer', 'seller']) {
+            // The company comes from the actor: no companyId, side or managerId, except `side` of a both-sided company.
+            expect(C.trafficFieldsFor(persona, [persona])).toEqual(['period', 'measure']);
+            expect(C.trafficFieldsFor(persona, ['buyer', 'seller'])).toEqual(['period', 'measure', 'side']);
+            for (const forbidden of ['companyId', 'managerId']) {
+                expect(C.trafficFieldsFor(persona, ['buyer', 'seller'])).not.toContain(forbidden);
+            }
+        }
+        expect(C.FUNNEL_STEPS.seller).not.toContain('wins');
+        expect(C.FUNNEL_STEPS.buyer).toContain('wins');
+        expect(C.FUNNEL_STEPS.exchange).toEqual(['requests', 'bids', 'wins', 'impressions', 'clicks']);
+        expect(C.TRAFFIC_COUNTRY_ROWS).toBe(8);
+    });
 });
 
 describe.skipIf(!present && !required)('contract.js against openapi.yaml', () => {
@@ -107,5 +125,28 @@ describe.skipIf(!present && !required)('contract.js against openapi.yaml', () =>
             'bought', 'boughtPrevious', 'companyId', 'firstDealOn', 'kind', 'lastDealOn', 'name', 'netProfit', 'netProfitPrevious',
             'sides', 'sold', 'soldPrevious',
         ]);
+    });
+
+    it('traffic: its own concrete path before /reports/{name}, request fields per persona, steps and device-types', () => {
+        const paths = Object.keys(doc.paths);
+        expect(paths.indexOf('/reports/traffic')).toBeGreaterThanOrEqual(0);
+        expect(paths.indexOf('/reports/traffic')).toBeLessThan(paths.indexOf('/reports/{name}'));
+        expect(Object.keys(doc.paths['/reports/traffic'].post.responses).sort()).toEqual(['200', '401', '422']);
+        const request = schemas.TrafficRequest;
+        expect(request.additionalProperties).toBe(false);
+        expect(Object.keys(request.properties).sort()).toEqual([...C.trafficFieldsFor('exchange')].sort());
+        for (const persona of ['buyer', 'seller']) {
+            for (const field of C.trafficFieldsFor(persona, ['buyer', 'seller'])) expect(request.properties).toHaveProperty(field);
+        }
+        expect(request.properties.measure.enum).toEqual(Object.values(C.TRAFFIC_MEASURES));
+        expect(request.properties.side.enum).toEqual(['buyer', 'seller']);
+        expect(schemas.Traffic.properties.side.enum.slice().sort()).toEqual(Object.values(C.TRAFFIC_SIDES).sort());
+        expect(schemas.TrafficFunnelStep.properties.step.enum).toEqual(C.FUNNEL_STEPS.exchange);
+        expect(schemas.Traffic.required).not.toContain('concentration');
+        expect(Object.keys(schemas.Traffic.properties).sort()).toEqual([
+            'concentration', 'countries', 'devices', 'funnel', 'heatmap', 'other', 'partial', 'period', 'previousPeriod', 'previousTotal',
+            'side', 'total',
+        ]);
+        expect(doc.paths['/reference/{name}'].get.parameters[0].schema.enum).toEqual(expect.arrayContaining(Object.values(C.REFERENCES)));
     });
 });

@@ -39,6 +39,21 @@ export const FIXTURE_CASES = Object.freeze([
     { id: 'both-brightbid-sold', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'sold side totals + months (run as seller)' },
     { id: 'both-brightbid-net', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'sold − bought (netBoughtSold): totals with comparison + 12 months (run as buyer or seller)' },
     { id: 'both-brightbid-bought', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'bought side totals + months (run as buyer)' },
+    // Traffic charts (spec 2026-12-03-traffic-charts-v2): `POST /reports/traffic`, every persona.
+    // Cases with two requests are `<id>.1.json` (measure money) and `<id>.2.json` (measure impressions).
+    { id: 'traffic-exchange', actor: EXCHANGE, purpose: 'whole exchange, Sep–Nov 2026: five steps, $268.4K net profit, 547M impressions, concentration (12 months)' },
+    { id: 'traffic-exchange-company', actor: EXCHANGE, purpose: 'Apex Demand as a buyer (companyId + side): its net profit, buyer funnel, concentration stays exchange-wide' },
+    { id: 'traffic-exchange-manager', actor: EXCHANGE, purpose: 'account manager 1 (managerId): the manager\'s companies, side exchange' },
+    { id: 'traffic-buyer-apex', actor: { persona: 'buyer', company: { id: 0, name: 'Apex Demand' } }, purpose: 'buyer cabinet: own spend, Wins step, no concentration key' },
+    { id: 'traffic-seller-streamnest', actor: { persona: 'seller', company: { id: 0, name: 'StreamNest TV' } }, purpose: 'seller cabinet, new seller: no Wins step, previous period empty ("New")' },
+    { id: 'traffic-both-brightbid-seller', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'both-sided cabinet as a seller (request side: seller)' },
+    { id: 'traffic-both-brightbid-buyer', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'both-sided cabinet as a buyer (request side: buyer)' },
+    { id: 'traffic-empty', actor: EXCHANGE, purpose: 'Kiwi Local as a seller: no traffic, every count 0' },
+    { id: 'traffic-partial', actor: EXCHANGE, purpose: 'December so far: .1 is Dec 1–3 (the canvas), .2 is Dec 1–2 (the stories\' clock); weekdays outside it have 0 days' },
+    { id: 'traffic-loss-hour', actor: EXCHANGE, purpose: 'NorthPeak News as a seller, Sep–Nov 2026: one net-profit cell (Sunday 05:00) below 0' },
+    { id: 'traffic-many-countries', actor: EXCHANGE, purpose: 'Jun–Nov 2026: 8 countries and "Other" of 23' },
+    // Reference list: `GET /reference/device-types` (report `reference/device-types`, request `{}`)
+    { id: 'reference-device-types', actor: EXCHANGE, purpose: 'OpenRTB 2.5 device type names' },
 ]);
 // Company ids above are 0: L2 replaces them with the seed's ids in the fixture files and in the Storybook
 // persona toolbar; the catalog matches cases by name. Several requests per case are allowed (e.g. one per

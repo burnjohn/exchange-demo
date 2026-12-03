@@ -16,6 +16,12 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — Every fixture test loop assumed the `by-company` response shape
+`ui/tests/fixtures/access.test.js:11`, `invariants.test.js:104`, `cases.test.js:33`,
+`tests/contract/fixtures.contract.test.js` and `src/mocks/mockTransport.test.js:17` loop over all `FIXTURES` and read
+`by-company` keys. A report with its own response shape (`traffic`, like `company-changes`) must be filtered or
+handled in each of them, or they fail on the new fixtures. Found by the L0 implementer (traffic-charts-v2).
+
 ### 2026-12-02 — `lineChartData` sorts `tableItems` in place
 `lineChartData` in `views/finance/financialReport/FinancialReportAll.vue:643-644` and
 `FinancialReportAllProfitBy.vue:453` calls `.sort()` on the computed `tableItems` array, which mutates it. Any
@@ -24,6 +30,12 @@ reads `tableItems` must not depend on its order (the pie helper `lib/finance/sha
 copy). Found independently by the implementer and the reviewer in the B1 run (commit 98a94cb).
 
 ## What doesn't work
+
+### 2026-12-03 — `ui-tests stories` times out under host load
+`docker/ui-tests/entrypoint.sh:54` runs the story runner with `--maxWorkers=2` and a 15 s play timeout. With host
+load around 40 (several compose stacks from other worktrees), 3–5 different stories time out per run, so
+`verify.sh --scope ui` goes red without a code cause. `docker compose run --rm ui-tests stories --maxWorkers=1` was
+133/133 green on the same code. Check `uptime` before treating a story timeout as a regression.
 
 ### 2026-12-03 — Green Storybook said nothing about the routed screens' look
 Storybook loads `src/design/*.css` through `.storybook/preview.js` (glob) and the font through

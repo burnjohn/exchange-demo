@@ -108,6 +108,55 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /reports/traffic:
+    post:
+      tags: [reports]
+      operationId: runTraffic
+      summary: Traffic charts (funnel, hour by weekday, countries and devices; concentration for the exchange)
+      description: |
+        The numbers behind the four traffic charts of one side of the exchange for a period, with the previous
+        period of the same length for the changes. The response carries sums and counts only: the client
+        divides them into rates, shares, per-day averages and changes for display, and builds every sentence.
+        No copy comes from the API.
+
+        **Measure.** `money` is the net profit for the exchange, the buyer's own spend (`dspSpend`) for a buyer
+        and the seller's own revenue (`sspSpend`) for a seller; `impressions` is the count. The heatmap,
+        `countries`, `devices`, `total` and `previousTotal` all carry that one measure.
+
+        **Access.** The scope comes from the actor. The exchange may send `companyId` together with `side`
+        (one company's side) and `managerId`; with none of them it is the whole exchange. A buyer or seller
+        sends only `period` and `measure`; a company on both sides also sends `side` (its own sides only), and
+        gets the traffic of that side. A buyer or seller that sends `companyId` or `managerId`, or a `side` it
+        does not own, gets 422 and no data. `side` of the response is `exchange` (whole exchange or a manager),
+        or the `buyer` or `seller` side the numbers are for.
+
+        **Withheld from a buyer or seller.** Net profit, margin, concentration, other companies and the other
+        side's money are in no field: `concentration` is absent from the response (not null), and `funnel` of
+        a seller has no `wins` step. A seller gets bids as a count only; a buyer gets requests as a count only.
+
+        **Partial month.** When the period ends today, `partial` names the days covered and `previousPeriod`
+        is cut to the same number of days. `previousPeriod.hasData` is false when the side has no traffic in
+        the previous period (a new seller): the client then shows "New" instead of a change.
+      parameters:
+        - $ref: '#/components/parameters/PersonaHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrafficRequest'
+      responses:
+        '200':
+          description: The traffic of the side
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traffic'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /reports/{name}:
     post:
       tags: [reports]
@@ -208,7 +257,10 @@ paths:
       summary: Reference list for filters
       description: |
         Lists used by filter controls. `ssp-companies`, `dsp-companies` and `managers` are exchange-only: a
-        buyer or seller gets only their own company (companies) or 422 (managers).
+        buyer or seller gets only their own company (companies) or 422 (managers). `countries` is a list of
+        `{code, name}` (ISO-3 code). `device-types` is a list of `{code, name}` with an integer `code` and the
+        OpenRTB 2.5 names (1 Mobile / tablet, 2 Desktop, 3 Connected TV, 4 Phone, 5 Tablet, 6 Connected device,
+        7 Set-top box); the client labels a code missing from it "Other device (<code>)".
       parameters:
         - name: name
           in: path
@@ -222,6 +274,7 @@ paths:
               - dsp-integration-types
               - managers
               - countries
+              - device-types
               - country-groups
               - company-statuses
               - company-potentials
@@ -703,6 +756,232 @@ components:
           type: string
           format: date
           description: The date of its last deal, only for `stopped`
+    TrafficRequest:
+      type: object
+      required: [period, measure]
+      additionalProperties: false
+      properties:
+        period:
+          type: object
+          required: [from, to]
+          additionalProperties: false
+          properties:
+            from:
+              type: string
+              format: date
+              pattern: '^\d{4}-\d{2}-\d{2}$'
+            to:
+              type: string
+              format: date
+              pattern: '^\d{4}-\d{2}-\d{2}$'
+        measure:
+          type: string
+          enum: [money, impressions]
+          description: |
+            `money` is net profit (exchange), own spend (buyer) or own revenue (seller); `impressions` is the count.
+        companyId:
+          type: integer
+          description: Exchange only, together with `side`. One company's side. Buyer and seller get 422.
+        side:
+          type: string
+          enum: [buyer, seller]
+          description: |
+            Exchange: with `companyId`, the company's side. A company on both sides: the side of its own traffic.
+            A buyer or seller that has only one side sends none; a side it does not own is 422.
+        managerId:
+          type: integer
+          description: Exchange only. Account manager id; only the accounts of that manager count. Buyer and seller get 422.
+    TrafficFunnelStep:
+      type: object
+      required: [step, count, previous]
+      properties:
+        step:
+          type: string
+          enum: [requests, bids, wins, impressions, clicks]
+        count:
+          type: integer
+          minimum: 0
+          description: Sum over the period
+        previous:
+          type: integer
+          minimum: 0
+          description: Sum over the previous period
+    TrafficCountry:
+      type: object
+      required: [code, value, previous]
+      properties:
+        code:
+          type: string
+          description: ISO-3 country code; the label comes from the `countries` reference list
+        value:
+          type: number
+          description: The measure over the period
+        previous:
+          type: number
+          description: The measure over the previous period, 0 when the country had none
+    TrafficDevice:
+      type: object
+      required: [code, value, previous]
+      properties:
+        code:
+          type: integer
+          description: OpenRTB device type; the label comes from the `device-types` reference list
+        value:
+          type: number
+        previous:
+          type: number
+    TrafficConcentrationMonth:
+      type: object
+      required: [month, margin, top5BuyerShare, top5SellerShare]
+      properties:
+        month:
+          type: string
+          pattern: '^\d{4}-\d{2}$'
+        margin:
+          type: number
+          description: The registry metric `margin` of the month for the whole exchange, in percent
+        top5BuyerShare:
+          type: number
+          description: Percent of the month's bought-from-us held by its 5 largest buyers (100 when fewer than 5)
+        top5SellerShare:
+          type: number
+          description: Percent of the month's sold-to-us held by its 5 largest sellers (100 when fewer than 5)
+    Traffic:
+      type: object
+      required: [side, period, previousPeriod, partial, funnel, heatmap, countries, other, devices, total, previousTotal]
+      properties:
+        side:
+          type: string
+          enum: [exchange, buyer, seller]
+          description: |
+            The side whose funnel this is: `exchange` for the whole exchange or one manager's accounts (all five
+            steps); `buyer` or `seller` for one side, which for the exchange is the selected company's side and
+            for a buyer or seller its own (a company on both sides: the requested one).
+        period:
+          type: object
+          required: [from, to]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+        previousPeriod:
+          type: object
+          required: [from, to, hasData]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+              description: Cut to the same number of days as `partial` when the period ends today
+            hasData:
+              type: boolean
+              description: False when the side has no traffic in the previous period
+        partial:
+          type: object
+          nullable: true
+          description: The days covered when the period ends today, else null
+          required: [from, to, days]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+            days:
+              type: integer
+              minimum: 1
+        funnel:
+          type: array
+          description: |
+            The steps of the side, in order. Exchange and buyer: requests, bids, wins, impressions, clicks.
+            Seller: requests, bids, impressions, clicks (never `wins`).
+          items:
+            $ref: '#/components/schemas/TrafficFunnelStep'
+        heatmap:
+          type: object
+          required: [values, daysPerWeekday]
+          properties:
+            values:
+              type: array
+              minItems: 7
+              maxItems: 7
+              description: Monday first; 24 hours (UTC) each; the sum of the measure over the whole period for that weekday and hour
+              items:
+                type: array
+                minItems: 24
+                maxItems: 24
+                items:
+                  type: number
+            daysPerWeekday:
+              type: array
+              minItems: 7
+              maxItems: 7
+              description: Monday first; how many of each weekday the period contains (0 when it has none)
+              items:
+                type: integer
+                minimum: 0
+        countries:
+          type: array
+          description: The 8 largest countries by `value`, largest first (ties by code)
+          items:
+            $ref: '#/components/schemas/TrafficCountry'
+        other:
+          type: object
+          nullable: true
+          description: Everything beyond the 8 largest countries; null when there are 8 or fewer
+          required: [count, value, previous]
+          properties:
+            count:
+              type: integer
+              minimum: 1
+              description: How many countries are in it
+            value:
+              type: number
+            previous:
+              type: number
+        devices:
+          type: array
+          description: Every device type with traffic, largest first (ties by code)
+          items:
+            $ref: '#/components/schemas/TrafficDevice'
+        total:
+          type: number
+          description: The measure over the period; `countries` + `other`, `devices` and the heatmap each add up to it
+        previousTotal:
+          type: number
+        concentration:
+          type: object
+          description: Exchange only. Absent (not null) for a buyer or seller. Always the whole exchange, whatever company or manager was selected.
+          required: [months, top5BuyersMonth, top5Buyers]
+          properties:
+            months:
+              type: array
+              description: The 12 months that end with the period's last month, oldest first
+              items:
+                $ref: '#/components/schemas/TrafficConcentrationMonth'
+            top5BuyersMonth:
+              type: string
+              pattern: '^\d{4}-\d{2}$'
+              description: The last full month; `top5Buyers` are the 5 largest buyers of it
+            top5Buyers:
+              type: array
+              maxItems: 5
+              description: Largest first, ties by the lower company id
+              items:
+                type: object
+                required: [companyId, name]
+                properties:
+                  companyId:
+                    type: integer
+                  name:
+                    type: string
+                    description: A label; the id identifies the company
     Filter:
       type: object
       required: [name, operator]

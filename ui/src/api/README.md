@@ -14,3 +14,8 @@ components (src/components)                                                     
 - Connecting the API = providing `httpTransport` instead of `mockTransport`. Nothing above this folder changes.
 - `contract.js` also names `company-changes` (exchange only, its own request and response, not a paginator
   envelope), the `week` date group, the filter names and `allowedFor(persona, sides)` for a both-sided company.
+- `contract.js` also names `traffic` (every persona, scoped by the actor; its own request and response like
+  `company-changes`): the request fields allowed per persona (`trafficFieldsFor(persona, sides)`: a buyer or seller
+  sends `period` and `measure` only, a both-sided company also `side`, the exchange also `companyId` + `side` and
+  `managerId`), the funnel steps per side and the reference list `device-types`. The response has no `concentration`
+  key for a buyer or seller.

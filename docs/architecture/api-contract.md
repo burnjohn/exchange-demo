@@ -39,6 +39,7 @@ Rules:
 | `POST /reports/{name}` | Run a named report | all (scoped) |
 | `POST /reports/{name}/export` | The same report as CSV or XLSX | all (scoped) |
 | `POST /reports/company-changes` | What changed vs the previous period | exchange (buyer and seller: 403) |
+| `POST /reports/traffic` | Traffic charts: funnel, hour by weekday, countries and devices; concentration | all (scoped; concentration: exchange) |
 | `GET /me` | Current actor, company with its sides, capabilities, whether the switcher is on | all |
 | `GET /reference/{name}` | Lists for filter controls | all (company and manager lists: exchange) |
 | `GET /companies/links` | Confirmed company links | exchange |
@@ -47,9 +48,9 @@ Rules:
 
 Report names: `financial-overview`, `profit-by`, `arpc`, `platform-statistics`, `by-company`. Reference names:
 `ssp-companies`, `dsp-companies`, `ssp-integration-types`, `dsp-integration-types`, `managers`, `countries`,
-`country-groups`, `company-statuses`, `company-potentials`. An unknown name gives **404**. The company
+`country-groups`, `company-statuses`, `company-potentials`, `device-types`. An unknown name gives **404**. The company
 endpoints and `company-changes` answer **403** to buyer and seller (the one status beyond 401 and 422 that the spec did not name).
-`by-company` and `company-changes` have their own request schema in the YAML (concrete paths; they win over `/reports/{name}`).
+`by-company`, `company-changes` and `traffic` have their own request schema in the YAML (concrete paths; they win over `/reports/{name}`).
 
 ## Report request
 
@@ -136,3 +137,35 @@ the `by-company` per-account sums.
 `dropped` and `grew` need a change of at least 3 % **and** $1,000. Order: kind (`loss`, `stopped`, `dropped`, `new`,
 `grew`), then the absolute change in dollars, largest first, then company name. The response carries no copy: the
 sentence of an item is built by the client from its fields.
+
+## The `traffic` report
+
+`POST /reports/traffic`, for every persona, scoped by the actor. It returns the numbers behind four charts for one
+side of the exchange and for the previous period of the same length. It carries sums and counts only: the client
+divides them into rates, shares, per-day averages and changes for display and builds every sentence (the API returns
+no copy). A buyer or seller that sends `companyId`, `managerId` or a `side` it does not own gets **422**.
+
+| Request field | Notes |
+|---|---|
+| `period` | `{from, to}`, `YYYY-MM-DD` |
+| `measure` | `money` (net profit for the exchange, own spend `dspSpend` for a buyer, own revenue `sspSpend` for a seller) or `impressions` |
+| `companyId` + `side` | Exchange only, together: one company's side (`buyer` or `seller`) |
+| `managerId` | Exchange only: only that manager's accounts count |
+| `side` | A company on both sides only: the side of its own traffic. A one-sided buyer or seller sends none |
+
+| Response field | Notes |
+|---|---|
+| `side` | The side whose funnel this is: `exchange` (whole exchange or a manager), else `buyer` or `seller` (for the exchange: the selected company's side) |
+| `period`, `previousPeriod` | `{from, to}`; `previousPeriod` also has `hasData`, false when the side has no traffic then (the client shows "New") |
+| `partial` | `{from, to, days}` when the period ends today, else null; `previousPeriod` is cut to the same days |
+| `funnel` | The side's steps in order, each `{step, count, previous}`. Exchange and buyer: `requests`, `bids`, `wins`, `impressions`, `clicks`. Seller: no `wins` |
+| `heatmap` | `values`: 7 weekdays (Monday first) of 24 hours (UTC), each the **sum** of the measure over the period; `daysPerWeekday`: how many of each weekday the period has. The client divides |
+| `countries`, `other` | The 8 largest, each `{code, value, previous}` (ISO-3); `other` is `{count, value, previous}` or null |
+| `devices` | Every type with traffic, `{code, value, previous}`; `code` is an OpenRTB 2.5 device type, labelled from `GET /reference/device-types` |
+| `total`, `previousTotal` | The measure; the heatmap, `countries` + `other` and `devices` each add up to `total` |
+| `concentration` | **Exchange only; the key is absent (not null) for a buyer or seller.** Always the whole exchange. `months`: 12 months ending with the period's last month, each `{month, margin, top5BuyerShare, top5SellerShare}` (percent; `margin` is the registry metric); `top5BuyersMonth` and `top5Buyers` (`{companyId, name}`) name the 5 largest buyers of the last full month, ties by the lower company id |
+
+A buyer or seller response has no net profit, margin, concentration, other companies or other-side money in any
+field, and a seller's funnel has no `wins` step. A seller sees bids as a count only, a buyer sees requests as a count
+only. `GET /reference/device-types` is a list of `{code, name}` (1 Mobile / tablet, 2 Desktop, 3 Connected TV,
+4 Phone, 5 Tablet, 6 Connected device, 7 Set-top box); a code missing from it reads "Other device (<code>)".

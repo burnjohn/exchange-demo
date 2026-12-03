@@ -42,6 +42,9 @@ function contract() {
         page: ajv.getSchema('openapi.yaml#/components/schemas/ReportPage'),
         changesRequest: ajv.getSchema('openapi.yaml#/components/schemas/CompanyChangesRequest'),
         changes: ajv.getSchema('openapi.yaml#/components/schemas/CompanyChanges'),
+        trafficRequest: ajv.getSchema('openapi.yaml#/components/schemas/TrafficRequest'),
+        traffic: ajv.getSchema('openapi.yaml#/components/schemas/Traffic'),
+        referenceNames: doc.paths['/reference/{name}'].get.parameters[0].schema.enum,
         ajv,
     };
 }
@@ -61,7 +64,7 @@ describe.skipIf(!present && !required)('fixtures against openapi.yaml (spec AC-9
         console.info(`contract: ${FIXTURES.length} fixtures checked against ${YAML.split('/').slice(-3).join('/')}`);
     });
 
-    for (const f of FIXTURES.filter((x) => x.report !== 'company-changes')) {
+    for (const f of FIXTURES.filter((x) => x.report === 'by-company')) {
         it(`${f.file}: report name, request and response`, () => {
             expect(api.reportNames).toContain(f.report);
             expect(errorsOf(api.request, f.request), 'ReportRequest').toEqual([]);
@@ -86,6 +89,45 @@ describe.skipIf(!present && !required)('fixtures against openapi.yaml (spec AC-9
             expect(errorsOf(api.changes, f.response), 'CompanyChanges').toEqual([]);
         });
     }
+
+    it('there are traffic fixtures and a device-types list', () => {
+        expect(FIXTURES.filter((x) => x.report === 'traffic').length).toBeGreaterThan(0);
+        expect(FIXTURES.filter((x) => x.report === 'reference/device-types')).toHaveLength(1);
+    });
+
+    for (const f of FIXTURES.filter((x) => x.report === 'traffic')) {
+        it(`${f.file}: traffic request and response; no concentration key outside the exchange`, () => {
+            expect(errorsOf(api.trafficRequest, f.request), 'TrafficRequest').toEqual([]);
+            expect(errorsOf(api.traffic, f.response), 'Traffic').toEqual([]);
+            if (f.actor.persona !== 'exchange') expect(Object.keys(f.response)).not.toContain('concentration');
+        });
+    }
+
+    for (const f of FIXTURES.filter((x) => x.report.startsWith('reference/'))) {
+        it(`${f.file}: a reference list of {code, name}`, () => {
+            expect(api.referenceNames).toContain(f.report.slice('reference/'.length));
+            expect(Array.isArray(f.response)).toBe(true);
+            for (const item of f.response) {
+                expect(Object.keys(item).sort()).toEqual(['code', 'name']);
+                expect(Number.isInteger(item.code) && typeof item.name === 'string').toBe(true);
+            }
+        });
+    }
+
+    it('a broken traffic fixture fails: extra request field, wrong measure, missing key, wrong shape', () => {
+        const f = FIXTURES.find((x) => x.report === 'traffic' && x.actor.persona === 'exchange');
+        expect(errorsOf(api.trafficRequest, { ...f.request, filters: [] })).not.toEqual([]);
+        expect(errorsOf(api.trafficRequest, { ...f.request, measure: 'profit' })).not.toEqual([]);
+        expect(errorsOf(api.trafficRequest, { ...f.request, side: 'both' })).not.toEqual([]);
+        expect(errorsOf(api.trafficRequest, { measure: 'money' })).not.toEqual([]);
+        const { previousTotal, ...without } = f.response;
+        expect(previousTotal).toBeDefined();
+        expect(errorsOf(api.traffic, without)).not.toEqual([]);
+        expect(errorsOf(api.traffic, { ...f.response, devices: [{ code: 'tv', value: 1, previous: 0 }] })).not.toEqual([]);
+        expect(errorsOf(api.traffic, { ...f.response, concentration: null })).not.toEqual([]);
+        expect(errorsOf(api.traffic, { ...f.response, funnel: [{ step: 'views', count: 1, previous: 0 }] })).not.toEqual([]);
+        expect(errorsOf(api.traffic, { ...f.response, partial: null, other: null })).toEqual([]);
+    });
 
     it('a broken fixture fails: unknown request field, wrong dateGroup, missing envelope field, unknown report', () => {
         const f = fixture('exchange-totals');
