@@ -103,10 +103,15 @@ import { HERO_TIP, MODES, ROWS_SHOWN } from './exchangeCopy.js';
 const props = defineProps({
     /** Company selected and expanded when the screen opens (URL state later). */
     selected: { type: Number, default: null },
+    /** First filters (URL state later): period, managerId, showLossMaking; other keys are By period's. */
+    query: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['mode']);
 
-const { model, filters, reload, expand } = useExchangeTotals();
+const TOTALS_FILTERS = ['period', 'managerId', 'showLossMaking'];
+const { model, filters, reload, expand } = useExchangeTotals(
+    Object.fromEntries(Object.entries(props.query).filter(([key]) => TOTALS_FILTERS.includes(key))),
+);
 const selectedId = ref(props.selected);
 const expandedId = ref(null);
 const showAll = ref(false);
@@ -158,7 +163,7 @@ function setFilters(change) {
 }
 
 function clearFilters() {
-    setFilters({ managerId: null, showLossMaking: true, period: filters.options.periods[0].value });
+    setFilters({ managerId: null, showLossMaking: false, period: filters.options.periods[0].value });
 }
 
 // The first selection opens expanded, as a deep link would: once the rows are there (expand writes into them).

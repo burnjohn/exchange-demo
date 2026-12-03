@@ -10,8 +10,8 @@ const client = (scenario, actor = EXCHANGE) => createReportClient(createMockTran
 const filters = (o) => exchangeFilters(today, o);
 
 describe('loadExchangeTotals', () => {
-    it('maps the canvas numbers into ExchangeTotals', async () => {
-        const vm = await loadExchangeTotals(client(), { today, filters: filters() });
+    it('maps the canvas numbers into ExchangeTotals (the canvas shows loss-making on)', async () => {
+        const vm = await loadExchangeTotals(client(), { today, filters: filters({ showLossMaking: true }) });
         expect(vm.status).toEqual({ state: 'ready', periodLabel: 'Sep–Nov 2026' });
         expect(vm.previousPeriodLabel).toBe('Jun–Aug 2026');
         expect(vm.hero).toEqual({ netProfit: 268400, delta: { kind: 'up', percent: 6.8, previous: 251300, previousLabel: 'Jun–Aug 2026' } });
@@ -26,8 +26,8 @@ describe('loadExchangeTotals', () => {
         expect(vm.total).toMatchObject({ companies: 24, sold: 938700, bought: 1312900, netProfit: 268400 });
     });
 
-    it('rows: both sides, a missing side as null, new, lost, loss-making, 12-point sparklines', async () => {
-        const { rows } = await loadExchangeTotals(client(), { today, filters: filters() });
+    it('rows (loss-making shown): both sides, a missing side as null, new, lost, loss-making, 12-point sparklines', async () => {
+        const { rows } = await loadExchangeTotals(client(), { today, filters: filters({ showLossMaking: true }) });
         const row = (name) => rows.find((r) => r.name === name);
         expect(rows[0]).toMatchObject({ id: 2, name: 'BrightBid', sides: ['buyer', 'seller'], sold: 61200, bought: 228400, net: 167200, netProfit: 69800 });
         expect(rows[0].delta).toMatchObject({ kind: 'up', percent: 9.4 });
@@ -39,14 +39,16 @@ describe('loadExchangeTotals', () => {
         expect(row('Lumen Apps').sparkline.slice(-3)).toEqual([200, -300, -500]);
     });
 
-    it('"Show loss-making" off sends the filter and drops loss-making rows', async () => {
-        const { rows } = await loadExchangeTotals(client(), { today, filters: filters({ showLossMaking: false }) });
+    it('"Show loss-making" is off by default (redesign *Numbers*): the request filters netProfit > 0, no loss rows', async () => {
+        expect(filters().showLossMaking).toBe(false);
+        const { rows } = await loadExchangeTotals(client(), { today, filters: filters() });
         expect(rows.map((r) => r.name)).not.toContain('Lumen Apps');
+        expect(rows.every((r) => r.netProfit > 0)).toBe(true);
     });
 
     it('states: empty (filters match nothing), no-data, forbidden for buyer, seller and both', async () => {
         expect((await loadExchangeTotals(client('empty'), { today, filters: filters() })).status)
-            .toEqual({ state: 'empty', lossMakingShown: true, periodLabel: 'Sep–Nov 2026' });
+            .toEqual({ state: 'empty', lossMakingShown: false, periodLabel: 'Sep–Nov 2026' });
         expect((await loadExchangeTotals(client('no-data'), { today, filters: filters() })).status.state).toBe('no-data');
         const apex = { persona: 'buyer', company: { id: 1, name: 'Apex Demand' } };
         await expect(loadExchangeTotals(client('ready', apex), { today, filters: filters() })).rejects.toMatchObject({ status: 422 });

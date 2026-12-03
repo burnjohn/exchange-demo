@@ -1,7 +1,7 @@
 <template>
     <div class="screen">
         <AppHeader v-bind="header" routed />
-        <ExchangeTotals v-if="current === 'totals'" :selected="selected" @mode="current = $event" />
+        <ExchangeTotals v-if="current === 'totals'" :selected="selected" :query="query" @mode="current = $event" />
         <ExchangeByPeriod v-else :query="query" @mode="current = $event" />
     </div>
 </template>
@@ -23,7 +23,10 @@ const props = defineProps({
     mode: { type: String, default: 'totals', validator: (v) => ['totals', 'by-period'].includes(v) },
     /** Company id selected (and expanded) when the screen opens; null for none. */
     selected: { type: Number, default: null },
-    /** By period: first metric and filters, e.g. { metric: 'dspSpend' } or { period: 'sep-nov-2026', groupBy: 'day' }. */
+    /**
+     * First filters, e.g. { showLossMaking: true } (Totals and By period), { metric: 'dspSpend' } or
+     * { period: 'sep-nov-2026', groupBy: 'day' } (By period).
+     */
     query: { type: Object, default: () => ({}) },
 });
 

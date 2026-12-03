@@ -38,8 +38,11 @@ export const Totals = {
         await waitFor(() => expect(details).toHaveTextContent('Our net profit from it'));
         const apex = canvas.getAllByRole('row').find((r) => r.textContent.includes('Apex Demand'));
         await expect(apex).not.toHaveTextContent('$0');
-        await expect(canvasElement.querySelector('[data-test="total"]')).toHaveTextContent('Total, 24 companies');
-        await expect(canvas.getByRole('button', { name: 'Show all 24 companies' })).toBeInTheDocument();
+        // Loss-making hidden by default (redesign *Numbers*): the request filters netProfit > 0, no Lumen Apps row.
+        await expect(canvas.getByRole('checkbox', { name: 'Show loss-making' })).not.toBeChecked();
+        await expect(canvas.queryByRole('button', { name: 'Lumen Apps' })).toBeNull();
+        await expect(canvasElement.querySelector('[data-test="total"]')).toHaveTextContent('Total, 21 companies');
+        await expect(canvas.getByRole('button', { name: 'Show all 21 companies' })).toBeInTheDocument();
     },
 };
 
@@ -62,7 +65,7 @@ export const SelectRow = {
     play: async ({ canvasElement }) => {
         await ready(canvasElement, '$268.4K');
         await expect(within(canvasElement).queryByRole('complementary')).toBeNull();
-        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Show all 24 companies' }));
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Show all 21 companies' }));
         await userEvent.click(rowButton(canvasElement, 'StreamNest TV'));
         const details = await panel(canvasElement, 'StreamNest TV');
         await waitFor(() => expect(details).toHaveTextContent('Main counterparts'));
@@ -84,19 +87,22 @@ export const ExpandRow = {
         // The panel stays on the selected company when its rows collapse.
         await expect(await panel(canvasElement, 'BrightBid')).toBeInTheDocument();
 
-        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Show all 24 companies' }));
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Show all 21 companies' }));
         const stream = rowButton(canvasElement, 'StreamNest TV');
         await userEvent.click(stream);
         await waitFor(() => expect(canvasElement.querySelector('[data-test="sub-note"]')).toHaveTextContent('One endpoint: same as the company row.'));
     },
 };
 
+// The canvas shows "Show loss-making" on only to demonstrate Loss: the story opens with that filter on (the
+// first filter state a URL will carry), not with a data or persona prop.
 export const LossMaking = {
     name: 'Loss-making company: Loss badge, panel says it in words · AC-10, AC-15',
     tags: ['screen'],
-    args: { selected: 108 },
+    args: { selected: 108, query: { showLossMaking: true } },
     play: async ({ canvasElement }) => {
         await ready(canvasElement, '$268.4K');
+        await expect(within(canvasElement).getByRole('checkbox', { name: 'Show loss-making' })).toBeChecked();
         const lumen = within(canvasElement).getAllByRole('row').find((r) => r.textContent.includes('Lumen Apps'));
         await expect(within(lumen).getByText('Loss-making in this period')).toBeInTheDocument();
         await expect(lumen.textContent).toMatch(/−\$/);

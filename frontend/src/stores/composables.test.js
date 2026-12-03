@@ -92,14 +92,16 @@ describe('store composables (spec AC-14, AC-15)', () => {
         destroy();
     });
 
-    it('changing a filter reloads (Show loss-making off), expanding a row loads its endpoints', async () => {
+    it('changing a filter reloads (Show loss-making on), expanding a row loads its endpoints', async () => {
         const { store, destroy } = mountStore(() => useExchangeTotals());
         await settle();
+        expect(store.filters.showLossMaking).toBe(false);
+        expect(store.model.value.rows.map((r) => r.name)).not.toContain('Lumen Apps');
         await store.expand(2);
         expect(store.model.value.rows.find((r) => r.id === 2).endpoints).toHaveLength(3);
-        store.filters.showLossMaking = false;
+        store.filters.showLossMaking = true;
         await settle();
-        expect(store.model.value.rows.map((r) => r.name)).not.toContain('Lumen Apps');
+        expect(store.model.value.rows.map((r) => r.name)).toContain('Lumen Apps');
         destroy();
     });
 

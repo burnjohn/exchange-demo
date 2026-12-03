@@ -51,7 +51,7 @@ export const exchangePartialMonthRequest = (today) => ({
     metrics: [M.DSP_SPEND, M.SSP_SPEND, M.NET_PROFIT],
 });
 
-export function exchangeCompaniesRequest(range, { showLossMaking = true, managerId = null } = {}) {
+export function exchangeCompaniesRequest(range, { showLossMaking = false, managerId = null } = {}) {
     const filters = [];
     if (!showLossMaking) filters.push({ name: M.NET_PROFIT, operator: '>', value: 0 });
     if (managerId !== null) filters.push({ name: 'accountManagerId', operator: '=', value: managerId });

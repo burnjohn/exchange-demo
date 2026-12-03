@@ -98,7 +98,7 @@ function setFilters(change) {
 }
 
 function clearFilters() {
-    setFilters({ managerId: null, showLossMaking: true, groupBy: 'month', period: 'last-6-months' });
+    setFilters({ managerId: null, showLossMaking: false, groupBy: 'month', period: 'last-6-months' });
 }
 
 /** "Narrow the period": the person picks a shorter one in the Period field. */

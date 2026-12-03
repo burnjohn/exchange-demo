@@ -19,7 +19,9 @@ const REGION_LABEL = { EU: 'Europe', US_EAST: 'US East', US_WEST: 'US West', APA
 export function exchangeFilters(today, overrides = {}) {
     const [first] = periodOptions(today);
     return {
-        reportType: 'by-company', period: first.value, groupBy: 'month', managerId: null, showLossMaking: true,
+        reportType: 'by-company', period: first.value, groupBy: 'month', managerId: null,
+        // Loss-making rows hidden by default, as today (redesign *Numbers*; RPT-04 waits for a PDR).
+        showLossMaking: false,
         ...overrides,
         options: { periods: periodOptions(today), managers: MANAGERS },
     };
