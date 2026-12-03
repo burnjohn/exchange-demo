@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\SettingsSsp;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +18,7 @@ class SettingsSspFactory extends Factory
     {
         return [
             'statname' => fake()->unique()->slug(2),
-            'company_name' => fn (): string => SspCompany::factory()->create()->name,
+            'account_id' => fn (): int => SspCompany::factory()->create()->id,
             'region' => fake()->randomElement(['US_EAST', 'US_WEST', 'EU', 'APAC']),
             'vast' => false,
             'prebid' => false,
@@ -31,7 +31,7 @@ class SettingsSspFactory extends Factory
 
     public function forCompany(SspCompany $company): static
     {
-        return $this->state(fn (): array => ['company_name' => $company->name]);
+        return $this->state(fn (): array => ['account_id' => $company->id]);
     }
 
     public function prebid(): static

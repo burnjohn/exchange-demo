@@ -1,0 +1,26 @@
+table.b-table.table-general-arpc {
+    table-layout: fixed;
+    & > thead > tr > th,
+    & > tbody > tr > td {
+        border-bottom: 1px solid #ddd;
+        width: auto;
+        font-size: 14px !important;
+    }
+    & > thead > tr > th {
+        height: 36px !important;
+        border: 0 !important;
+        font-weight: 600 !important;
+    }
+    & > tbody > tr > td:first-child {
+        border-left: 1px solid #ddd;
+    }
+    .month-column {
+        width: 445px;
+    }
+    .first-column {
+        width: 200px;
+    }
+    .last-column {
+        font-size: 0 !important;
+    }
+}

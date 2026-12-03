@@ -18,6 +18,7 @@
         "the-tinderbox/clickhouse-builder": "^6.1"
     },
     "require-dev": {
+        "deptrac/deptrac": "^4.7",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.0",
         "laravel/pail": "^1.2.2",
@@ -28,8 +29,7 @@
     },
     "autoload": {
         "psr-4": {
-            "App\\": "legacy/app/",
-            "Modules\\": "legacy/Modules/",
+            "Exchange\\": "src/",
             "Database\\Factories\\": "../database/seed/",
             "Database\\Seeders\\": "../database/seed/"
         }

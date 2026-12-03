@@ -1,31 +1,64 @@
-# AGENTS.md — frontend
+# AGENTS.md — frontend (Vue 2.7 SPA)
 
-Vue 2.7 SPA on Vite 5, built and tested on its own (it mounts only `frontend/`). Two worlds live here:
+Vue 2.7 SPA: Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts, Vite 5. It talks to the backend only
+through `/api/v1` ([contract](../backend/api/openapi.yaml), [explained](../docs/architecture/api-contract.md)).
 
-- `legacy/`: today's app (Bootstrap 3, Pinia stores for reference data, the big report views). Its rules are in
-  [legacy/js/AGENTS.md](legacy/js/AGENTS.md); its command examples predate R1 (`node` service, `resources/js`):
-  the service is `frontend` and the root is `frontend/`.
-- `src/`: the target structure for the report UI ([target-architecture.md](../docs/architecture/target-architecture.md#frontend)),
-  built in Storybook on contract mocks first ([spec](../docs/specs/2026-12-02-report-ui-storybook.md),
-  [plan](../docs/plans/2026-12-02-report-ui-storybook.md)).
+Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you touch what a persona sees.
 
-Skills: `vue2-best-practices`, `frontend-architecture`; `security` when you touch what a persona sees.
-
-## Where things are (`src/`)
+## Where things are
 
 | Path | What |
 |---|---|
-| `design/` | Tokens (`tokens.css`, `tokens.js`), base styles, bundled Archivo in `design/fonts/` |
-| `components/` | The report kit: presentational components + `*.stories.js` next to them |
-| `reports/` | One folder per screen: `Screen.vue` + `Screen.stories.js` |
-| `stores/` | One composable per screen: request → report client → view model (`viewModels.js`) + state |
-| `api/` | `contract.js` (names, persona rules, types), report client, HTTP transport; see [api/README.md](src/api/README.md) |
-| `access/` | The current actor (persona + company) |
-| `mocks/` | Contract fixtures + mock transport; used only by Storybook decorators and tests |
-| `.storybook/` | `main.js`, `preview.js` + decorators (actor, clock, transport), `test-runner.js` |
-| `tests/` | `boundaries.test.js`, `traceability.test.js`, `contract/`, `ui/` (browser checks, screenshot baselines) |
+| `src/api/` | The only place that imports axios or knows the base path: `client.js` (typed calls), `http.js`, `actor.js` (persona headers) |
+| `src/access/` | `store.js` (who is acting, capabilities from `/me`), `PersonaSwitcher.vue` |
+| `src/reports/` | One config per report page (`financialOverview.js`, `profitBy.js`, `arpc.js`, `byCompany.js`), `index.js` registry, pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`) |
+| `src/components/` | Shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and the older widgets kept as they were (`Multiselect`, `DateSelect`, `ChartPanel`, ...) |
+| `src/stores/` | Pinia: `report.js` (open report, params, rows), `reference.js` (filter lists); no persistence |
+| `src/design/` | Sass (`reports.scss` scopes the per-report styles by `.report-<name>`) and vendored widgets |
+| `tests/` | Vitest, env `node`: import boundary, API client, URL state, report configs, access |
 
-## Rules for `src/`
+## Rules
+
+- **No business rules in the frontend.** Formulas, permissions and default filters belong to the backend. The one
+  exception is `profit > 0`, a known open product question: it lives in the report configs (`profitFilter`) and is
+  sent for the exchange only; components never mention profit.
+- **A report is a config.** New report = a file in `reports/` + a line in `reports/index.js`; do not fork `ReportPage`.
+- **Capabilities only hide UI.** The server enforces access; a buyer or seller that sends an exchange-only metric or
+  filter gets 422, so configs build the request from the persona.
+- **Report parameters live in the URL** (`reports/urlState.js`); a URL with parameters shows its result on open.
+- **New code: Composition API** (`<script setup>`). No filters, no event bus, no `$listeners`.
+- **HTTP only through `src/api/`.** `tests/importBoundary.test.js` fails on axios, `fetch` or an `/api` string elsewhere.
+
+## Checks
+
+| Command | What it does |
+|---|---|
+| `docker compose exec -T frontend npm test` | All frontend tests |
+| `docker compose exec -T frontend npx vitest run tests/urlState.test.js` | One file |
+| `docker compose exec -T frontend npm run build` | Production build |
+| `scripts/verify.sh --scope frontend` | Tests, then the build |
+
+For UI changes also check at http://localhost:8080 (Vite dev server behind nginx).
+
+## Report UI kit and Storybook (redesign, phase A)
+
+The redesigned screens are built in Storybook on contract mocks first
+([spec](../docs/specs/2026-12-02-report-ui-storybook.md), [plan](../docs/plans/2026-12-02-report-ui-storybook.md)).
+They live beside the SPA above and are not routed yet; phase B of the redesign connects them to `/api/v1`.
+
+| Path | What |
+|---|---|
+| `src/design/tokens.css`, `tokens.js`, `base.css`, `fonts/` | Design tokens of the redesign, bundled Archivo |
+| `src/components/<Kit>/` | The report kit (CompanyTable, PeriodGrid, MirroredBarChart, CompanyPanel, ReportState, ...) + stories |
+| `src/reports/exchange/`, `src/reports/cabinet/` | The five screens + stories |
+| `src/stores/use*.js`, `viewModels.js` | One composable per screen: request → report client → view model + state |
+| `src/api/contract.js`, `reportClient.js`, `httpTransport.js` | Report names, persona rules, the transport the screens use ([README](src/api/README.md)) |
+| `src/access/actor.js` | Actor and clock injection for the screens |
+| `src/mocks/` | Contract fixtures + mock transport; only Storybook decorators and tests import them |
+| `.storybook/` | `main.js`, `preview.js` + decorators, `test-runner.js` |
+| `tests/boundaries.test.js`, `traceability.test.js`, `contract/`, `fixtures/`, `ui/` | Kit checks, browser checks, baselines |
+
+### Rules for the kit, screens and stories
 
 - **Tokens only.** Colours, spacing, radii and type come from `src/design/` tokens; no raw hex (or other raw
   colour) in components. The token values are the redesign spec's AC-1.
@@ -49,7 +82,7 @@ Skills: `vue2-best-practices`, `frontend-architecture`; `security` when you touc
 - **New components: `<script setup>`**, Composition API, Vue 3-friendly code (no filters, event bus or
   `$listeners`).
 
-## Checks
+### Storybook checks
 
 Tests are Vitest (`*.test.js` next to the code, or under `tests/`). Browser checks run in the test-only
 `ui-tests` service (Playwright's Chromium needs glibc; the `frontend` container is alpine) against the static
@@ -67,7 +100,7 @@ build in `storybook-static/`, so build it first.
 | `docker compose run --rm ui-tests trace` | Traceability (`-e TRACE_STRICT=1` fails on a missing AC) |
 | `scripts/verify.sh --scope frontend` | All of the above in order; ends `VERIFY OK` |
 
-## Gotchas
+### Gotchas
 
 - Storybook stays on **7.6** (8 dropped Vue 2); every `@storybook/*` package is pinned to the same version.
   `playwright-core` is pinned through `overrides` to the version of the `ui-tests` image

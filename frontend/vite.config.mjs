@@ -3,7 +3,7 @@ import path from 'node:path';
 import vue from '@vitejs/plugin-vue2';
 
 // The frontend is a plain Vite SPA (index.html + dist/). In development it sits behind the "web" nginx service,
-// which also sends /web-api and /api to the backend.
+// which also sends /api to the backend.
 export default defineConfig({
     plugins: [
         vue({
@@ -14,7 +14,7 @@ export default defineConfig({
             },
         }),
     ],
-    publicDir: 'legacy/public',
+    publicDir: 'public',
     build: {
         outDir: 'dist',
         emptyOutDir: true,
@@ -31,8 +31,8 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            // Legacy code imports "@/js/..." and "@/sass/...".
-            '@': path.resolve(__dirname, 'legacy'),
+            // "@/..." is frontend/src.
+            '@': path.resolve(__dirname, 'src'),
         },
     },
 });

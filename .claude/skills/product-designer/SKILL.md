@@ -18,9 +18,9 @@ how each number is explained, how it is drawn, and who may see it. Visual polish
 | Who the users are and what each must never see | `docs/product/personas.md` |
 | What they do (scenarios with IDs) | `docs/product/user-scenarios.md` |
 | Requirements and access rules (RPT, CMP, ACC, UI) | `docs/specs/abstract-project-spec.md` |
-| Exact metric formulas | `docs/product/glossary.md` when it exists; else `$mappedColumns` in `Modules/Statistic/Models/PlatformStatistics.php` |
-| What the current UI shows | `resources/js/views/finance/financialReport/*.vue` (columns at `FinancialReportAll.vue:383-432`) |
-| Realistic names and magnitudes | `database/seeders/` |
+| Exact metric formulas | `docs/product/glossary.md` when it exists; else `backend/src/Domain/Reporting` (the metric registry) |
+| What the current UI shows | `frontend/src/reports/*.js` (one config per report) |
+| Realistic names and magnitudes | `database/seed/` |
 | Client wording, if you were given meeting notes | quote it; the client's words beat your paraphrase |
 
 ## Process

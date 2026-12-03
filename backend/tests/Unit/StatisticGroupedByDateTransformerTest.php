@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use Carbon\Carbon;
-use Modules\Statistic\Transformers\StatisticGroupedByDateTransformer;
+use Exchange\Infrastructure\ClickHouse\StatisticGroupedByDateTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -6,7 +6,7 @@ Unsafe / safe pairs for [SKILL.md](SKILL.md). The unsafe ones are modeled on the
 
 ## 1. Field name from the client reaches a raw expression
 
-### Unsafe (shape of `Modules/Statistic/Models/Builder.php::where`)
+### Unsafe (shape of the removed `Modules/Statistic/Models/Builder.php::where`)
 
 ```php
 // rules(): 'filters.*.field' => ['required', 'string']

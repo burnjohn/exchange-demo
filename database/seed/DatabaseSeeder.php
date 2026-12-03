@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ReferenceDataSeeder::class,
             StatisticsSeeder::class,
+            CompanySeeder::class,
         ]);
     }
 }

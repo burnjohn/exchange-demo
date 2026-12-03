@@ -1,0 +1,53 @@
+{
+    "current_page": 1,
+    "data": [
+        {
+            "dateMonth": "2026-09",
+            "sspCompanyName": "BlueOrbit Media",
+            "sspSpend": 6319.874,
+            "impressions": "3891962"
+        },
+        {
+            "dateMonth": "2026-10",
+            "sspCompanyName": "BlueOrbit Media",
+            "sspSpend": 12850.5916,
+            "impressions": "9787613"
+        },
+        {
+            "dateMonth": "2026-11",
+            "sspCompanyName": "BlueOrbit Media",
+            "sspSpend": 13366.0793,
+            "impressions": "10441996"
+        }
+    ],
+    "first_page_url": "/?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/?page=1",
+    "links": [
+        {
+            "url": null,
+            "label": "&laquo; Previous",
+            "page": null,
+            "active": false
+        },
+        {
+            "url": "/?page=1",
+            "label": "1",
+            "page": 1,
+            "active": true
+        },
+        {
+            "url": null,
+            "label": "Next &raquo;",
+            "page": null,
+            "active": false
+        }
+    ],
+    "next_page_url": null,
+    "path": "/",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 3,
+    "total": 3
+}

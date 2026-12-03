@@ -1,7 +1,7 @@
 # Examples
 
 Worked patterns for [SKILL.md](SKILL.md). Namespace root `Exchange\`. The "BAD" snippets mirror the legacy
-shape in `Modules/Statistic/` and `app/`: they are shown so you recognise the smell, not to be reproduced.
+shape of the removed `Modules/Statistic/` and `app/`: they are shown so you recognise the smell, not to be reproduced.
 
 ---
 

@@ -1,0 +1,21 @@
+@use 'sass:meta';
+
+// One wrapper class per report page (set by ReportPage). The old per-view styles were Vue-scoped; scoping them by
+// the wrapper keeps the three tabs from restyling each other, and `:deep()` is gone because nothing is scoped now.
+.report-financial-overview {
+    @include meta.load-css('views/finance/financial-report/financial-report-all');
+    @include meta.load-css('views/finance/financial-report/table-general-arpc');
+}
+
+.report-profit-by {
+    @include meta.load-css('views/finance/financial-report/financial-report-all-profit-by');
+}
+
+.report-arpc {
+    @include meta.load-css('views/finance/financial-report/financial-report-all-arpc');
+    @include meta.load-css('views/finance/financial-report/table-general-arpc');
+}
+
+.report-by-company {
+    @include meta.load-css('views/finance/financial-report/financial-report-all');
+}

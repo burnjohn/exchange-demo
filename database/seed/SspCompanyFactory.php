@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Enums\CompanyPotential;
-use App\Enums\CompanyStatus;
-use App\Models\SspCompany;
+use Exchange\Infrastructure\Persistence\Enums\CompanyPotential;
+use Exchange\Infrastructure\Persistence\Enums\CompanyStatus;
+use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

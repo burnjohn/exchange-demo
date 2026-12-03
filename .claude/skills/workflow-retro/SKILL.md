@@ -100,8 +100,7 @@ the Step 3 signal that justifies it. No `Target`, not a recommendation. Pass
 bar and examples: [examples.md](examples.md).
 
 **Insights curation.** Read the `INSIGHTS.md` of every module the run
-touched (`Modules/Statistic/`, `resources/js/`, `database/`, or the new
-parts). Propose, as recommendations with a `Target`:
+touched (`backend/`, `frontend/`, `database/`). Propose, as recommendations with a `Target`:
 
 - **convert** an entry into a system improvement: a rule in that module's
   `AGENTS.md`, a doc in `docs/`, a skill change, a check in `checks/`, or a

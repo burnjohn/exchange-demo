@@ -74,7 +74,7 @@ tests/
 | Kind | Extends | Touches | Example |
 |---|---|---|---|
 | Unit | `PHPUnit\Framework\TestCase` | Nothing external | `MetricRegistry`, `AccessPolicy`, `Money`, `Period` |
-| Feature | `Tests\TestCase` | Laravel app, MySQL, ClickHouse | `RunReport` use case, `POST /web-api/...` |
+| Feature | `Tests\TestCase` | Laravel app, MySQL, ClickHouse | `RunReport` use case, `POST /api/v1/reports/{name}` |
 | Contract | `Tests\TestCase` | HTTP + `openapi.yaml` | every documented response matches its schema |
 
 - Domain tests must not boot Laravel. Existing model: `tests/Unit/StatisticGroupedByDateTransformerTest.php`
@@ -149,7 +149,7 @@ Rules:
 
 ## 5. Factories (MEDIUM)
 
-`database/factories/*` — `DspCompanyFactory`, `SspCompanyFactory`, `SettingsDspFactory`, `SettingsSspFactory`,
+`database/seed/*Factory.php` — `DspCompanyFactory`, `SspCompanyFactory`, `SettingsDspFactory`, `SettingsSspFactory`,
 `UserFactory`. Compose with named states instead of long attribute arrays:
 
 ```php
