@@ -28,7 +28,9 @@ function optionsOf(control) {
 /** What the multiselect shows: the options whose code is in the parameters. */
 function selected(control) {
     const options = optionsOf(control);
-    const value = props.params[control.key];
+    let value = props.params[control.key];
+    // A URL with one value for a multi-select arrives as a plain string (`?status=passive`).
+    if (control.type === 'multi' && !Array.isArray(value)) value = value === undefined || value === null || value === '' ? [] : [value];
     if (Array.isArray(value)) return options.filter((option) => !option.codes && value.includes(option.code));
     return options.find((option) => String(option.code) === String(value)) ?? null;
 }
