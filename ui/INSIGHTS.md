@@ -34,6 +34,13 @@ Storybook preview.
 
 ## Tool and library notes
 
+### 2026-12-03 — `toHaveDisplayValue` breaks once a native select becomes `SelectField`
+`ExchangeReport.stories.js:271,282` assert `combobox 'Group by'` with `toHaveDisplayValue('Month'|'Week')`. That matcher
+works only on `input`, `textarea` and `select`. After S6 replaced native selects with the kit `SelectField` (a
+`role="combobox"` button), the week-guard play test throws, and `verify.sh --full` on 40c4b0b stops at
+`ui-tests stories`. Assert a kit combobox by its text (`toHaveTextContent`) or by `aria-*`, never by display value.
+In the same run `MultiSelect` "Countries with a group · AC-40" has 1 axe violation.
+
 ## Open questions
 
 ### 2026-12-02 — The "Other" pie slice never appears on the demo seed
