@@ -12,14 +12,20 @@ use Exchange\Domain\Reporting\ReportFilter;
 use Exchange\Domain\Reporting\ReportRequest;
 use Exchange\Domain\Reporting\Reports\ByCompany;
 use Exchange\Domain\Reporting\StatisticsStore;
+use Exchange\Domain\Reporting\YearAgoPeriod;
 
 /**
- * `POST /reports/company-changes`: what moved against the previous period. Exchange only (margin stays inside the
- * exchange). Both windows are the by-company report, so a company's figures here equal its row there; the links of
- * today are used for both periods.
+ * `POST /reports/company-changes`: what moved against the previous period, or against the same dates one year earlier
+ * (`compare=year`). Exchange only (margin stays inside the exchange). Both windows are the by-company report, so a
+ * company's figures here equal its row there; the links of today are used for both periods. When the year-ago period
+ * has deals for only part of its days, both windows are cut to the covered days (`coveredFrom`).
  */
 final class RunCompanyChanges
 {
+    public const string PREVIOUS = 'previous';
+
+    public const string YEAR = 'year';
+
     private const array COMPANY = ['companyId', 'companyName', 'companySides'];
 
     public function __construct(
@@ -30,17 +36,29 @@ final class RunCompanyChanges
     /**
      * @param  string  $from  YYYY-MM-DD
      * @param  string  $to  YYYY-MM-DD
-     * @return array{previousPeriod: array{from: string, to: string, hasData: bool}, counts: array<string, int>, items: list<array<string, mixed>>}
+     * @param  string  $compare  `previous` or `year`
+     * @return array{previousPeriod: array{from: string, to: string, hasData: bool}, compare: string, coveredFrom?: string, counts: array<string, int>, items: list<array<string, mixed>>}
      *
      * @throws CompanyChangesNotAllowed a buyer or seller asked
      */
-    public function handle(Actor $actor, string $from, string $to, ?int $manager = null, ?string $kind = null): array
+    public function handle(Actor $actor, string $from, string $to, ?int $manager = null, ?string $kind = null, string $compare = self::PREVIOUS): array
     {
         if (! $actor->isExchange()) {
             throw CompanyChangesNotAllowed::forPersona($actor->persona->value);
         }
 
-        $previous = PreviousPeriod::of($from, $to);
+        $coveredFrom = null;
+        if ($compare === self::YEAR) {
+            $previous = YearAgoPeriod::of($from, $to);
+            $first = $this->firstDealDay($previous['from'], $previous['to']);
+            if ($first !== null && $first > $previous['from']) {
+                $cut = YearAgoPeriod::cutTo($first, $from, $to, $previous);
+                [$from, $previous, $coveredFrom] = [$cut['period']['from'], $cut['baseline'], $cut['baseline']['from']];
+            }
+        } else {
+            $compare = self::PREVIOUS;
+            $previous = PreviousPeriod::of($from, $to);
+        }
         $now = $this->byCompany($from, $to, $manager);
         $before = $this->byCompany($previous['from'], $previous['to'], $manager);
 
@@ -75,6 +93,8 @@ final class RunCompanyChanges
 
         return [
             'previousPeriod' => [...$previous, 'hasData' => array_filter($before, fn (array $r): bool => $r['deals']) !== []],
+            'compare' => $compare,
+            ...($coveredFrom === null ? [] : ['coveredFrom' => $coveredFrom]),
             'counts' => $counts,
             'items' => $kind === null ? $items : array_values(array_filter($items, fn (array $i): bool => $i['kind'] === $kind)),
         ];
@@ -112,6 +132,31 @@ final class RunCompanyChanges
         }
 
         return $companies;
+    }
+
+    /**
+     * The first day with a deal on the exchange inside the window (any company, whatever the manager), or null.
+     */
+    private function firstDealDay(string $from, string $to): ?string
+    {
+        $page = $this->store->run($this->catalog->get(ByCompany::NAME), new ReportRequest(
+            dateFrom: $from,
+            dateTo: $to,
+            dimensions: ['date'],
+            metrics: ['dspSpend', 'sspSpend'],
+            dateGroup: 'day',
+        ));
+
+        $first = null;
+        foreach ($page['data'] ?? [] as $row) {
+            foreach ($row as $key => $value) {
+                if (is_string($key) && preg_match('/^(\d{4}-\d{2}-\d{2})__(dspSpend|sspSpend)$/', $key, $m) === 1 && (float) $value > 0.0 && ($first === null || $m[1] < $first)) {
+                    $first = $m[1];
+                }
+            }
+        }
+
+        return $first;
     }
 
     /**

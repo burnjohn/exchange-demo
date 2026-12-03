@@ -35,6 +35,20 @@ class CompanyChangesAccessTest extends TestCase
         }
     }
 
+    public function test_a_buyer_and_a_seller_get_403_for_the_year_ago_comparison(): void
+    {
+        $body = ['period' => ['from' => '2026-09-01', 'to' => '2026-11-30'], 'compare' => 'year'];
+
+        foreach ([$this->asBuyer($this->apex), $this->asSeller($this->sky)] as $headers) {
+            $response = $this->postJson('/api/v1/reports/company-changes', $body, $headers)->assertForbidden();
+            $this->assertArrayNotHasKey('items', $response->json());
+            $this->assertArrayNotHasKey('coveredFrom', $response->json());
+        }
+
+        // The refusal comes before validation: an invalid baseline is still 403 for them.
+        $this->postJson('/api/v1/reports/company-changes', [...$body, 'compare' => 'week'], $this->asBuyer($this->apex))->assertForbidden();
+    }
+
     public function test_it_is_403_even_for_a_request_that_would_be_invalid(): void
     {
         $this->postJson('/api/v1/reports/company-changes', [], $this->asBuyer($this->apex))->assertForbidden();

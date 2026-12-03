@@ -4,6 +4,7 @@
         "to": "2026-08-31",
         "hasData": true
     },
+    "compare": "previous",
     "counts": {
         "loss": 0,
         "stopped": 2,

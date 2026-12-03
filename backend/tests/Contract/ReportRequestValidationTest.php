@@ -180,10 +180,19 @@ class ReportRequestValidationTest extends TestCase
         $period = ['from' => '2026-09-01', 'to' => '2026-11-30'];
 
         $this->companyChanges(['period' => $period, 'kind' => 'shrank'])->assertStatus(422)->assertJsonValidationErrors(['kind']);
-        $this->companyChanges(['period' => $period, 'compare' => 'year'])->assertStatus(422)->assertJsonValidationErrors(['compare']);
+        $this->companyChanges(['period' => $period, 'compare' => 'week'])->assertStatus(422)->assertJsonValidationErrors(['compare']);
         $this->companyChanges(['period' => $period, 'filters' => []])->assertStatus(422);
         $this->companyChanges(['period' => ['from' => '01.09.2026', 'to' => '2026-11-30']])->assertStatus(422)->assertJsonValidationErrors(['period.from']);
         $this->companyChanges(['compare' => 'previous'])->assertStatus(422)->assertJsonValidationErrors(['period']);
+    }
+
+    public function test_company_changes_accepts_the_year_ago_baseline_and_echoes_it(): void
+    {
+        $period = ['from' => '2026-09-01', 'to' => '2026-11-30'];
+
+        $this->companyChanges(['period' => $period, 'compare' => 'year'])->assertOk()->assertJsonPath('compare', 'year');
+        $this->companyChanges(['period' => $period, 'compare' => 'previous'])->assertOk()->assertJsonPath('compare', 'previous');
+        $this->companyChanges(['period' => $period])->assertOk()->assertJsonPath('compare', 'previous');
     }
 
     public function test_company_changes_is_403_for_a_buyer_and_a_seller(): void

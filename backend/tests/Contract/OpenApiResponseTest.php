@@ -156,6 +156,26 @@ class OpenApiResponseTest extends TestCase
         $this->assertConforms('/reports/company-changes', 'post', $this->postJson('/api/v1/reports/company-changes', [...$body, 'kind' => 'new'], $this->asExchange()));
     }
 
+    public function test_company_changes_year_ago_conforms_when_the_baseline_is_partly_covered(): void
+    {
+        foreach ([['ssp_companies', $this->sky], ['dsp_companies', $this->apex]] as [$table, $account]) {
+            $company = DB::table('companies')->insertGetId(['name' => $account->name, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table($table)->where('id', $account->id)->update(['company_id' => $company]);
+        }
+
+        // The market trades from Jan 15 2026: Jan 2027 against Jan 2026 is covered from that day.
+        $response = $this->postJson('/api/v1/reports/company-changes', ['period' => ['from' => '2027-01-01', 'to' => '2027-01-31'], 'compare' => 'year'], $this->asExchange());
+        $response->assertOk();
+        $this->assertConforms('/reports/company-changes', 'post', $response);
+        $this->assertSame('year', $response->json('compare'));
+        $this->assertSame('2026-01-15', $response->json('coveredFrom'));
+
+        $empty = $this->postJson('/api/v1/reports/company-changes', ['period' => ['from' => '2030-02-01', 'to' => '2030-02-28'], 'compare' => 'year'], $this->asExchange());
+        $this->assertConforms('/reports/company-changes', 'post', $empty);
+        $this->assertFalse($empty->json('previousPeriod.hasData'));
+        $this->assertArrayNotHasKey('coveredFrom', $empty->json());
+    }
+
     public function test_company_changes_errors_have_the_documented_shapes(): void
     {
         $body = ['period' => ['from' => '2026-02-01', 'to' => '2026-02-28']];

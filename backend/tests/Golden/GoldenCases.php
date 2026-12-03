@@ -83,6 +83,8 @@ final class GoldenCases
             ]],
             // What changed on the seed (Sep - Nov against Jun - Aug); every kind that the seed has.
             'company-changes' => ['report' => 'company-changes', 'payload' => ['period' => ['from' => '2026-09-01', 'to' => '2026-11-30'], 'compare' => 'previous']],
+            // The same period against the same dates a year earlier; the seed starts in Oct 2025, so it is partly covered.
+            'company-changes-year' => ['report' => 'company-changes', 'payload' => ['period' => ['from' => '2026-09-01', 'to' => '2026-11-30'], 'compare' => 'year']],
             // The cabinets run the report as their own company (own side only).
             'buyer-by-company-totals' => ['report' => 'by-company', 'actor' => ['persona' => 'buyer', 'company' => 'Falcon Programmatic'], 'payload' => [
                 ...$sep, 'dimensions' => [], 'metrics' => ['dspSpend', 'impressions', 'ecpmDsp'],

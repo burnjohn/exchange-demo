@@ -9,7 +9,7 @@ use Exchange\Presentation\Http\Middleware\RequireActor;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The request of `company-changes`: a period, and optionally one manager and one kind. Nothing else. */
+/** The request of `company-changes`: a period, and optionally the baseline, one manager and one kind. Nothing else. */
 final class CompanyChangesHttpRequest extends FormRequest
 {
     private const string DATE = '/^\d{4}-\d{2}-\d{2}$/';
@@ -33,7 +33,7 @@ final class CompanyChangesHttpRequest extends FormRequest
             'period' => ['required', 'array:from,to'],
             'period.from' => ['required', 'string', 'regex:'.self::DATE, 'date_format:Y-m-d'],
             'period.to' => ['required', 'string', 'regex:'.self::DATE, 'date_format:Y-m-d', 'after_or_equal:period.from'],
-            'compare' => ['sometimes', 'in:previous'],
+            'compare' => ['sometimes', 'in:previous,year'],
             'manager' => ['nullable', 'integer', 'min:1'],
             'kind' => ['nullable', 'in:'.implode(',', CompanyChanges::KINDS)],
         ];

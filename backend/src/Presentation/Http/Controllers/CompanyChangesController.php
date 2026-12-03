@@ -26,6 +26,7 @@ final class CompanyChangesController
                 $data['period']['to'],
                 isset($data['manager']) ? (int) $data['manager'] : null,
                 $data['kind'] ?? null,
+                $data['compare'] ?? 'previous',
             );
         } catch (CompanyChangesNotAllowed $e) {
             return response()->json(['message' => $e->getMessage()], 403);
