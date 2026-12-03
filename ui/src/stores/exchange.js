@@ -228,7 +228,8 @@ export async function loadExchangeByPeriod(client, { today, filters, metric }) {
         ...base,
         status: status({ state: 'ready' }),
         periods: keys.map((key) => ({ key, label: periodLabel(key, group), partial: group !== 'week' && key.startsWith(current) })),
-        rows: page.data.map((r) => ({
+        // A one-side view keeps only the companies that have that side (the server answers the others with nulls).
+        rows: page.data.filter((r) => !R.SIDE_OF_REPORT[filters.reportType] || sides(r).includes(R.SIDE_OF_REPORT[filters.reportType])).map((r) => ({
             id: r[D.COMPANY_ID],
             name: r[D.COMPANY_NAME],
             sides: sides(r),

@@ -3,6 +3,7 @@ import { computed, getCurrentInstance } from 'vue';
 import { useAccessStore } from './store';
 import { getActor } from '@/api';
 import { homePath } from '@/personaRoutes';
+import SelectField from '@/components/SelectField/SelectField.vue';
 
 /** Demo persona switcher: shows who is acting and lets the demo audience change it. Only while the server allows it. */
 const access = useAccessStore();
@@ -19,17 +20,26 @@ const value = computed(() => {
     const actor = getActor();
     return actor.persona === 'exchange' ? 'exchange' : `${actor.persona}:${actor.companyId}`;
 });
-// Re-render the select once the company lists arrive, so its value is applied to existing options.
-const selectKey = computed(() => `${access.choices.buyers.length}:${access.choices.sellers.length}:${value.value}`);
+const options = computed(() => [
+    { value: 'exchange', label: 'Exchange' },
+    ...access.choices.buyers.map((c) => ({ value: `buyer:${c.id}`, label: c.name, group: 'Buyer (DSP)' })),
+    ...access.choices.sellers.map((c) => ({ value: `seller:${c.id}`, label: c.name, group: 'Seller (SSP)' })),
+]);
 
 const router = getCurrentInstance()?.proxy?.$router;
 
-async function change(event) {
-    const [persona, id] = event.target.value.split(':');
-    await access.switchTo(persona, id ? Number(id) : null);
-    // A new persona starts on its own home screen (the exchange report or its cabinet), like after a sign-in.
-    const target = router && homePath(access.actor);
-    if (target && router.currentRoute.path !== target) router.replace(target).catch(() => {});
+async function change(picked) {
+    const [persona, id] = String(picked).split(':');
+    // No screen runs requests for the new persona until it is on its own home screen.
+    access.switching = true;
+    try {
+        await access.switchTo(persona, id ? Number(id) : null);
+        // A new persona starts on its own home screen (the exchange report or its cabinet), like after a sign-in.
+        const target = router && homePath(access.actor);
+        if (target && router.currentRoute.path !== target) await router.replace(target).catch(() => {});
+    } finally {
+        access.switching = false;
+    }
 }
 </script>
 
@@ -37,18 +47,16 @@ async function change(event) {
     <div v-if="access.switcherEnabled" class="demo">
         <div class="demo__inner">
             <span class="demo__tag">Demo</span>
-            <label class="demo__field">
-                <span>View as</span>
-                <select :key="selectKey" class="demo__select" :value="value" @change="change">
-                    <option value="exchange">Exchange</option>
-                    <optgroup label="Buyer (DSP)">
-                        <option v-for="company in access.choices.buyers" :key="`b${company.id}`" :value="`buyer:${company.id}`">{{ company.name }}</option>
-                    </optgroup>
-                    <optgroup label="Seller (SSP)">
-                        <option v-for="company in access.choices.sellers" :key="`s${company.id}`" :value="`seller:${company.id}`">{{ company.name }}</option>
-                    </optgroup>
-                </select>
-            </label>
+            <SelectField
+                class="demo__field"
+                label="View as"
+                inline
+                compact
+                tip="Demo only: see the app as the exchange, or as one company's cabinet (what a buyer or seller would see)."
+                :options="options"
+                :value="value"
+                @change="change"
+            />
             <span class="demo__current" :title="'Acting as ' + label">{{ label }}</span>
         </div>
     </div>
@@ -82,24 +90,7 @@ async function change(event) {
     font-weight: var(--weight-semibold);
 }
 
-.demo__field {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    margin: 0;
-    font-weight: var(--weight-regular);
-}
 
-.demo__select {
-    max-width: 260px;
-    min-height: 32px;
-    padding: 0 var(--space-4);
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
-    font-size: var(--size-base);
-    color: var(--color-ink);
-}
 
 .demo__current {
     margin-left: auto;

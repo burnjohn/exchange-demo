@@ -3,7 +3,7 @@
         <FilterBar v-if="!forbidden" :filters="filters" @change="setFilters" @copy-link="copyCurrentLink" @export="exporter.download('exchange-totals', { filters })" />
         <p v-if="exporter.failed.value" class="export-error" role="alert">The export failed. Try again.</p>
 
-        <div class="page" :class="{ 'page--state': !ready && !stale }">
+        <div class="page" :class="{ 'page--state': !ready && !stale, 'page--refreshing': model.status.refreshing }" :aria-busy="model.status.refreshing ? 'true' : null">
             <ReportState
                 :status="model.status"
                 context="exchange"
@@ -20,15 +20,23 @@
                         <div class="hero__card">
                             <div class="hero__figures">
                                 <HeroFigure
-                                    :label="`Exchange net profit, ${model.periodLabel}`"
-                                    :value="model.hero.netProfit"
-                                    :delta="model.hero.delta"
-                                    :tip="HERO_TIP"
+                                    :label="`${heroView.label}, ${model.periodLabel}`"
+                                    :value="heroView.value"
+                                    :delta="heroView.delta"
+                                    :tip="heroView.tip"
                                 />
                                 <CalculationLine :calculation="model.calculation" />
                             </div>
                             <div class="hero__chart">
-                                <MirroredBarChart :months="model.months" :partial-month="model.partialMonth" />
+                                <MirroredBarChart
+                                    :key="filters.reportType"
+                                    :months="chartView.months"
+                                    :partial-month="model.partialMonth"
+                                    :title="chartView.title"
+                                    :legend-up="chartView.legendUp"
+                                    :legend-down="chartView.legendDown"
+                                    :fields="chartView.fields"
+                                />
                             </div>
                         </div>
                     </section>
@@ -40,7 +48,10 @@
                                     <h2 id="share-title" class="share__title wide">{{ shareCopy.title }}</h2>
                                     <p class="share__lead">{{ shareCopy.lead(model.periodLabel) }}</p>
                                 </div>
-                                <SegmentedControl label="Side of the trade" :options="SHARE_SIDES" :value="shareSide" @change="shareSide = $event" />
+                                <span class="switch-tip">
+                                    <SegmentedControl label="Side of the trade" :options="shareSides" :value="shareSide" @change="shareSide = $event" />
+                                    <InfoTip label="Side of the trade" text="Whose share the donut shows: what buyers paid us, or what we paid sellers. The two never overlap: each deal has one buyer and one seller." align="end" />
+                                </span>
                             </div>
                             <ShareDonut
                                 :slices="share.slices"
@@ -64,7 +75,10 @@
                                         <a :href="CHANGES_PATH" class="link" data-test="what-changed-link" @click="goChanges">What changed since {{ withoutYear(model.previousPeriodLabel) }}</a>
                                     </p>
                                 </div>
-                                <SegmentedControl label="Table layout" :options="MODES" value="totals" routed @change="emit('mode', $event)" />
+                                <span class="switch-tip">
+                                    <SegmentedControl label="Table layout" :options="MODES" value="totals" routed @change="emit('mode', $event)" />
+                                    <InfoTip label="Table layout" text="Totals: one row per company with the whole period. By period: one column per month, week or day." align="end" />
+                                </span>
                             </div>
                             <CompanyTable
                                 :rows="shownRows"
@@ -115,6 +129,8 @@ import CompanyPanel from '../../components/CompanyPanel/CompanyPanel.vue';
 import CompanyTable from '../../components/CompanyTable/CompanyTable.vue';
 import FilterBar from '../../components/FilterBar/FilterBar.vue';
 import HeroFigure from '../../components/HeroFigure/HeroFigure.vue';
+import InfoTip from '../../components/InfoTip/InfoTip.vue';
+import { useKeepInView } from './keepInView.js';
 import MirroredBarChart from '../../components/MirroredBarChart/MirroredBarChart.vue';
 import ReportState from '../../components/ReportState/ReportState.vue';
 import SegmentedControl from '../../components/SegmentedControl/SegmentedControl.vue';
@@ -149,7 +165,48 @@ const exporter = useExport();
 // The share card reads the rows of the table (same response, same filters): no request of its own (share spec AC-10).
 const shareSide = ref('bought');
 const share = computed(() => shareSlices(model.value.rows, shareSide.value));
-const shareCopy = computed(() => SHARE_COPY[shareSide.value]);
+
+/*
+ * The top of the screen follows the report type (financial-report-views.md §1): by buyer answers "how much did
+ * buyers pay us" (Σ bought), by seller "how much did we pay sellers" (Σ sold); by company and by region keep the
+ * exchange net profit. Net profit itself is the same in every view: each deal has one buyer and one seller.
+ */
+const SIDE = { 'by-buyer': 'bought', 'by-seller': 'sold' };
+const oneSide = computed(() => SIDE[filters.reportType] || null);
+watch(oneSide, (side) => { shareSide.value = side || 'bought'; }, { immediate: true });
+const shareSides = computed(() => {
+    if (oneSide.value) return SHARE_SIDES.filter((o) => o.value === oneSide.value);
+    if (filters.reportType === 'by-region') return [{ value: 'bought', label: 'Bought from us, by region' }, { value: 'sold', label: 'Sold to us, by region' }];
+    return SHARE_SIDES;
+});
+const shareCopy = computed(() => {
+    const copy = SHARE_COPY[shareSide.value];
+    if (filters.reportType !== 'by-region') return copy;
+    return {
+        ...copy,
+        title: shareSide.value === 'bought' ? 'Bought from us, by region: share of the period' : 'Sold to us, by region: share of the period',
+        lead: (period) => `Each region's share of everything ${shareSide.value === 'bought' ? 'bought from us' : 'sold to us'} in ${period}, by the region of the endpoint. Hover a row or a slice to see its numbers.`,
+    };
+});
+const heroView = computed(() => {
+    const m = model.value;
+    if (oneSide.value === 'bought') return { label: 'Bought from us, all buyers', value: m.calculation.bought, delta: m.calculation.boughtDelta, tip: 'What buyers paid the exchange in the period: the Total of the buyers table.' };
+    if (oneSide.value === 'sold') return { label: 'Sold to us, all sellers', value: m.calculation.sold, delta: m.calculation.soldDelta, tip: 'What the exchange paid sellers in the period: the Total of the sellers table.' };
+    return { label: 'Exchange net profit', value: m.hero.netProfit, delta: m.hero.delta, tip: HERO_TIP };
+});
+const chartView = computed(() => {
+    const months = model.value.months;
+    if (oneSide.value === 'bought') {
+        return { months: months.map((x) => ({ ...x, sold: null })), title: 'Money in from buyers, by month', legendUp: 'Bought from us', legendDown: 'Sold to us: see By seller',
+            fields: [{ key: 'bought', label: 'bought' }, { key: 'netProfit', label: 'net profit' }] };
+    }
+    if (oneSide.value === 'sold') {
+        return { months: months.map((x) => ({ ...x, bought: null })), title: 'Money out to sellers, by month', legendUp: 'Bought from us: see By buyer', legendDown: 'Sold to us, below the line',
+            fields: [{ key: 'sold', label: 'sold' }, { key: 'netProfit', label: 'net profit' }] };
+    }
+    return { months, title: 'Money in from buyers, out to sellers', legendUp: 'Bought from us, above the line', legendDown: 'Sold to us, below',
+        fields: [{ key: 'bought', label: 'bought' }, { key: 'sold', label: 'sold' }, { key: 'gross', label: 'gross' }, { key: 'netProfit', label: 'net profit' }] };
+});
 
 const ready = computed(() => model.value.status.state === 'ready');
 const stale = computed(() => Boolean(model.value.status.stale));
@@ -201,7 +258,10 @@ function pick(id) {
     toggleEndpoints(id);
 }
 
+const keepTable = useKeepInView(() => document.getElementById('companies-title'), () => Boolean(model.value.status.refreshing));
+
 function setFilters(change) {
+    keepTable();
     Object.assign(filters, change);
     selectedId.value = null;
     expandedId.value = null;
@@ -237,6 +297,18 @@ if (props.selected !== null) {
 </script>
 
 <style scoped>
+.page--refreshing {
+    opacity: 0.55;
+    transition: opacity var(--motion-fast);
+    pointer-events: none;
+}
+
+.switch-tip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
 .page {
     max-width: var(--layout-max-exchange);
     margin: 0 auto;

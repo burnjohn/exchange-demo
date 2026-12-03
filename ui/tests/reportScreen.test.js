@@ -106,13 +106,15 @@ describe('useConfigReport: parameters, URL and request (AC-41, AC-42)', () => {
         destroy();
     });
 
-    it('a URL without parameters waits for Generate', async () => {
+    it('a URL without parameters runs on the defaults (the last three full months)', async () => {
         const transport = recordingTransport();
         const { store, destroy } = mountStore(financialOverview, transport, { query: {} });
         store.open();
         await settle();
-        expect(transport.calls.filter((c) => c.name === 'financial-overview')).toHaveLength(0);
-        expect(store.status.value).toBe('idle');
+        const runs = transport.calls.filter((c) => c.name === 'financial-overview');
+        expect(runs).toHaveLength(1);
+        expect(runs[0].request).toEqual(financialOverview.buildRequest(financialOverview.defaults(), CTX(), financialOverview.toggles(CTX())));
+        expect(store.status.value).toBe('ok');
         destroy();
     });
 
@@ -187,12 +189,12 @@ describe('ReportScreen (AC-40)', () => {
         wrapper.destroy();
     });
 
-    it('Generate runs the request; charts open on demand with the kit line and share charts', async () => {
+    it('opens with data; Generate runs the request again; charts open on demand', async () => {
         const { wrapper, transport } = await mountScreen(financialOverview, {});
-        expect(transport.calls.filter((c) => c.name === 'financial-overview')).toHaveLength(0);
+        expect(transport.calls.filter((c) => c.name === 'financial-overview')).toHaveLength(1);
         await wrapper.find('form[aria-label="Filters"]').trigger('submit');
         await settle();
-        expect(transport.calls.filter((c) => c.name === 'financial-overview')).toHaveLength(1);
+        expect(transport.calls.filter((c) => c.name === 'financial-overview')).toHaveLength(2);
         const toggle = wrapper.findAll('button').filter((b) => b.text() === 'Show charts').at(0);
         await toggle.trigger('click');
         expect(wrapper.find('.trend').exists()).toBe(true);

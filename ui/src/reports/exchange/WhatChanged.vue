@@ -3,8 +3,8 @@
         <AppHeader v-bind="header" routed @navigate="emit('navigate', $event)" />
 
         <section v-if="!forbidden" aria-label="Filters" class="filters">
-            <SelectField label="Period" :options="filters.options.periods" :value="filters.period" @change="setFilters({ period: $event })" />
-            <SelectField label="Account manager" :options="managers" :value="filters.managerId" @change="setFilters({ managerId: $event })" />
+            <SelectField label="Period" tip="Each company is compared with itself in the period of the same length just before." :options="filters.options.periods" :value="filters.period" @change="setFilters({ period: $event })" />
+            <SelectField label="Account manager" tip="Only the changes of this account manager's companies." :options="managers" :value="filters.managerId" @change="setFilters({ managerId: $event })" />
         </section>
 
         <div class="page">

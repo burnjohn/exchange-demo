@@ -90,9 +90,9 @@ exports[`report requests per URL (AC-41, AC-42) > arpc {"from":"2026-03","to":"2
 
 exports[`report requests per URL (AC-41, AC-42) > arpc {} 1`] = `
 {
-  "dateFrom": "2026-12-01",
+  "dateFrom": "2026-09-01",
   "dateGroup": null,
-  "dateTo": "2026-12-31",
+  "dateTo": "2026-11-30",
   "dimensions": [
     "dateMonth",
     "potential",
@@ -122,9 +122,9 @@ exports[`report requests per URL (AC-41, AC-42) > arpc {} 1`] = `
 
 exports[`report requests per URL (AC-41, AC-42) > financial-overview {"company":"Acme"} 1`] = `
 {
-  "dateFrom": "2026-12-02",
+  "dateFrom": "2026-09-01",
   "dateGroup": "day",
-  "dateTo": "2026-12-02",
+  "dateTo": "2026-11-30",
   "dimensions": [
     "dateMonth",
     "dspCompanyName",
@@ -334,9 +334,9 @@ exports[`report requests per URL (AC-41, AC-42) > financial-overview {"dateFrom"
 
 exports[`report requests per URL (AC-41, AC-42) > financial-overview {} 1`] = `
 {
-  "dateFrom": "2026-12-02",
+  "dateFrom": "2026-09-01",
   "dateGroup": "day",
-  "dateTo": "2026-12-02",
+  "dateTo": "2026-11-30",
   "dimensions": [
     "dateMonth",
     "dspCompanyName",
@@ -424,9 +424,9 @@ exports[`report requests per URL (AC-41, AC-42) > profit-by {"side":"SSP","type"
 
 exports[`report requests per URL (AC-41, AC-42) > profit-by {"side":"SSP","type":"sspWorkingAccountManager","accountManager":"3"} 1`] = `
 {
-  "dateFrom": "2026-12-01",
+  "dateFrom": "2026-09-01",
   "dateGroup": "history",
-  "dateTo": "2026-12-31",
+  "dateTo": "2026-11-30",
   "dimensions": [
     "dateWeek",
     "sspWorkingAccountManager",
@@ -456,9 +456,9 @@ exports[`report requests per URL (AC-41, AC-42) > profit-by {"side":"SSP","type"
 
 exports[`report requests per URL (AC-41, AC-42) > profit-by {} 1`] = `
 {
-  "dateFrom": "2026-12-01",
+  "dateFrom": "2026-09-01",
   "dateGroup": "history",
-  "dateTo": "2026-12-31",
+  "dateTo": "2026-11-30",
   "dimensions": [
     "dateWeek",
     "sspWorkingAccountManager",

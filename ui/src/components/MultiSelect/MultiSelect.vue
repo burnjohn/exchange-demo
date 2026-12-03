@@ -1,6 +1,9 @@
 <template>
     <div ref="root" class="ms" @keydown.esc="close">
-        <span :id="labelId" class="ms__label">{{ label }}</span>
+        <span class="ms__head">
+            <span :id="labelId" class="ms__label">{{ label }}</span>
+            <InfoTip v-if="tip" :label="label" :text="tip" />
+        </span>
         <button
             type="button"
             class="ms__button"
@@ -47,6 +50,7 @@ let seq = 0;
 // list. An option with `codes` is a group (a country group): ticking it adds its members, never itself.
 // Controlled: `value` (codes) in, `change(codes)` out. Escape or a click outside closes it.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
+import InfoTip from '../InfoTip/InfoTip.vue';
 
 const props = defineProps({
     label: { type: String, required: true },
@@ -56,6 +60,8 @@ const props = defineProps({
     value: { type: Array, default: () => [] },
     /** Text when nothing is selected. */
     placeholder: { type: String, default: 'All' },
+    /** What the filter does, in an info tooltip beside the label. */
+    tip: { type: String, default: '' },
 });
 
 const emit = defineEmits(['change']);
@@ -117,6 +123,13 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', outside));
     gap: var(--space-3);
     font-size: var(--size-md);
     color: var(--color-secondary);
+}
+
+.ms__head {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 18px;
 }
 
 .ms__button {

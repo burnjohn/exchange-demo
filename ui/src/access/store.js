@@ -14,6 +14,8 @@ export const useAccessStore = defineStore('access', {
         loaded: false,
         error: null,
         choices: { buyers: [], sellers: [] },
+        /** True from a persona switch until the app has moved to the new persona's home screen. */
+        switching: false,
     }),
     getters: {
         persona: (state) => state.me?.persona ?? 'exchange',

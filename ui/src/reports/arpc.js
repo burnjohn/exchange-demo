@@ -14,7 +14,6 @@ const TYPES = [
 export const arpcTypes = TYPES;
 export const arpcType = (code) => TYPES.find((type) => type.code === code) ?? TYPES[0];
 
-const thisMonth = () => moment().format('YYYY-MM');
 
 export const monthsBetween = (from, to) => {
     const months = [];
@@ -78,7 +77,7 @@ export default {
     noExport: true,
     noToggles: true,
 
-    defaults: () => ({ from: thisMonth(), to: thisMonth(), type: 'account_manager', manager: '' }),
+    defaults: () => ({ from: moment().subtract(3, 'month').format('YYYY-MM'), to: moment().subtract(1, 'month').format('YYYY-MM'), type: 'account_manager', manager: '' }),
     toggles: () => [],
     sort: { by: null, desc: false },
 

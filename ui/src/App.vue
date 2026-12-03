@@ -25,7 +25,7 @@ const routeFits = () => !redirectFor(vm.$route.path, access.actor);
             <template v-else>{{ access.error.message }}</template>
         </div>
         <DataLayer v-else-if="access.loaded && access.actor" :key="`${access.persona}:${access.me?.company?.id ?? ''}`" :actor="access.actor">
-            <router-view v-if="routeFits()" :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
+            <router-view v-if="!access.switching && routeFits()" :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
         </DataLayer>
         <p v-else class="app__loading" role="status">Loading…</p>
     </div>
@@ -34,6 +34,8 @@ const routeFits = () => !redirectFor(vm.$route.path, access.actor);
 <style scoped>
 .app {
     min-height: 100vh;
+    /* Full-width backgrounds of sticky rows never add a horizontal scroll (clip keeps position: sticky working). */
+    overflow-x: clip;
     background: var(--color-ground);
 }
 

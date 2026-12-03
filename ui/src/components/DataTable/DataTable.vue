@@ -197,7 +197,7 @@ thead th {
 }
 
 .dt__group {
-    padding: var(--space-5) var(--space-6) var(--space-2);
+    padding: var(--space-7) var(--space-8) var(--space-3);
     border-bottom: 1px solid var(--color-line);
     font-size: var(--size-sm-plus);
     font-weight: var(--weight-semibold);
@@ -212,7 +212,7 @@ thead th {
 
 .dt__th {
     top: 0;
-    padding: var(--space-5) var(--space-6);
+    padding: var(--space-6) var(--space-8);
     border-bottom: 1px solid var(--color-line-strong);
     font-size: var(--size-sm-plus);
     font-weight: var(--weight-medium);
@@ -223,7 +223,7 @@ thead th {
 }
 
 .dt__groups + tr .dt__th {
-    top: 34px;
+    top: 41px;
 }
 
 .dt__sort {
@@ -248,7 +248,8 @@ thead th {
 }
 
 .dt__td {
-    padding: var(--space-5) var(--space-6);
+    height: 52px;
+    padding: var(--space-6) var(--space-8);
     border-bottom: 1px solid var(--color-line);
     background: var(--color-surface);
     font-weight: var(--weight-regular);

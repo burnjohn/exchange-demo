@@ -33,6 +33,7 @@
                             v-if="control.type === 'daterange' || control.type === 'monthrange'"
                             :key="`${control.keyFrom}-range`"
                             :label="textOf(control.label)"
+                            :tip="tipFor(control)"
                             :kind="control.type === 'daterange' ? 'date' : 'month'"
                             :from="params[control.keyFrom]"
                             :to="params[control.keyTo]"
@@ -42,6 +43,7 @@
                             v-else-if="control.type === 'multi'"
                             :key="control.key"
                             :label="textOf(control.label)"
+                            :tip="tipFor(control)"
                             :options="optionsOf(control)"
                             :value="params[control.key]"
                             @change="report.set(control.key, $event)"
@@ -49,15 +51,15 @@
                         <div v-else :key="control.key" class="filters__select">
                             <SelectField
                                 :label="textOf(control.label)"
+                                :tip="tipFor(control)"
                                 :options="selectOptions(control)"
                                 :value="String(params[control.key] ?? '')"
                                 @change="report.set(control.key, $event)"
                             />
-                            <InfoTip v-if="tipOf(control)" class="filters__tip" :label="textOf(control.label)" :text="tipOf(control)" />
                         </div>
                     </template>
                     <div class="filters__actions">
-                        <AppButton type="submit" variant="primary" :disabled="report.status.value === 'loading'">Generate</AppButton>
+                        <AppButton type="submit" variant="primary" title="Runs the report with these filters and puts them in the address, so the link opens the same report." :disabled="report.status.value === 'loading'">Generate</AppButton>
                     </div>
                 </form>
 
@@ -65,19 +67,20 @@
                     <MultiSelect
                         v-if="!config.noToggles && toggles.length"
                         label="Columns"
+                        tip="Which columns the table shows. Status, priority and the other company details also change what the report asks for: press Generate after changing them."
                         placeholder="None"
                         :options="toggleOptions"
                         :value="visibleToggles"
                         @change="setToggles"
                     />
-                    <AppButton v-if="view.charts" :aria-pressed="showCharts ? 'true' : 'false'" @click="showCharts = !showCharts">
+                    <AppButton v-if="view.charts" title="Shows or hides the trend of the top 20 and their share of the total." :aria-pressed="showCharts ? 'true' : 'false'" @click="showCharts = !showCharts">
                         {{ showCharts ? 'Hide charts' : 'Show charts' }}
                     </AppButton>
                     <template v-if="!config.noExport && can('export')">
-                        <AppButton icon="download" :disabled="report.exporting.value" @click="report.download('xlsx')">
+                        <AppButton icon="download" title="Downloads this report as an Excel file: the same request, rows and columns." :disabled="report.exporting.value" @click="report.download('xlsx')">
                             {{ report.exporting.value ? 'Exporting…' : 'Export Excel' }}
                         </AppButton>
-                        <AppButton :disabled="report.exporting.value" @click="report.download('csv')">CSV</AppButton>
+                        <AppButton title="Downloads this report as a CSV file." :disabled="report.exporting.value" @click="report.download('csv')">CSV</AppButton>
                     </template>
                     <p v-if="report.exportFailed.value" class="note note--error" role="alert">{{ report.exportFailed.value }}</p>
                     <p v-if="config.legend" class="legend"><span class="legend__swatch" aria-hidden="true"></span>{{ config.legend }}</p>
@@ -167,7 +170,29 @@ const heading = computed(() => props.config.tab || props.config.title);
 document.title = `${heading.value} | AdExchange`;
 
 const textOf = (value) => (typeof value === 'function' ? value(params.value) : value);
-const tipOf = (control) => (control.tooltip ? control.tooltip(params.value) : '');
+/** What a filter does: the config's own note first (e.g. the integration-type caveat), else a line per kind. */
+const CONTROL_TIPS = {
+    dateFrom: 'The days the report covers, both ends included.',
+    from: 'The months the report covers, both ends included.',
+    type: 'What one row of the table is: a buyer (DSP), a seller (SSP), a region, or a manager.',
+    groupBy: 'One column per day, week, month or quarter of the period.',
+    side: 'Whose companies the report reads: sellers (SSP) or buyers (DSP).',
+    company: 'Only these companies. Empty: all of them.',
+    accountManager: 'Only the companies of this account manager.',
+    salesManager: 'Only the companies of this BizDev manager.',
+    manager: 'Only this manager. Empty: every manager, one row each.',
+    intFrom: 'Only companies integrated in these months.',
+    lostFrom: 'Only companies lost in these months.',
+    priority: 'Only companies of these priorities (high, medium, low).',
+    status: 'Only companies in these statuses.',
+    country: 'Only companies from these countries. A group adds all its countries.',
+    integration: 'Only this integration type.',
+};
+const tipFor = (control) => {
+    const own = control.tooltip ? control.tooltip(params.value) : '';
+    const base = CONTROL_TIPS[control.key ?? control.keyFrom] || '';
+    return [base, own].filter(Boolean).join(' ');
+};
 
 const controls = computed(() => props.config.controls.filter((control) => !control.show || control.show(params.value, report.ctx.value)));
 
@@ -247,7 +272,7 @@ onMounted(() => {
 .page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-9);
+    gap: var(--space-12);
     max-width: var(--layout-max-exchange);
     margin: 0 auto;
     padding: var(--space-10) var(--layout-gutter) 56px;
@@ -263,9 +288,9 @@ onMounted(() => {
 .card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-9);
+    gap: var(--space-12);
     min-width: 0;
-    padding: clamp(18px, 2.6vw, 32px);
+    padding: clamp(20px, 3vw, 40px);
     border-radius: var(--radius-card);
     background: var(--color-surface);
 }
@@ -296,7 +321,7 @@ onMounted(() => {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--space-7) var(--space-8);
+    gap: var(--space-10) var(--space-12);
 }
 
 .filters__select {
@@ -317,8 +342,8 @@ onMounted(() => {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--space-4) var(--space-6);
-    padding-top: var(--space-6);
+    gap: var(--space-6) var(--space-8);
+    padding-top: var(--space-10);
     border-top: 1px solid var(--color-line);
 }
 

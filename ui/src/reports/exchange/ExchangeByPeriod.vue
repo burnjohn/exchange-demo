@@ -3,7 +3,7 @@
         <FilterBar v-if="!forbidden" :filters="filters" @change="setFilters" @copy-link="copyCurrentLink" @export="exporter.download('exchange-by-period', { filters, metric })" />
         <p v-if="exporter.failed.value" class="export-error" role="alert">The export failed. Try again.</p>
 
-        <div class="page">
+        <div class="page" :class="{ 'page--refreshing': model.status.refreshing }" :aria-busy="model.status.refreshing ? 'true' : null">
             <ReportState
                 :status="model.status"
                 context="exchange"
@@ -35,7 +35,10 @@
                             </p>
                         </div>
                         <div class="body__controls">
-                            <SegmentedControl label="Metric" :options="METRIC_OPTIONS" :value="metric" @change="setMetric" />
+                            <span class="switch-tip">
+                                <SegmentedControl label="Metric" :options="metricOptions" :value="metric" @change="setMetric" />
+                                <InfoTip label="Metric" text="The number in every cell: net profit, what buyers paid us, what we paid sellers, or the difference of the two. One metric at a time." />
+                            </span>
                             <SegmentedControl label="Table layout" :options="MODES" value="by-period" routed @change="emit('mode', $event)" />
                         </div>
                     </div>
@@ -64,6 +67,8 @@
 // Total column, Δ and a Total row; above 13 columns the grid gives way to "Switch to Month" / "Narrow the
 // period". Data only from useExchangeByPeriod.
 import { computed, ref } from 'vue';
+import InfoTip from '../../components/InfoTip/InfoTip.vue';
+import { useKeepInView } from './keepInView.js';
 import { useExport } from '../../stores/exports.js';
 import { copyCurrentLink } from './urlState.js';
 import { useActor } from '../../access/actor.js';
@@ -104,12 +109,32 @@ const previousLabel = computed(() => {
 /** The KPI of the chosen metric; Net (bought − sold) has no exchange total (its Total row prints "—"). */
 const kpi = computed(() => (model.value.totalRow && model.value.totalRow.total !== null ? METRIC_KPI[metric.value] || null : null));
 
+/** Metrics a report type can show: one-side views drop the other side and the net of both; regions drop the net. */
+const METRICS_OF = {
+    'by-buyer': ['netProfit', 'dspSpend'],
+    'by-seller': ['netProfit', 'sspSpend'],
+    'by-region': ['netProfit', 'dspSpend', 'sspSpend'],
+};
+const metricOptions = computed(() => {
+    const allowed = METRICS_OF[filters.reportType];
+    return allowed ? METRIC_OPTIONS.filter((o) => allowed.includes(o.value)) : METRIC_OPTIONS;
+});
+
+const keepTable = useKeepInView(() => document.querySelector('.body__title'), () => Boolean(model.value.status.refreshing));
+
 function setFilters(change) {
+    keepTable();
     Object.assign(filters, change);
+    // A metric the new report type does not have falls back to net profit, in the same reload.
+    if (change.reportType && !metricOptions.value.some((o) => o.value === metric.value)) {
+        metric.value = 'netProfit';
+        change = { ...change, metric: 'netProfit' };
+    }
     emit('change', change);
 }
 
 function setMetric(value) {
+    keepTable();
     metric.value = value;
     emit('change', { metric: value });
 }
@@ -132,6 +157,18 @@ function focusPeriod() {
 </script>
 
 <style scoped>
+.page--refreshing {
+    opacity: 0.55;
+    transition: opacity var(--motion-fast);
+    pointer-events: none;
+}
+
+.switch-tip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
 .export-error {
     max-width: var(--layout-max-exchange);
     margin: 0 auto;

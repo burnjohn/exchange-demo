@@ -22,7 +22,8 @@ export const Manager = {
     }),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Account manager' }), 'Liam Brooks');
+        await userEvent.click(canvas.getByRole('combobox', { name: 'Account manager' }));
+        await userEvent.click(canvas.getByRole('option', { name: 'Liam Brooks' }));
         await expect(canvas.getByText('Manager id: 7')).toBeInTheDocument();
     },
 };

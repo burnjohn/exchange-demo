@@ -1,6 +1,6 @@
 <template>
     <fieldset class="range">
-        <legend class="range__label">{{ label }}</legend>
+        <legend class="range__label">{{ label }}<InfoTip v-if="tip" class="range__tip" :label="label" :text="tip" /></legend>
         <div class="range__inputs">
             <input
                 class="range__input"
@@ -26,8 +26,12 @@
 <script setup>
 // Date or month range of the S6 report filters: two native inputs (YYYY-MM-DD or YYYY-MM, the values the report
 // configs keep in the URL). Controlled: `from`/`to` in, `change({ from, to })` out.
+import InfoTip from '../InfoTip/InfoTip.vue';
+
 defineProps({
     label: { type: String, required: true },
+    /** What the range filters, in an info tooltip beside the label. */
+    tip: { type: String, default: '' },
     /** 'date' (days) or 'month'. */
     kind: { type: String, default: 'date', validator: (v) => ['date', 'month'].includes(v) },
     from: { type: String, default: '' },
@@ -54,6 +58,10 @@ const emit = defineEmits(['change']);
     margin-bottom: var(--space-3);
     font-size: var(--size-md);
     color: var(--color-secondary);
+}
+
+.range__tip {
+    margin-left: var(--space-1);
 }
 
 .range__inputs {

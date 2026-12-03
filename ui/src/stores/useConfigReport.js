@@ -4,7 +4,7 @@
 // app (the injected transport and actor), loads the filter lists and the General ARPC row, and exports.
 import { computed, ref, watch } from 'vue';
 import { useReportClient } from '../api/reportClient.js';
-import { hasParams, queryToState, stateToQuery } from '../reports/urlState.js';
+import { queryToState, stateToQuery } from '../reports/urlState.js';
 import { arpcType, generalArpcRow, generalRequest } from '../reports/arpc.js';
 import { useReferenceStore } from './reference.js';
 import { saveBlob } from './exports.js';
@@ -126,10 +126,10 @@ export function useConfigReport(config, getContext, { query = {}, onQuery = () =
         return config.present(params.value, ctx.value, toggles.value, rows.value, { general: general.value, managers });
     });
 
-    /** Opens the report: lists load; a URL with parameters is a shared link and shows its result right away. */
+    /** Opens the report: lists load and the report runs at once, on the URL's parameters or the defaults. */
     function open() {
         loadLists();
-        if (hasParams(query, config.defaults())) run();
+        run();
     }
 
     return { params, toggles, rows, status, error, general, generalStatus, view, exporting, exportFailed, reference, ctx, set, run, open, loadGeneral, download };
