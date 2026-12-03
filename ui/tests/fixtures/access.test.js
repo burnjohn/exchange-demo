@@ -1,11 +1,13 @@
 // Spec AC-11: buyer and seller fixtures contain nothing the contract withholds from them; cabinet invariants.
 import { describe, expect, it } from 'vitest';
-import { COMPARISON_SUFFIX, PERIOD_SEPARATOR, PERSONA_ALLOWED, WITHHELD_FROM } from '../../src/api/contract.js';
+import { COMPARISON_SUFFIX, PERIOD_SEPARATOR, allowedFor, withheldFor } from '../../src/api/contract.js';
 import { FIXTURES } from '../../src/mocks/fixtures/index.js';
 import { PREV, SEL, cents, company, one } from './helpers.js';
 
 /** API persona a fixture answers: a both-sided cabinet runs its sold side as seller, its bought side as buyer. */
 const apiPersona = (f) => (f.actor.persona === 'both' ? (f.caseId.endsWith('-sold') ? 'seller' : 'buyer') : f.actor.persona);
+/** A both-sided cabinet's company has both sides; the others have their own. */
+const sidesOf = (f) => (f.actor.persona === 'both' ? ['buyer', 'seller'] : [f.actor.persona]);
 const cabinets = FIXTURES.filter((f) => f.actor.persona !== 'exchange');
 
 /** The field name behind a response key: `2026-09__dspSpendComparison` → `dspSpend`. */
@@ -25,8 +27,7 @@ export function keysOf(value, path = '') {
 
 /** Withheld names a fixture leaks: in any key (recursively) or among the requested names. */
 export function leaks(f) {
-    const persona = apiPersona(f);
-    const withheld = new Set([...WITHHELD_FROM.common, ...WITHHELD_FROM[persona]]);
+    const withheld = new Set(withheldFor(apiPersona(f), sidesOf(f)));
     const fromKeys = keysOf(f).filter(({ key }) => withheld.has(fieldOf(key))).map(({ path }) => path);
     const requested = [...f.request.dimensions, ...f.request.metrics, ...(f.request.filters || []).map((x) => x.name)];
     return [...fromKeys, ...requested.filter((n) => withheld.has(n)).map((n) => `request: ${n}`)];
@@ -40,7 +41,7 @@ describe('access (spec AC-11)', () => {
     for (const f of cabinets) {
         it(`${f.file}: no withheld key, only the persona's allowed metrics and dimensions`, () => {
             expect(leaks(f)).toEqual([]);
-            const allowed = PERSONA_ALLOWED[apiPersona(f)];
+            const allowed = allowedFor(apiPersona(f), sidesOf(f));
             expect(f.request.metrics.every((m) => allowed.metrics.includes(m))).toBe(true);
             expect(f.request.dimensions.every((d) => allowed.dimensions.includes(d))).toBe(true);
             for (const row of f.response.data) {

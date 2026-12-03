@@ -1,7 +1,9 @@
-// L0 contract of the report UI (plan docs/plans/2026-12-02-report-ui-storybook.md).
+// L0 contract of the report UI (plans docs/plans/2026-12-02-report-ui-storybook.md and
+// docs/plans/2026-12-02-financial-report-redesign.md).
 // The shapes mirror backend/api/openapi.yaml (OpenAPI v1). Executors never change this file; a mismatch is a
-// hand-off. Dimension and metric names follow the redesign spec's *Contracts* table; R4 fixes the final names
-// and they are renamed here (and in the fixtures) in one edit.
+// hand-off. The names are final (redesign spec *Contracts*): `sspSpend`, `dspSpend`, `companySides`; the first
+// version's `sold`, `bought`, `sides` are gone. `tests/contract/names.contract.test.js` keeps this file and the
+// YAML in step.
 
 /**
  * @typedef {'exchange' | 'buyer' | 'seller'} Persona
@@ -21,6 +23,15 @@
  */
 
 /**
+ * @typedef {object} Me  GET /me
+ * @property {Persona} persona
+ * @property {{ id: number, name: string, sides: Array<'buyer' | 'seller'> } | null} company
+ *   null for the exchange. Both entries in `sides` = the UI's `both` cabinet (never derived from a URL).
+ * @property {string[]} capabilities
+ * @property {boolean} personaSwitcherEnabled
+ */
+
+/**
  * @typedef {object} ReportFilter
  * @property {string} name      filter name from the report definition
  * @property {'=' | '!=' | '<' | '<=' | '>' | '>=' | 'LIKE' | 'IN' | 'NOT IN'} operator
@@ -37,7 +48,7 @@
  * @property {string[]} dimensions
  * @property {string[]} metrics
  * @property {ReportFilter[]} [filters]
- * @property {'day' | 'month' | 'year' | 'history' | null} [dateGroup]   no 'week' in v1
+ * @property {'day' | 'week' | 'month' | 'year' | 'history' | null} [dateGroup]   `by-company`: day | week | month | null
  * @property {string | null} [orderField]
  * @property {'asc' | 'desc' | null} [orderDirection]
  * @property {number} [page]
@@ -64,19 +75,38 @@
 
 /**
  * @typedef {object} Transport
- * @property {(name: ReportName, request: ReportRequest, actor: Actor) => Promise<ReportPage>} run
+ * @property {(name: ReportName, request: ReportRequest | CompanyChangesRequest, actor: Actor)
+ *   => Promise<ReportPage | CompanyChanges>} run
  *   Rejects with a TransportError. The mock transport (stories, tests) and the HTTP transport (after R4–R6)
  *   both implement it; nothing above the data layer knows which one is in use.
  */
 
-/** Report names of the `ReportName` enum that the UI uses. */
+/** Report names the UI uses: `by-company` (ReportName enum) and `company-changes` (its own concrete path). */
 export const REPORTS = Object.freeze({
     BY_COMPANY: 'by-company',
+    COMPANY_CHANGES: 'company-changes',
+});
+
+/** `dateGroup` values of `by-company`. `week` periods are `YYYY-Www`, month `YYYY-MM`, day `YYYY-MM-DD`. */
+export const DATE_GROUPS = Object.freeze({
+    DAY: 'day',
+    WEEK: 'week',
+    MONTH: 'month',
+});
+
+/** Filter names of `by-company` (exchange only). */
+export const FILTERS = Object.freeze({
+    NET_PROFIT: 'netProfit',                // `> 0` hides loss-making companies
+    ACCOUNT_MANAGER_ID: 'accountManagerId',
+    COMPANY_ID: 'companyId',
+    SIDE: 'side',                           // 'buyer' | 'seller'
 });
 
 /** Dimensions of `by-company` used by the screens. */
 export const DIMENSIONS = Object.freeze({
     DATE_MONTH: 'dateMonth',
+    DATE_WEEK: 'dateWeek',
+    DATE: 'date',                           // one column per day
     COMPANY_ID: 'companyId',
     COMPANY_NAME: 'companyName',
     COMPANY_SIDES: 'companySides',          // 'buyer' | 'seller' | 'buyer,seller'
@@ -112,17 +142,42 @@ export const PERIOD_SEPARATOR = '__';
 /**
  * What each API persona may request from `by-company` (redesign spec *Contracts* and *Access*). Anything else
  * is a 422 for buyer and seller; that is how the server enforces AC-31. Exchange may request everything.
+ * Buyer and seller send no filter: the company comes from the actor, never from the request.
  */
 export const PERSONA_ALLOWED = Object.freeze({
     buyer: Object.freeze({
         metrics: Object.freeze([METRICS.DSP_SPEND, METRICS.IMPRESSIONS, METRICS.ECPM_DSP]),
         dimensions: Object.freeze([DIMENSIONS.DATE_MONTH]),
+        filters: Object.freeze([]),
     }),
     seller: Object.freeze({
         metrics: Object.freeze([METRICS.SSP_SPEND, METRICS.IMPRESSIONS, METRICS.ECPM_SSP]),
         dimensions: Object.freeze([DIMENSIONS.DATE_MONTH]),
+        filters: Object.freeze([]),
     }),
 });
+
+/**
+ * What a company with both sides (`Me.company.sides` has `buyer` and `seller`) may request on top of its
+ * persona's list, as buyer or as seller: its own sold − bought (redesign A2, AC-25).
+ */
+export const BOTH_SIDED_EXTRA = Object.freeze({
+    metrics: Object.freeze([METRICS.NET_BOUGHT_SOLD]),
+});
+
+/**
+ * The allow-list of an actor.
+ * @param {Persona} persona
+ * @param {Array<'buyer' | 'seller'>} [sides]  `Me.company.sides`; both entries add `netBoughtSold`
+ * @returns {{ metrics: readonly string[], dimensions: readonly string[], filters: readonly string[] } | null}
+ *   null for the exchange (everything)
+ */
+export function allowedFor(persona, sides = []) {
+    const base = PERSONA_ALLOWED[persona];
+    if (!base) return null;
+    const bothSided = sides.includes('buyer') && sides.includes('seller');
+    return bothSided ? { ...base, metrics: [...base.metrics, ...BOTH_SIDED_EXTRA.metrics] } : base;
+}
 
 /**
  * Keys that must never appear in any response or fixture for a buyer or seller (spec AC-11; ACC-03):
@@ -139,3 +194,76 @@ export const WITHHELD_FROM = Object.freeze({
     buyer: Object.freeze([METRICS.SSP_SPEND, METRICS.ECPM_SSP]),
     seller: Object.freeze([METRICS.DSP_SPEND, METRICS.ECPM_DSP]),
 });
+
+/**
+ * The keys withheld from an actor: `common` + the other side's, minus what a both-sided company may read.
+ * @param {Persona} persona
+ * @param {Array<'buyer' | 'seller'>} [sides]
+ * @returns {string[]}
+ */
+export function withheldFor(persona, sides = []) {
+    const extra = allowedFor(persona, sides)?.metrics ?? [];
+    return [...WITHHELD_FROM.common, ...WITHHELD_FROM[persona]].filter((key) => !extra.includes(key));
+}
+
+// What changed (spec 2026-12-03-what-changed): `POST /reports/company-changes`, exchange only (403 otherwise).
+
+/** Kinds of a change, in the order of the list (loss, stopped, dropped, new, grew). */
+export const CHANGE_KINDS = Object.freeze({
+    LOSS: 'loss',               // Turned loss-making
+    STOPPED: 'stopped',         // Stopped trading
+    DROPPED: 'dropped',
+    NEW: 'new',
+    GREW: 'grew',
+});
+
+/** The kinds in list order; `counts` has exactly these keys. */
+export const CHANGE_KIND_ORDER = Object.freeze([
+    CHANGE_KINDS.LOSS, CHANGE_KINDS.STOPPED, CHANGE_KINDS.DROPPED, CHANGE_KINDS.NEW, CHANGE_KINDS.GREW,
+]);
+
+/** The only `compare` value for now: the previous period of the same length. */
+export const CHANGES_COMPARE_PREVIOUS = 'previous';
+
+/**
+ * @typedef {'loss' | 'stopped' | 'dropped' | 'new' | 'grew'} ChangeKind
+ */
+
+/**
+ * @typedef {object} CompanyChangesRequest  body of POST /reports/company-changes; `additionalProperties: false`
+ * @property {{ from: string, to: string }} period   'YYYY-MM-DD'
+ * @property {'previous'} [compare]
+ * @property {number} [manager]                      account manager id; limits items and counts
+ * @property {ChangeKind} [kind]                     limits items, not counts
+ */
+
+/**
+ * @typedef {object} CompanyChangeItem
+ * @property {number} companyId
+ * @property {string} name
+ * @property {Array<'buyer' | 'seller'>} sides
+ * @property {ChangeKind} kind
+ * @property {number} netProfit              dollars, this period
+ * @property {number} netProfitPrevious      0 for `new`
+ * @property {number | null} bought          null when the company has no buyer side
+ * @property {number | null} boughtPrevious
+ * @property {number | null} sold            null when the company has no seller side
+ * @property {number | null} soldPrevious
+ * @property {string} [firstDealOn]          'YYYY-MM-DD', `new` only
+ * @property {string} [lastDealOn]           'YYYY-MM-DD', `stopped` only
+ */
+
+/**
+ * @typedef {object} CompanyChanges  response of POST /reports/company-changes (not a paginator envelope)
+ * @property {{ from: string, to: string, hasData: boolean }} previousPeriod   cut to the same days when the period ends today
+ * @property {Record<ChangeKind, number>} counts
+ * @property {CompanyChangeItem[]} items     ordered by the server; the sentence of each is built in the UI from these fields
+ */
+
+// View-model gaps closed here (the typedefs live in src/stores/viewModels.js, which this lane does not own;
+// the screens' stores adopt these rules):
+//  - `MonthPoint.net` (number | null): sold − bought of the month, read from `netBoughtSold`, never computed.
+//  - `EndpointRow.sparkline` (number[]): 12 monthly net profit values of the endpoint, from a request with the
+//    dimensions `endpointId` + `dateMonth` and the metric `netProfit`, exactly as `CompanyRow.sparkline`.
+//  - `StateInfo.dataStartsLabel`: the first month with activity in the 12-month series (e.g. 'Oct 2025'),
+//    never a constant.
