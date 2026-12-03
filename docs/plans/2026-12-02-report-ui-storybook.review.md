@@ -49,3 +49,27 @@ Insight candidates:
   screen bug.
 
 Verdict: FIX NEEDED (AC-5 and AC-14 partial; findings #1–#5 are round-1 Shoulds; no Must)
+
+## Round 2
+
+Scope: `git diff c2a5529..HEAD` (F1–F5, insights, the orchestrator's run commit). Read-only. Evidence comes from
+the diff, the static build's `frontend/storybook-static/index.json`, and the verify summary (VERIFY OK scope=all
+full=1). One check was run by hand: the request builder against the committed fixture (#10).
+
+| R1 # | Status | Evidence |
+|---|---|---|
+| 1 | fixed | `stores/cabinets.js:58` passes `as: side` to `fetchSide` (`:41-46`, forwarded to every `client.run`) when `actor.persona === 'both'`. `cabinetHeader(actor, page)` now marks the page shown (`current: p === page`). Skeletons get `side` too (`useSideCabinet.js:10`). Store tests: buyer 228,400 and seller 61,200 for BrightBid, the current page, and a state skeleton. Story `screens-buyer-cabinet--both-opens-my-purchases` (tag `layout`). My sales has a store test but no story; that is enough. |
+| 2 | fixed | `stores/exchange.js:22` `showLossMaking: false`; both `clearFilters` reset to false; the Loss story opens with `args.query: {showLossMaking: true}`; the Totals story asserts the checkbox is off, there is no Lumen Apps row, and it shows "Total, 21 companies". The empty state now offers "Show loss-making" (`lossMakingShown: false`; baselines grew accordingly). The Total-row Σ question is correctly left open for the person in DECISIONS. New side effects: #10 and #11. |
+| 3 | fixed | (a) `useCompanyPanel(selectedId, filters)` shares the Totals reactive filters and watches `[selected, filters.period]`; there are tests that the panel asks for Jun–Nov and never Sep–Nov. (b) `useExchangeTotals` keeps a reload generation, `expand` returns `false` and drops the answer when the rows were reloaded meanwhile, and `toggleEndpoints` collapses in that case. The held-transport test proves it, including that the next expand loads again. `setFilters` also clears the selection and the expansion, so the UI never shows a stuck "Loading endpoints…". |
+| 4 | fixed | `ExchangeStates.stories.js`: `ByPeriodForbiddenBuyer` and `ByPeriodForbiddenSeller` with `args: { mode: 'by-period' }`, under meta `tags: ['screen']`; 6 new baselines (12 forbidden PNGs in total). The play asserts the copy and the cabinet link. |
+| 5 | fixed | `tests/ui/screens.spec.js`: the `layout` stories (8 in the build: the 7 from R1 plus `both-opens-my-purchases`) get the scroll check at 1440/1280/390 after `storyRendered`. Play errors are collected separately, because SB 7.6 sends `storyRendered` after a throw (in INSIGHTS). A guard test fails on any `src/reports` story without `screen` or `layout`; in the current build it lists none. AGENTS.md documents the rule. |
+
+| # | Severity | Finding | Where | Failing input → wrong result |
+|---|---|---|---|---|
+| 10 | Consider | F2 changed the default of `exchangeCompaniesRequest` to `showLossMaking = false`, but the fixture generator still calls it without options. Regenerating (which `src/mocks/README.md:14` asks for after changing a request builder) would bake `filters: [netProfit > 0]` into `exchange-companies.json`. The mock strips metric filters before matching (`mockTransport.js:72-76`), so neither the default nor the Loss request would match. Checked: generator default filters `[{"name":"netProfit","operator":">","value":0}]`, committed fixture `undefined`, 24 rows with 3 loss rows. | `src/mocks/generate.mjs:220`; `src/stores/requests.js:54` | Run `vite-node src/mocks/generate.mjs`: every Totals story gets a 404 and shows the error state, and the catalog's "loss-making shown" fixture claims a filter its rows contradict. Fix: `R.exchangeCompaniesRequest(range, { showLossMaking: true })` in the generator. A test that the generator's output equals the committed fixtures would catch this kind of drift. |
+| 11 | Consider | By period now opens with "Show loss-making" off, but its requests send no filter (`byPeriodCompaniesRequest`/`byPeriodTotalsRequest`), and its fixtures include Lumen Apps. The checkbox state contradicts the rows shown. In the empty state, the new "Show loss-making" button only reloads the same result. This is in the backlog follow-ups, but F2 made it visible: before F2, "on" matched the unfiltered data. | `src/reports/exchange/ExchangeByPeriod.vue:3,12`; `src/stores/requests.js:75-90`; `src/mocks/fixtures/exchange-by-period-month.*.json` | By period, default state: the checkbox is unchecked and the loss-making company is still in the grid. Fix now or hide the toggle on By period until the follow-up lands. |
+| 12 | Consider | `ui_screens` counts every `✓ … @ <width>` line as a compared screenshot, and the new `layout: … @ <width>` tests match too. The summary "screenshots compared: 132" is really 108 screenshots (36 `screen` × 3) plus 24 layout checks (8 × 3); 134 = 132 + 2 meta tests. | `scripts/verify.sh:123` | The report overstates visual coverage by 24 (the run summary said "132 screenshots"). Fix: count only lines that do not start with `layout:`, and print the layout count separately. |
+
+Carried over from round 1, unchanged: #6–#9 (Consider).
+
+Verdict: OK (all round-1 Shoulds #1–#5 fixed with tests or stories; AC-5 and AC-14 now done; new findings #10–#12 are Consider; no Must)
