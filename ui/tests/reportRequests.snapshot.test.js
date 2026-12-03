@@ -6,6 +6,8 @@ import financialOverview from '../src/reports/financialOverview';
 import profitBy from '../src/reports/profitBy';
 import arpc from '../src/reports/arpc';
 import { queryToState } from '../src/reports/urlState';
+import { parseTrafficQuery } from '../src/reports/exchange/urlState';
+import { resolveTrafficPeriod, trafficCall, trafficFilters } from '../src/stores/traffic';
 
 const exchange = { persona: 'exchange', capabilities: ['financial-overview', 'profit-by', 'arpc', 'export'] };
 
@@ -56,5 +58,33 @@ describe('report requests per URL (AC-41, AC-42)', () => {
     it('a cabinet persona gets its own side only (financial overview)', () => {
         const buyer = { persona: 'buyer', capabilities: ['financial-overview'] };
         expect(requestFor(financialOverview, { dateFrom: '2026-09-01', dateTo: '2026-11-30' }, buyer)).toMatchSnapshot();
+    });
+});
+
+// Traffic (spec 2026-12-03-traffic-charts-v2 AC-3, AC-23, AC-26): the request body for a URL, per actor. New entries; no
+// report above changes. The fixtures of the mock transport are written with the same bodies (a body that drifts is a 404).
+describe('traffic requests per URL and actor', () => {
+    const EXCHANGE = { persona: 'exchange', company: null };
+    const APEX = { persona: 'buyer', company: { id: 1, name: 'Apex Demand' } };
+    const BRIGHTBID = { persona: 'both', company: { id: 2, name: 'BrightBid' } };
+    const today = '2026-12-02';
+    const requestOf = (actor, query, side) => {
+        const filters = trafficFilters(today, parseTrafficQuery(query).query);
+        const range = resolveTrafficPeriod(filters.period, today);
+        return trafficCall(actor, range, { measure: filters.measure, company: filters.company, managerId: filters.managerId, side });
+    };
+
+    it.each([
+        ['the whole exchange', EXCHANGE, {}],
+        ["one company's side", EXCHANGE, { company: '1', side: 'buyer' }],
+        ['an account manager, impressions', EXCHANGE, { manager: '1', measure: 'impressions' }],
+        ['the month so far', EXCHANGE, { period: 'this-month' }],
+        ['a buyer ignores a company, a manager and a side in the URL', APEX, { company: '2', side: 'seller', manager: '1' }],
+    ])('%s', (_, actor, query) => {
+        expect(requestOf(actor, query)).toMatchSnapshot();
+    });
+
+    it.each([['seller'], ['buyer']])('a company on both sides reading as a %s sends its side and runs as it', (side) => {
+        expect(requestOf(BRIGHTBID, {}, side)).toMatchSnapshot();
     });
 });

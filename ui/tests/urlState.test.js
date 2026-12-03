@@ -57,3 +57,39 @@ describe('AC-13 / what-changed AC-9: the screens\' parameters round trip through
         expect(exchangeLink({ company: 12, period: 'sep-nov-2026' })).toBe('/finance/financialreport/by-company?period=sep-nov-2026&company=12');
     });
 });
+
+describe('traffic AC-23: the parameters of Traffic and of the cabinets\' traffic round trip through the URL', () => {
+    it('Traffic: period, company with its side, manager and measure survive a state → query → state trip; defaults stay out', async () => {
+        const { parseTrafficQuery, trafficStateToQuery } = await import('../src/reports/exchange/urlState');
+        const state = { period: 'last-6-months', company: '2:seller', managerId: 3, measure: 'impressions' };
+        const query = trafficStateToQuery(state);
+        expect(query).toEqual({ period: 'last-6-months', company: '2', side: 'seller', manager: '3', measure: 'impressions' });
+        expect(parseTrafficQuery(query)).toEqual({ query: { period: 'last-6-months', company: '2:seller', managerId: 3, measure: 'impressions' } });
+        expect(trafficStateToQuery({ period: undefined, company: '', managerId: null, measure: 'money' })).toEqual({});
+        expect(parseTrafficQuery({})).toEqual({ query: {} });
+    });
+
+    it('Traffic: a company without its side, a side without a company, an unknown side, manager or measure are ignored', async () => {
+        const { parseTrafficQuery } = await import('../src/reports/exchange/urlState');
+        expect(parseTrafficQuery({ company: '2' })).toEqual({ query: {} });
+        expect(parseTrafficQuery({ side: 'seller' })).toEqual({ query: {} });
+        expect(parseTrafficQuery({ company: '2', side: 'exchange' })).toEqual({ query: {} });
+        expect(parseTrafficQuery({ company: 'x', side: 'buyer', manager: '99', measure: 'profit' })).toEqual({ query: {} });
+    });
+
+    it('the company panel links to Traffic with the company, its side and the period of Totals', async () => {
+        const { trafficLink } = await import('../src/reports/exchange/urlState');
+        expect(trafficLink({ companyId: 12, side: 'buyer', period: 'sep-nov-2026' })).toBe('/finance/financialreport/traffic?period=sep-nov-2026&company=12&side=buyer');
+        expect(trafficLink({ companyId: 12, side: 'seller' })).toBe('/finance/financialreport/traffic?company=12&side=seller');
+    });
+
+    it('cabinets: the side of a company on both sides (seller first) and the measure; no company, manager or exchange key', async () => {
+        const { cabinetTrafficStateToQuery, parseCabinetTrafficQuery } = await import('../src/reports/cabinet/urlState');
+        expect(parseCabinetTrafficQuery({})).toEqual({ side: 'seller', measure: 'money' });
+        expect(cabinetTrafficStateToQuery({ side: 'seller', measure: 'money' })).toEqual({});
+        const query = cabinetTrafficStateToQuery({ side: 'buyer', measure: 'impressions' });
+        expect(query).toEqual({ side: 'buyer', measure: 'impressions' });
+        expect(parseCabinetTrafficQuery(query)).toEqual({ side: 'buyer', measure: 'impressions' });
+        expect(parseCabinetTrafficQuery({ side: 'exchange', measure: 'profit', company: '2', manager: '1' })).toEqual({ side: 'seller', measure: 'money' });
+    });
+});

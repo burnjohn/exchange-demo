@@ -9,12 +9,13 @@ const EXCHANGE_NAV = (current) => Object.freeze([
     { label: 'Financial overview', to: '/finance/financialreport', current: current === 'financial-overview' },
     { label: 'Profit by', to: '/finance/financialreport/profit-by', current: current === 'profit-by' },
     { label: 'ARPC', to: '/finance/financialreport/arpc', current: current === 'arpc' },
+    { label: 'Traffic', to: '/finance/financialreport/traffic', current: current === 'traffic' },
 ]);
 
 /**
  * AppHeader props of an exchange screen opened by `actor`.
- * @param {'report' | 'changes' | 'financial-overview' | 'profit-by' | 'arpc'} [current] the nav item to mark: What changed
- *   is reached from Totals, not from the nav; the other three are the S6 reports
+ * @param {'report' | 'changes' | 'financial-overview' | 'profit-by' | 'arpc' | 'traffic'} [current] the nav item to mark: What changed
+ *   is reached from Totals, not from the nav; the next three are the S6 reports, Traffic the traffic charts
  */
 export function exchangeHeader(actor, current = 'report') {
     if (actor.persona === 'exchange') return { persona: 'exchange', personaLabel: PERSONA_LABEL.exchange, company: null, nav: EXCHANGE_NAV(current) };

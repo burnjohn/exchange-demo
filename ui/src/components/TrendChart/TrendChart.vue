@@ -1,9 +1,13 @@
 <template>
     <figure class="trend">
-        <figcaption class="trend__title">{{ title }}</figcaption>
+        <figcaption v-if="title" class="trend__title">
+            {{ title }}
+            <InfoTip v-if="tip" :label="title" :text="tip" />
+        </figcaption>
         <p v-if="!series.length || !periods.length" class="trend__empty">No data to draw.</p>
         <template v-else>
-            <svg class="trend__svg" :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="`${title}: ${series.length} lines over ${periods.length} periods`">
+            <svg class="trend__svg" :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="aria || `${title}: ${series.length} lines over ${periods.length} periods`">
+                <rect v-if="band" class="trend__band" :x="band.x" :y="PAD_T" :width="band.width" :height="H - PAD_T - PAD_B" />
                 <g class="trend__grid">
                     <template v-for="tick in ticks">
                         <line :key="`l${tick.value}`" :x1="PAD_L" :x2="W - PAD_R" :y1="tick.y" :y2="tick.y" />
@@ -52,11 +56,26 @@
 // is a button that brings its line forward. The last of 20 lines (the smallest) is drawn muted, as before.
 import { computed, ref } from 'vue';
 import { formatNumber } from '../../reports/format.js';
+import InfoTip from '../InfoTip/InfoTip.vue';
 
 const props = defineProps({
     title: { type: String, default: '' },
     /** Rows as trendRows() of reports/pivot.js returns them. */
     rows: { type: Array, required: true },
+    /** An explanation beside the title (an info tooltip). */
+    tip: { type: String, default: '' },
+    /** Accessible name of the chart when "N lines over N periods" does not say its point. */
+    aria: { type: String, default: '' },
+    /** Periods (as they appear in the first column of `rows`) to shade: the selected months of a 12-month chart. */
+    shaded: { type: Array, default: () => [] },
+    /** The axis is a percent: ticks read 28%. */
+    percent: { type: Boolean, default: false },
+    /** [min, max] of the axis; without it the axis starts at 0 (or the lowest value) and ends at the highest. */
+    bounds: { type: Array, default: null },
+    /** The axis fits the values instead of starting at 0 (a ratio that barely moves). */
+    fit: { type: Boolean, default: false },
+    /** Colour of each line, a token such as 'var(--color-ink)'; the default is the ten series colours. */
+    tones: { type: Array, default: () => [] },
 });
 
 const W = 900;
@@ -74,7 +93,14 @@ const periods = computed(() => props.rows.slice(1).map((row) => String(row[0])))
 const values = computed(() => props.rows.slice(1).map((row) => row.slice(1).map((v) => Number(v) || 0)));
 
 const range = computed(() => {
+    if (props.bounds) return { min: props.bounds[0], max: props.bounds[1] };
     const all = values.value.flat();
+    if (props.fit && all.length) {
+        const lo = Math.min(...all);
+        const hi = Math.max(...all);
+        const pad = Math.max((hi - lo) * 0.25, 0.5);
+        return { min: Math.floor(lo - pad), max: Math.ceil(hi + pad) };
+    }
     let min = Math.min(0, ...all);
     let max = Math.max(0, ...all);
     if (min === max) max = min + 1;
@@ -95,7 +121,7 @@ const ticks = computed(() => {
     const step = niceStep(range.value.max - range.value.min);
     const out = [];
     for (let v = Math.ceil(range.value.min / step) * step; v <= range.value.max + 1e-9; v += step) {
-        out.push({ value: v, y: y(v), label: formatNumber(Math.round(v)) });
+        out.push({ value: v, y: y(v), label: `${formatNumber(Math.round(v))}${props.percent ? '%' : ''}` });
     }
     return out;
 });
@@ -110,7 +136,17 @@ const showLabel = (i) => {
     return i % every === 0 || i === periods.value.length - 1;
 };
 
-const colourOf = (s) => (s === 19 ? 'var(--color-chart-muted)' : `var(--color-series-${(s % COLOURS) + 1})`);
+/** The shaded months as one band behind the lines (they are neighbours), from half a step before the first to half after the last. */
+const band = computed(() => {
+    const at = periods.value.map((p, i) => (props.shaded.includes(p) ? i : -1)).filter((i) => i >= 0);
+    if (!at.length) return null;
+    const step = periods.value.length > 1 ? (W - PAD_L - PAD_R) / (periods.value.length - 1) : W - PAD_L - PAD_R;
+    const left = Math.max(PAD_L, x(at[0]) - step / 2);
+    const right = Math.min(W - PAD_R, x(at[at.length - 1]) + step / 2);
+    return { x: left, width: right - left };
+});
+
+const colourOf = (s) => (props.tones[s] ? props.tones[s] : s === 19 ? 'var(--color-chart-muted)' : `var(--color-series-${(s % COLOURS) + 1})`);
 const dashOf = (s) => (s >= COLOURS && s !== 19 ? '6 4' : null);
 </script>
 
@@ -127,6 +163,10 @@ const dashOf = (s) => (s >= COLOURS && s !== 19 ? '6 4' : null);
     font-size: var(--size-2xl);
     font-weight: var(--weight-semibold);
     color: var(--color-ink);
+}
+
+.trend__band {
+    fill: var(--color-surface-muted);
 }
 
 .trend__empty {

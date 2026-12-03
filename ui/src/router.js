@@ -7,11 +7,12 @@ import { reports } from '@/reports';
 import { PATHS } from '@/personaRoutes';
 import ReportScreen from '@/reports/ReportScreen.vue';
 import ExchangeReport from '@/reports/exchange/ExchangeReport.vue';
+import Traffic from '@/reports/exchange/Traffic.vue';
 import WhatChanged from '@/reports/exchange/WhatChanged.vue';
 import BothCabinet from '@/reports/cabinet/BothCabinet.vue';
 import BuyerCabinet from '@/reports/cabinet/BuyerCabinet.vue';
 import SellerCabinet from '@/reports/cabinet/SellerCabinet.vue';
-import { parseChangesQuery, parseExchangeQuery } from '@/reports/exchange/urlState.js';
+import { parseChangesQuery, parseExchangeQuery, parseTrafficQuery } from '@/reports/exchange/urlState.js';
 
 const Blank = { render: (h) => h('div') };
 
@@ -26,6 +27,7 @@ export const routes = [
         props: (route) => parseExchangeQuery(route.query),
     },
     { path: PATHS.CHANGES, name: 'what-changed', component: WhatChanged, props: (route) => parseChangesQuery(route.query) },
+    { path: PATHS.TRAFFIC, name: 'traffic', component: Traffic, props: (route) => parseTrafficQuery(route.query) },
     { path: PATHS.BOTH, name: 'cabinet-both', component: BothCabinet },
     { path: PATHS.BUYER, name: 'cabinet-buyer', component: BuyerCabinet },
     { path: PATHS.SELLER, name: 'cabinet-seller', component: SellerCabinet },

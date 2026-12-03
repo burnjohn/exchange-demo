@@ -193,3 +193,22 @@ export const sidePartialMonthRequest = (today, side) => ({
  */
 export const bothNetTotalsRequest = (range) => ({ ...sideTotalsRequest(range, 'buyer'), metrics: [M.NET_BOUGHT_SOLD] });
 export const bothNetMonthsRequest = (today) => ({ ...sideMonthsRequest(today, 'buyer'), metrics: [M.NET_BOUGHT_SOLD] });
+
+// Traffic charts (spec 2026-12-03-traffic-charts-v2) -------------------------------------------------------------
+
+/**
+ * Body of `POST /reports/traffic`. The scope comes from the actor: the exchange may add a company's side
+ * (`companyId` and `side` always together) and an account manager; a buyer or seller sends only the period and the
+ * measure; a company on both sides also sends the `side` it reads (it must say so: no `side` is the seller side).
+ * @param {{ from: string, to: string }} range
+ * @param {{ measure?: 'money' | 'impressions', companyId?: number | null, side?: 'buyer' | 'seller' | null, managerId?: number | null }} [scope]
+ */
+export function trafficRequest(range, { measure = 'money', companyId = null, side = null, managerId = null } = {}) {
+    return {
+        period: { from: range.from, to: range.to },
+        measure,
+        ...(companyId !== null ? { companyId } : {}),
+        ...(side !== null ? { side } : {}),
+        ...(managerId !== null ? { managerId } : {}),
+    };
+}

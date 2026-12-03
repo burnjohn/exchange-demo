@@ -18,8 +18,9 @@ describe('AC-26, AC-32: routes per persona', () => {
         expect(redirectFor(PATHS.EXCHANGE, actors.exchange)).toBeNull();
     });
 
-    it('lets the exchange open the report, What changed and the old reports, but no cabinet', () => {
+    it('lets the exchange open the report, What changed, Traffic and the old reports, but no cabinet', () => {
         expect(redirectFor(PATHS.CHANGES, actors.exchange)).toBeNull();
+        expect(redirectFor(PATHS.TRAFFIC, actors.exchange)).toBeNull();
         expect(redirectFor('/finance/financialreport/profit-by', actors.exchange)).toBeNull();
         expect(redirectFor(PATHS.BUYER, actors.exchange)).toBe(PATHS.EXCHANGE);
         expect(redirectFor(PATHS.BOTH, actors.exchange)).toBe(PATHS.EXCHANGE);
@@ -36,7 +37,12 @@ describe('AC-26, AC-32: routes per persona', () => {
         for (const actor of [actors.buyer, actors.seller, actors.both]) {
             expect(redirectFor(PATHS.EXCHANGE, actor)).toBeNull();
             expect(redirectFor(PATHS.CHANGES, actor)).toBeNull();
+            expect(redirectFor(PATHS.TRAFFIC, actor)).toBeNull(); // traffic AC-1: the screen is the exchange's, the others see its forbidden state
         }
+    });
+
+    it('Traffic has its own path, outside the old report configs (traffic AC-1)', () => {
+        expect(PATHS.TRAFFIC).toBe('/finance/financialreport/traffic');
     });
 
     it('sends a cabinet persona from an old report page home, and decides nothing without an actor', () => {

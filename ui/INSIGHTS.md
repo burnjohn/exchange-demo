@@ -16,6 +16,15 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — Reference lists do not go through the report transport
+`ui/src/api/httpTransport.js` POSTs every `run(name)` to `/reports/<name>`. Reference lists are `GET
+/reference/{name}` through `getReference` (`src/api/client.js`) and `useReferenceStore`. The mock transport answers
+`run('reference/…')` (`mockTransport.js:172`), so a store that loads a list with `client.run` passes every story and
+shows only codes in the real app. Found in L3 of traffic-charts-v2.
+
+### 2026-12-03 — `ui-tests stories <path>` finds no tests
+test-storybook matches `*.test.js`, so a path argument selects nothing; run the whole suite.
+
 ### 2026-12-03 — Every fixture test loop assumed the `by-company` response shape
 `ui/tests/fixtures/access.test.js:11`, `invariants.test.js:104`, `cases.test.js:33`,
 `tests/contract/fixtures.contract.test.js` and `src/mocks/mockTransport.test.js:17` loop over all `FIXTURES` and read

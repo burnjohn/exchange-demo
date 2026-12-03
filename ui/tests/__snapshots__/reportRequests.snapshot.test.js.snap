@@ -480,3 +480,98 @@ exports[`report requests per URL (AC-41, AC-42) > profit-by {} 1`] = `
   "orderField": "dateWeek",
 }
 `;
+
+exports[`traffic requests per URL and actor > a buyer ignores a company, a manager and a side in the URL 1`] = `
+{
+  "request": {
+    "measure": "money",
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30",
+    },
+  },
+}
+`;
+
+exports[`traffic requests per URL and actor > a company on both sides reading as a buyer sends its side and runs as it 1`] = `
+{
+  "options": {
+    "as": "buyer",
+  },
+  "request": {
+    "measure": "money",
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30",
+    },
+    "side": "buyer",
+  },
+}
+`;
+
+exports[`traffic requests per URL and actor > a company on both sides reading as a seller sends its side and runs as it 1`] = `
+{
+  "options": {
+    "as": "seller",
+  },
+  "request": {
+    "measure": "money",
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30",
+    },
+    "side": "seller",
+  },
+}
+`;
+
+exports[`traffic requests per URL and actor > an account manager, impressions 1`] = `
+{
+  "request": {
+    "managerId": 1,
+    "measure": "impressions",
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30",
+    },
+  },
+}
+`;
+
+exports[`traffic requests per URL and actor > one company's side 1`] = `
+{
+  "request": {
+    "companyId": 1,
+    "measure": "money",
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30",
+    },
+    "side": "buyer",
+  },
+}
+`;
+
+exports[`traffic requests per URL and actor > the month so far 1`] = `
+{
+  "request": {
+    "measure": "money",
+    "period": {
+      "from": "2026-12-01",
+      "to": "2026-12-02",
+    },
+  },
+}
+`;
+
+exports[`traffic requests per URL and actor > the whole exchange 1`] = `
+{
+  "request": {
+    "measure": "money",
+    "period": {
+      "from": "2026-09-01",
+      "to": "2026-11-30",
+    },
+  },
+}
+`;
