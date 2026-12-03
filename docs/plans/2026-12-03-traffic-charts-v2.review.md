@@ -16,3 +16,18 @@ scope from the actor, concentration only for the exchange.
 | 6 | Consider | AC-25 text allows `img`/`table`; the heatmap is `role="grid"` (justified in DECISIONS) | `HourHeatmap.vue:6` |
 | 7 | Consider | Concentration card month labels crowd; "Nov 2026" clipped at 1440 px | `screens-exchange-traffic--all-1440.png` |
 | 8 | Consider | AC-17 impressions reconciliation has no unpaid inventory, so it cannot catch the raw-vs-monthly drift | `TrafficReconciliationTest.php:73-82` |
+
+## Round 2/3 (fix diff d62177a..50d6a01) — PASS
+
+No Must. Should #1–#3 fixed: `companyOptions` drops non-integer `companyId` (`ui/src/stores/traffic.js:62-65`,
+test in `useTraffic.test.js`); the both-sided two-manager test (`TrafficTest.php:196`, 800 vs 600 requests, would
+be 1400 with a company-level filter); the top-5 sentence says "5 largest … and N account(s) without a company"
+when the share is below 100. The renamed `FewBuyers` story now shows the company-less-in-top-5 case; AC-22's
+"fewer than 5 → 100 %" stays covered by unit tests on both sides.
+
+| # | Severity | Finding | Where |
+|---|---|---|---|
+| 9 | Consider | ≤ 5 buyers with one company-less: share is 100 by contract, so the sentence gives 100 % to the named companies only | `ui/src/reports/traffic.js:478-483`, `RunTraffic.php:350-354` |
+| 10 | Consider | A named month with no buyer spend reads "5 largest buyers brought 0.0% … (5 accounts without a company)" | `ui/src/reports/traffic.js:478-483` |
+
+Both need a count of company-less accounts in the top 5 in the contract to be exact; not reached by the demo seed.

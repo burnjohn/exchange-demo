@@ -16,6 +16,12 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — The UI cannot tell how many of the top 5 buyers have no company
+`top5BuyerShare` ranks company-less accounts (each its own by-company row, key `d<account>`), while `top5Buyers`
+drops them because the contract needs an integer `companyId`. "share < 100" is only a proxy for "some of the top
+5 are unnamed": it is wrong with ≤ 5 buyers (share is 100 by contract) and with no spend. An exact sentence needs
+a count in the contract (e.g. `top5BuyersWithoutCompany`). Review rounds 1–2 of traffic-charts-v2.
+
 ### 2026-12-03 — `useReferenceStore.load` dropped all but the last of lists loaded together
 `ui/src/stores/reference.js` did `this.data = { ...this.data, [name]: unwrap(await getReference(name)) }`: the
 spread read `this.data` before the await, so parallel loads overwrote each other. Any screen loading two lists at
