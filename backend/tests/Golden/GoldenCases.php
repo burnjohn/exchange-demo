@@ -81,6 +81,17 @@ final class GoldenCases
             'by-company-weeks' => ['report' => 'by-company', 'payload' => [
                 ...$sep, 'dimensions' => ['dateWeek'], 'dateGroup' => 'week', 'metrics' => ['netProfit'],
             ]],
+            // The drill-down of BrightBid (id 2, both sides on the seed).
+            'by-company-endpoints' => ['report' => 'by-company', 'payload' => [
+                ...$sep, 'dimensions' => ['endpointId', 'endpointSide', 'endpointRegion', 'endpointProtocol'],
+                'metrics' => ['sspSpend', 'dspSpend', 'netBoughtSold', 'netProfit'],
+                'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => 2]], 'orderField' => 'netProfit', 'orderDirection' => 'desc',
+            ]],
+            'by-company-counterparts' => ['report' => 'by-company', 'payload' => [
+                'dateFrom' => '2026-09-01', 'dateTo' => '2026-11-30', 'dimensions' => ['counterpartCompanyId', 'counterpartCompanyName'], 'metrics' => ['dspSpend'],
+                'filters' => [['name' => 'companyId', 'operator' => '=', 'value' => 2], ['name' => 'side', 'operator' => '=', 'value' => 'buyer']],
+                'orderField' => 'dspSpend', 'orderDirection' => 'desc',
+            ]],
         ];
     }
 

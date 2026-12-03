@@ -100,12 +100,12 @@ final class ByCompanyRows
             }
             if ($byEndpoint) {
                 $identity[] = $fact->side.$fact->endpointId;
-                $dims += [
+                $dims += array_intersect_key([
                     'endpointId' => $fact->endpointId,
                     'endpointSide' => $fact->side,
                     'endpointRegion' => $fact->endpointRegion,
                     'endpointProtocol' => $fact->endpointProtocol,
-                ];
+                ], array_flip($dimensions));
             }
             $label = $universe->name($company);
             if ($byCounterpart) {
@@ -114,7 +114,7 @@ final class ByCompanyRows
                     continue; // self-trade is not a counterpart; the company's own totals are unchanged
                 }
                 $identity[] = $other;
-                $dims += ['counterpartCompanyId' => $universe->id($other), 'counterpartCompanyName' => $universe->name($other)];
+                $dims += array_intersect_key(['counterpartCompanyId' => $universe->id($other), 'counterpartCompanyName' => $universe->name($other)], array_flip($dimensions));
                 $label = $universe->name($other);
             }
             $key = implode('|', $identity);
