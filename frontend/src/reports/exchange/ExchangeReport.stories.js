@@ -1,13 +1,13 @@
 // Exchange financial report by company: Totals (canvas Main) and By period (canvas Period). Data comes from the
 // data layer the Storybook decorator provides (persona toolbar or `parameters.persona`, `parameters.scenario`);
-// args are only the first UI state a URL will carry (mode, selected company, By period query).
+// args are only the first UI state a URL will carry (mode, selected company, By period query). Stories tagged
+// `screen` only assert (their screenshots must not depend on a play's clicks); interaction stories are untagged.
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 import ExchangeReport from './ExchangeReport.vue';
 
 export default {
     title: 'Screens/Exchange report',
     component: ExchangeReport,
-    tags: ['screen'],
     parameters: { layout: 'fullscreen', persona: 'exchange' },
 };
 
@@ -20,6 +20,7 @@ const panel = (canvasElement, name) => within(canvasElement).findByRole('complem
 
 export const Totals = {
     name: 'Totals, BrightBid selected · AC-2, AC-4, AC-5, AC-6, AC-8, AC-9, AC-11, AC-12, AC-14',
+    tags: ['screen'],
     args: { selected: 2 },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -92,6 +93,7 @@ export const ExpandRow = {
 
 export const LossMaking = {
     name: 'Loss-making company: Loss badge, panel says it in words · AC-10, AC-15',
+    tags: ['screen'],
     args: { selected: 108 },
     play: async ({ canvasElement }) => {
         await ready(canvasElement, '$268.4K');
@@ -106,6 +108,7 @@ export const LossMaking = {
 
 export const PersonaFromToolbar = {
     name: 'Persona from the toolbar (no persona props) · AC-32',
+    tags: ['screen'],
     parameters: { persona: undefined },
     play: async ({ canvasElement, globals }) => {
         const persona = (globals && globals.persona) || 'exchange';
@@ -122,6 +125,7 @@ export const PersonaFromToolbar = {
 
 export const ByPeriod = {
     name: 'By period: net profit, months as columns · AC-16, AC-17',
+    tags: ['screen'],
     args: { mode: 'by-period' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -135,6 +139,7 @@ export const ByPeriod = {
 
 export const ByPeriodBought = {
     name: 'By period: Bought from us, "—" without a buyer account · AC-17, AC-19',
+    tags: ['screen'],
     args: { mode: 'by-period', query: { metric: 'dspSpend' } },
     play: async ({ canvasElement }) => {
         await ready(canvasElement, 'Bought from us, by company and month');
@@ -146,6 +151,7 @@ export const ByPeriodBought = {
 
 export const ByPeriodSold = {
     name: 'By period: Sold to us · AC-16, AC-17',
+    tags: ['screen'],
     args: { mode: 'by-period', query: { metric: 'sspSpend' } },
     play: async ({ canvasElement }) => {
         await ready(canvasElement, 'Sold to us, by company and month');
@@ -156,6 +162,7 @@ export const ByPeriodSold = {
 
 export const ByPeriodNet = {
     name: 'By period: Net (bought − sold), two hues around zero · AC-16, AC-17',
+    tags: ['screen'],
     args: { mode: 'by-period', query: { metric: 'netBoughtSold' } },
     play: async ({ canvasElement }) => {
         await ready(canvasElement, 'Net (bought − sold), by company and month');
@@ -186,12 +193,23 @@ export const SwitchMetric = {
 
 export const TooManyColumns = {
     name: 'By period: more than 13 columns, no grid · AC-18',
+    tags: ['screen'],
     args: { mode: 'by-period', query: { period: 'sep-nov-2026', groupBy: 'day' } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await ready(canvasElement, "91 days don't fit. Switch to Month, or narrow the period.");
         await expect(canvas.queryByRole('table', { name: /by company and/ })).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Narrow the period' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Switch to Month' })).toBeInTheDocument();
+    },
+};
+
+export const TooManySwitchToMonth = {
+    name: 'By period: Switch to Month brings the grid back · AC-18',
+    args: { mode: 'by-period', query: { period: 'sep-nov-2026', groupBy: 'day' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await ready(canvasElement, "91 days don't fit.");
         await userEvent.click(canvas.getByRole('button', { name: 'Switch to Month' }));
         await waitFor(() => expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveDisplayValue('Month'));
     },
@@ -199,6 +217,7 @@ export const TooManyColumns = {
 
 export const WeekHasNoData = {
     name: 'By period: Week has no v1 request, error state',
+    tags: ['screen'],
     args: { mode: 'by-period', query: { groupBy: 'week' } },
     play: async ({ canvasElement }) => {
         await waitFor(() => expect(within(canvasElement).getByRole('alert')).toHaveTextContent("Couldn't load the report. Your filters are kept."));

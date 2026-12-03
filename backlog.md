@@ -78,7 +78,8 @@ Format:
 ### L4 screens
 - [x] T25 Exchange Totals screen + interactions — RD AC-2, AC-4–AC-15, AC-27, AC-29, AC-30 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [x] T26 Exchange By period — RD AC-16–AC-19 — VERIFY OK scope=frontend full=0 (2026-12-03)
-- [ ] T27 Buyer, Seller, Both cabinets — RD AC-20–AC-26 — check: same
+- Hand-off 2026-12-03 (orchestrator): the previous L4 agent hit the account usage limit mid-T27. Uncommitted in the tree: src/reports/cabinet/**, a tokens.css change, ExchangeReport.stories.js (interaction stories no longer tagged `screen`, so their 12 baselines are deleted on purpose), regenerated too-many-columns and new cabinet baselines. Its last note: fixed the seller "New" tint in the month table; was re-baselining and running the check before committing T27. Review the diff, finish T27, commit.
+- [x] T27 Buyer, Seller, Both cabinets — RD AC-20–AC-26 — VERIFY OK scope=frontend full=0 (2026-12-03)
 - [ ] T28 state stories for all screens — AC-14, RD AC-3, AC-32 — check: same
 - [ ] T29 screenshot baselines — AC-5, RD AC-12 — check: docker compose run --rm ui-tests screens
 - [ ] T30 traceability strict + docs — AC-7, AC-13 — check: scripts/verify.sh --scope frontend
