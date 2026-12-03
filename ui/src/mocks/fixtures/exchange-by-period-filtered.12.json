@@ -1,0 +1,131 @@
+{
+  "report": "by-company",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "dateFrom": "2026-06-01",
+    "dateTo": "2026-11-30",
+    "dateFromComparison": "2025-12-01",
+    "dateToComparison": "2026-05-31",
+    "comparison": true,
+    "dimensions": [
+      "companyId",
+      "companyName",
+      "companySides",
+      "dateMonth"
+    ],
+    "metrics": [
+      "netProfit"
+    ],
+    "dateGroup": "month",
+    "orderField": "netProfit",
+    "orderDirection": "desc",
+    "filters": [
+      {
+        "name": "netProfit",
+        "operator": ">",
+        "value": 0
+      },
+      {
+        "name": "accountManagerId",
+        "operator": "=",
+        "value": 1
+      }
+    ]
+  },
+  "response": {
+    "current_page": 1,
+    "data": [
+      {
+        "companyId": 2,
+        "companyName": "BrightBid",
+        "companySides": "buyer,seller",
+        "2026-06__netProfit": "20359.00",
+        "2026-07__netProfit": "22100.00",
+        "2026-08__netProfit": "21344.00",
+        "2026-09__netProfit": "21808.00",
+        "2026-10__netProfit": "24098.00",
+        "2026-11__netProfit": "23894.00",
+        "netProfit": "133603.00",
+        "netProfitComparison": "109669.00"
+      },
+      {
+        "companyId": 103,
+        "companyName": "Vertex Sports",
+        "companySides": "seller",
+        "2026-06__netProfit": "11913.00",
+        "2026-07__netProfit": "12541.00",
+        "2026-08__netProfit": "11749.00",
+        "2026-09__netProfit": "11281.00",
+        "2026-10__netProfit": "11987.00",
+        "2026-11__netProfit": "11632.00",
+        "netProfit": "71103.00",
+        "netProfitComparison": "76252.00"
+      },
+      {
+        "companyId": 105,
+        "companyName": "Appetite Games",
+        "companySides": "seller",
+        "2026-06__netProfit": "4177.00",
+        "2026-07__netProfit": "5069.00",
+        "2026-08__netProfit": "6104.00",
+        "2026-09__netProfit": "6324.00",
+        "2026-10__netProfit": "6928.00",
+        "2026-11__netProfit": "6022.00",
+        "netProfit": "34624.00",
+        "netProfitComparison": "17300.00"
+      },
+      {
+        "companyId": 107,
+        "companyName": "Granite Finance Daily",
+        "companySides": "seller",
+        "2026-06__netProfit": "2738.00",
+        "2026-07__netProfit": "3223.00",
+        "2026-08__netProfit": "3715.00",
+        "2026-09__netProfit": "3772.00",
+        "2026-10__netProfit": "4234.00",
+        "2026-11__netProfit": "3861.00",
+        "netProfit": "21543.00",
+        "netProfitComparison": "2333.00"
+      },
+      {
+        "companyId": 8,
+        "companyName": "Glide Media Buying",
+        "companySides": "buyer",
+        "2026-06__netProfit": "4881.00",
+        "2026-07__netProfit": "5155.00",
+        "2026-08__netProfit": "4744.00",
+        "2026-09__netProfit": "0.00",
+        "2026-10__netProfit": "0.00",
+        "2026-11__netProfit": "0.00",
+        "netProfit": "14780.00",
+        "netProfitComparison": "25957.00"
+      },
+      {
+        "companyId": 112,
+        "companyName": "Echo Podcasts",
+        "companySides": "seller",
+        "2026-06__netProfit": "986.00",
+        "2026-07__netProfit": "1170.00",
+        "2026-08__netProfit": "1454.00",
+        "2026-09__netProfit": "1593.00",
+        "2026-10__netProfit": "1801.00",
+        "2026-11__netProfit": "1530.00",
+        "netProfit": "8534.00",
+        "netProfitComparison": "4281.00"
+      }
+    ],
+    "first_page_url": "/api/v1/reports/by-company?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/api/v1/reports/by-company?page=1",
+    "next_page_url": null,
+    "path": "/api/v1/reports/by-company",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 6,
+    "total": 6
+  }
+}

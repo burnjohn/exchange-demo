@@ -25,6 +25,13 @@ copy). Found independently by the implementer and the reviewer in the B1 run (co
 
 ## What doesn't work
 
+### 2026-12-03 — Green Storybook said nothing about the routed screens' look
+Storybook loads `src/design/*.css` through `.storybook/preview.js` (glob) and the font through
+`preview-head.html`; the SPA's `main.js` loaded neither until S6, and loaded Bootstrap + the old Sass instead.
+So every redesigned screen passed stories and screenshots while the real app at `/finance/financialreport/by-company`
+had no CSS variables at all. Anything a screen needs globally must be imported in `src/main.js`, not only in the
+Storybook preview.
+
 ## Tool and library notes
 
 ## Open questions

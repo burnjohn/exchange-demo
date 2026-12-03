@@ -1,0 +1,482 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`report requests per URL (AC-41, AC-42) > a cabinet persona gets its own side only (financial overview) 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "day",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "dspCompanyName",
+    "dspCompanyStatus",
+  ],
+  "filters": [],
+  "metrics": [
+    "dspSpend",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateMonth",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > arpc {"from":"2026-01","to":"2026-01","type":"account_manager"} 1`] = `
+{
+  "dateFrom": "2026-01-01",
+  "dateGroup": null,
+  "dateTo": "2026-01-31",
+  "dimensions": [
+    "dateMonth",
+    "potential",
+    "dspAccountManager",
+    "dspAccountManagerId",
+  ],
+  "filters": [
+    {
+      "name": "potential",
+      "operator": "!=",
+      "value": "null",
+    },
+    {
+      "name": "dspSpend",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "dspSpend",
+    "uniqueCompaniesCount",
+  ],
+  "orderField": "dateMonth",
+  "perPage": 100000,
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > arpc {"from":"2026-03","to":"2026-08","type":"sales_manager","manager":"5"} 1`] = `
+{
+  "dateFrom": "2026-03-01",
+  "dateGroup": null,
+  "dateTo": "2026-08-31",
+  "dimensions": [
+    "dateMonth",
+    "potential",
+    "dspSalesManager",
+    "dspSalesManagerId",
+  ],
+  "filters": [
+    {
+      "name": "potential",
+      "operator": "!=",
+      "value": "null",
+    },
+    {
+      "name": "dspSpend",
+      "operator": ">",
+      "value": 0,
+    },
+    {
+      "name": "dspSalesManagerId",
+      "operator": "=",
+      "value": 5,
+    },
+  ],
+  "metrics": [
+    "dspSpend",
+    "uniqueCompaniesCount",
+  ],
+  "orderField": "dateMonth",
+  "perPage": 100000,
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > arpc {} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": null,
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "potential",
+    "dspAccountManager",
+    "dspAccountManagerId",
+  ],
+  "filters": [
+    {
+      "name": "potential",
+      "operator": "!=",
+      "value": "null",
+    },
+    {
+      "name": "dspSpend",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "dspSpend",
+    "uniqueCompaniesCount",
+  ],
+  "orderField": "dateMonth",
+  "perPage": 100000,
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > financial-overview {"company":"Acme"} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "day",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "dspCompanyName",
+    "dspCompanyStatus",
+    "potentialDsp",
+    "dspSalesManager",
+    "dspAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateMonth",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > financial-overview {"dateFrom":"2026-01-01","dateTo":"2026-11-30","type":"dsp","priority":["high","low"],"status":["active"],"country":["USA","DEU"],"intFrom":"2025-01","intTo":"2025-03","lostFrom":"2026-02","lostTo":"2026-04"} 1`] = `
+{
+  "dateFrom": "2026-01-01",
+  "dateGroup": "day",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "dspCompanyName",
+    "dspCompanyStatus",
+    "potentialDsp",
+    "dspSalesManager",
+    "dspAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+    {
+      "name": "potentialDsp",
+      "operator": "IN",
+      "value": [
+        "high",
+        "low",
+      ],
+    },
+    {
+      "name": "dspIntegrationDateYMD",
+      "operator": ">=",
+      "value": "2025-01-01",
+    },
+    {
+      "name": "dspIntegrationDateYMD",
+      "operator": "<=",
+      "value": "2025-03-31",
+    },
+    {
+      "name": "dspCompanyDateLost",
+      "operator": ">=",
+      "value": "2026-02-01",
+    },
+    {
+      "name": "dspCompanyDateLost",
+      "operator": "<=",
+      "value": "2026-04-30",
+    },
+    {
+      "name": "dspCompanyStatus",
+      "operator": "IN",
+      "value": [
+        "active",
+      ],
+    },
+    {
+      "name": "dspCompanyCountry",
+      "operator": "IN",
+      "value": [
+        "USA",
+        "DEU",
+      ],
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateMonth",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > financial-overview {"dateFrom":"2026-09-01","dateTo":"2026-11-30","type":"ssp","groupBy":"week","company":["17","23"],"accountManager":"2","salesManager":"6"} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "day",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateWeek",
+    "sspCompanyName",
+    "sspCompanyStatus",
+    "potentialSsp",
+    "sspSalesManager",
+    "sspAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+    {
+      "name": "sspAccountManagerId",
+      "operator": "=",
+      "value": 2,
+    },
+    {
+      "name": "sspSalesManagerId",
+      "operator": "=",
+      "value": 6,
+    },
+    {
+      "name": "sspCompanyId",
+      "operator": "IN",
+      "value": [
+        17,
+        23,
+      ],
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateWeek",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > financial-overview {"dateFrom":"2026-09-01","dateTo":"2026-11-30"} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "day",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "dspCompanyName",
+    "dspCompanyStatus",
+    "potentialDsp",
+    "dspSalesManager",
+    "dspAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateMonth",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > financial-overview {"dateFrom":"2026-10-01","dateTo":"2026-10-31","type":"region","groupBy":"day"} 1`] = `
+{
+  "dateFrom": "2026-10-01",
+  "dateGroup": "day",
+  "dateTo": "2026-10-31",
+  "dimensions": [
+    "date",
+    "region",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "date",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > financial-overview {} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "day",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "dspCompanyName",
+    "dspCompanyStatus",
+    "potentialDsp",
+    "dspSalesManager",
+    "dspAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateMonth",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > profit-by {"side":"DSP","type":"dspWorkingSalesManager","groupBy":"month","dateFrom":"2026-06-01","dateTo":"2026-11-30","salesManager":"4"} 1`] = `
+{
+  "dateFrom": "2026-06-01",
+  "dateGroup": "history",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateMonth",
+    "dspWorkingSalesManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+    {
+      "name": "dspSalesManagerId",
+      "operator": "=",
+      "value": 4,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateMonth",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > profit-by {"side":"SSP","type":"sspIntegration","groupBy":"quarter","dateFrom":"2026-01-01","dateTo":"2026-11-30","integration":"prebid"} 1`] = `
+{
+  "dateFrom": "2026-01-01",
+  "dateGroup": "history",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateQuarter",
+    "sspIntegration",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateQuarter",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > profit-by {"side":"SSP","type":"sspWorkingAccountManager","accountManager":"3"} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "history",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateWeek",
+    "sspWorkingAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+    {
+      "name": "sspAccountManagerId",
+      "operator": "=",
+      "value": 3,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateWeek",
+}
+`;
+
+exports[`report requests per URL (AC-41, AC-42) > profit-by {} 1`] = `
+{
+  "dateFrom": "2026-09-01",
+  "dateGroup": "history",
+  "dateTo": "2026-11-30",
+  "dimensions": [
+    "dateWeek",
+    "sspWorkingAccountManager",
+  ],
+  "filters": [
+    {
+      "name": "profit",
+      "operator": ">",
+      "value": 0,
+    },
+  ],
+  "metrics": [
+    "sspSpend",
+    "dspSpend",
+    "profit",
+    "netProfit",
+  ],
+  "orderDirection": "asc",
+  "orderField": "dateWeek",
+}
+`;

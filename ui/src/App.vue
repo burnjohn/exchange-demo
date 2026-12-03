@@ -1,37 +1,58 @@
 <script setup>
-import { computed } from 'vue';
+// App shell: the demo strip (persona switcher), then the screen of the route inside the data layer (actor,
+// clock, transport). Every screen draws its own header (AppHeader of the kit).
+import { getCurrentInstance } from 'vue';
 import { useAccessStore } from '@/access/store';
 import PersonaSwitcher from '@/access/PersonaSwitcher.vue';
-import { visibleReports } from '@/reports';
+import DataLayer from '@/app/DataLayer.vue';
+import { redirectFor } from '@/personaRoutes';
 
 const access = useAccessStore();
-const first = computed(() => visibleReports(access.capabilities)[0]);
+const vm = getCurrentInstance().proxy;
+/** A screen asked to go to a link of the app (header nav, "Open in the report"). */
+const go = (to) => vm.$router.push(to).catch(() => {});
+/** A screen keeps its parameters in the URL: the same page, a new query. */
+const replaceQuery = (query) => vm.$router.replace({ query }).catch(() => {});
+/** Right after a persona switch the route may still be the old persona's screen: render nothing until it moves. */
+const routeFits = () => !redirectFor(vm.$route.path, access.actor);
 </script>
 
 <template>
-    <div>
-        <div class="workshop-header">
-            <span class="workshop-header__title">AdExchange</span>
-            <span class="workshop-header__badge">workshop</span>
-            <router-link v-if="first" :to="{ name: first.routeName }" class="workshop-header__link">Financial Report</router-link>
-            <PersonaSwitcher />
+    <div class="app">
+        <PersonaSwitcher />
+        <div v-if="access.loaded && access.error" class="app__error" role="alert">
+            <template v-if="access.error.status === 401">No persona is active. The demo persona switcher is off on this server; sign-in is not available yet.</template>
+            <template v-else>{{ access.error.message }}</template>
         </div>
-        <div class="over-wrap">
-            <div v-if="access.loaded && access.error" class="container-fluid m-t-20px" role="alert">
-                <div class="alert alert-warning">
-                    <template v-if="access.error.status === 401">No persona is active. The demo persona switcher is off on this server; sign-in is not available yet.</template>
-                    <template v-else>{{ access.error.message }}</template>
-                </div>
-            </div>
-            <router-view v-else-if="access.loaded" :key="`${$route.path}:${access.persona}:${access.me?.company?.id ?? ''}`" />
-        </div>
+        <DataLayer v-else-if="access.loaded && access.actor" :key="`${access.persona}:${access.me?.company?.id ?? ''}`" :actor="access.actor">
+            <router-view v-if="!access.switching && routeFits()" :key="$route.path" @navigate="go" @sync-query="replaceQuery" />
+        </DataLayer>
+        <p v-else class="app__loading" role="status">Loading…</p>
     </div>
 </template>
 
 <style scoped>
-.workshop-header { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; background: #2b3643; color: #fff; }
-.workshop-header__title { font-size: 18px; font-weight: 600; }
-.workshop-header__badge { padding: 2px 8px; border-radius: 10px !important; background: #e7505a; font-size: 11px; text-transform: uppercase; }
-.workshop-header__link { margin-left: 24px; color: #c2cad8; }
-.workshop-header__link.router-link-active, .workshop-header__link:hover { color: #fff; text-decoration: none; }
+.app {
+    min-height: 100vh;
+    /* Full-width backgrounds of sticky rows never add a horizontal scroll (clip keeps position: sticky working). */
+    overflow-x: clip;
+    background: var(--color-ground);
+}
+
+.app__error {
+    max-width: var(--layout-max-exchange);
+    margin: var(--space-10) auto;
+    padding: var(--space-9);
+    border-radius: var(--radius-card);
+    box-shadow: inset 4px 0 0 var(--color-loss);
+    background: var(--color-surface);
+    color: var(--color-ink);
+}
+
+.app__loading {
+    max-width: var(--layout-max-exchange);
+    margin: 0 auto;
+    padding: var(--space-10) var(--layout-gutter);
+    color: var(--color-secondary);
+}
 </style>

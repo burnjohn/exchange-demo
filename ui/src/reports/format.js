@@ -5,9 +5,12 @@ export function formatNumber(value) {
     return Number.isNaN(num) ? value : new Intl.NumberFormat('en', {}).format(num);
 }
 
-/** A number cell: two decimals, thousands separators; anything else is shown as it came. */
+const TWO_DECIMALS = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** A number cell: always two decimals (columns line up), thousands separators; 0 stays "0"; anything else as it came. */
 export function formatCell(value) {
-    return Number.isFinite(value) ? formatNumber(Number(value.toFixed(2))) : value;
+    if (!Number.isFinite(value)) return value;
+    return value === 0 ? '0' : TWO_DECIMALS.format(value);
 }
 
 /**

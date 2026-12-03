@@ -36,7 +36,6 @@ Everything runs in Docker from the repository root (`make up` starts the stack; 
 | [../docs/design/company-drilldown.md](../docs/design/company-drilldown.md) | The company drill-down (endpoints, counterparts) |
 | [../docs/specs/2026-12-02-report-ui-storybook.md](../docs/specs/2026-12-02-report-ui-storybook.md) | The kit and screens in Storybook (phase A): acceptance criteria, the *Traceability* list the story names follow |
 | [../docs/specs/2026-12-02-financial-report-redesign.md](../docs/specs/2026-12-02-financial-report-redesign.md) | What the redesigned report and cabinets must do, connected to the real API (phase B) |
-| [../docs/handoff/2026-12-03-redesign-phase-b.md](../docs/handoff/2026-12-03-redesign-phase-b.md) | Where phase B of the redesign starts: what replaces what |
 | [../docs/specs/2026-12-02-pie-chart-other-slice.md](../docs/specs/2026-12-02-pie-chart-other-slice.md) | The "Other" slice of the share chart |
 | [../docs/plans/](../docs/plans/) | The plans of the specs above (lanes, owned paths, AC coverage) |
 | [../docs/architecture/api-contract.md](../docs/architecture/api-contract.md) | The `/api/v1` contract in words: persona headers, error shapes, endpoints |

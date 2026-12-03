@@ -68,6 +68,21 @@ describe('HTTP transport', () => {
         expect(http.post.mock.calls[0][2]).toEqual({ headers: { 'X-Persona': 'exchange' } });
     });
 
+    it('exports the screen request as a file with the format, named by Content-Disposition', async () => {
+        const blob = new Blob(['x']);
+        const http = { post: vi.fn(async () => ({ data: blob, headers: { 'content-disposition': 'attachment; filename="By company.xlsx"' } })) };
+        const transport = createHttpTransport({ http });
+        await expect(transport.export('by-company', REQUEST, APEX, 'xlsx')).resolves.toEqual({ blob, fileName: 'By company.xlsx' });
+        expect(http.post).toHaveBeenCalledWith('/reports/by-company/export', { ...REQUEST, format: 'xlsx' }, { headers: { 'X-Persona': 'buyer', 'X-Company-Id': '1' }, responseType: 'blob' });
+    });
+
+    it.each([[401, 'unauthenticated'], [403, 'forbidden'], [404, 'missing'], [422, 'invalid'], [500, 'server']])(
+        'passes HTTP %i on as { status, body } for the report states (%s)', async (status) => {
+            const http = { post: vi.fn(async () => { const e = new Error(String(status)); e.response = { status, data: { message: 'm' } }; throw e; }) };
+            await expect(createHttpTransport({ http }).run('by-company', REQUEST, APEX)).rejects.toEqual({ status, body: { message: 'm' } });
+            await expect(createHttpTransport({ http }).export('by-company', REQUEST, APEX, 'csv')).rejects.toEqual({ status, body: { message: 'm' } });
+        });
+
     it('refuses a UI-only persona and maps HTTP errors to { status, body }', async () => {
         const http = { post: vi.fn(async () => { const e = new Error('422'); e.response = { status: 422, data: { message: 'bad', errors: {} } }; throw e; }) };
         const transport = createHttpTransport({ http });

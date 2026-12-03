@@ -1,5 +1,7 @@
 // Shared state machine of a screen store: loading → ready | empty | no-data | error | forbidden.
-// On an error after good data, the last good view model stays, marked stale ("Out of date").
+// On an error after good data, the last good view model stays, marked stale ("Out of date"). A reload after good
+// data keeps that data on screen, marked `refreshing`, until the new one is in: the page keeps its height, so a
+// filter change never throws the reader back to the top.
 import { ref } from 'vue';
 import { useActor, useClock, todayOf } from '../access/actor.js';
 import { useReportClient } from '../api/reportClient.js';
@@ -18,7 +20,9 @@ export function useScreen(load, skeleton) {
 
     async function reload() {
         const mine = ++run;
-        model.value = skeleton(ctx, { state: 'loading' });
+        model.value = lastGood
+            ? { ...lastGood, status: { ...lastGood.status, refreshing: true } }
+            : skeleton(ctx, { state: 'loading' });
         try {
             const next = await load(ctx);
             if (mine !== run) return;

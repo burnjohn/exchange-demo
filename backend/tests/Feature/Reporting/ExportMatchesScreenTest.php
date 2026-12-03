@@ -39,6 +39,9 @@ class ExportMatchesScreenTest extends TestCase
             'exchange statistics' => ['exchange', 'platform-statistics'],
             'buyer statistics' => ['buyer', 'platform-statistics'],
             'seller statistics' => ['seller', 'platform-statistics'],
+            'exchange by-company' => ['exchange', 'by-company'],
+            'buyer by-company' => ['buyer', 'by-company'],
+            'seller by-company' => ['seller', 'by-company'],
         ];
     }
 
@@ -73,6 +76,14 @@ class ExportMatchesScreenTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_a_by_company_export_outside_the_cabinet_allow_list_is_422(): void
+    {
+        $payload = [...$this->payload('buyer', 'by-company'), 'dimensions' => [], 'metrics' => ['dspSpend', 'netProfit'], 'format' => 'csv'];
+
+        $this->postJson('/api/v1/reports/by-company/export', $payload, $this->asBuyer($this->apex))->assertStatus(422);
+        $this->postJson('/api/v1/reports/by-company/export', [...$payload, 'metrics' => ['sspSpend']], $this->asSeller($this->sky))->assertOk();
+    }
+
     public function test_an_export_request_outside_the_definition_is_422(): void
     {
         $payload = [...$this->payload('buyer', 'financial-overview'), 'metrics' => ['dspSpend', 'profit']];
@@ -101,6 +112,11 @@ class ExportMatchesScreenTest extends TestCase
         $base = ['dateFrom' => '2026-01-01', 'dateTo' => '2026-01-31'];
 
         return match ($report) {
+            'by-company' => match ($persona) {
+                'exchange' => [...$base, 'dimensions' => ['companyId', 'companyName', 'companySides'], 'metrics' => ['sspSpend', 'dspSpend', 'netBoughtSold', 'netProfit'], 'comparison' => true],
+                'buyer' => [...$base, 'dimensions' => ['dateMonth'], 'dateGroup' => 'month', 'metrics' => ['dspSpend', 'impressions', 'ecpmDsp']],
+                default => [...$base, 'dimensions' => [], 'metrics' => ['sspSpend', 'impressions', 'ecpmSsp'], 'comparison' => true],
+            },
             'arpc' => [...$base, 'dimensions' => ['dateMonth', 'potential', 'dspAccountManager', 'dspAccountManagerId'], 'metrics' => ['dspSpend', 'uniqueCompaniesCount']],
             'profit-by' => [...$base, 'dimensions' => ['dateWeek', 'dspIntegration'], 'metrics' => ['sspSpend', 'dspSpend', 'profit', 'netProfit']],
             'platform-statistics' => [...$base, 'dateGroup' => 'month', 'dimensions' => ['dateMonth', $own[0]], 'metrics' => [$own[1], 'requests']],

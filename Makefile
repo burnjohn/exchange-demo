@@ -1,4 +1,4 @@
-.PHONY: up down restart logs fresh test golden golden-update shell build lint stan storybook storybook-build ui-tests screens-update
+.PHONY: up down restart logs fresh test golden golden-update shell build lint stan storybook storybook-build ui-tests screens-update e2e
 
 ## Start everything: PHP, nginx, Vite dev server, MySQL, ClickHouse (first run also seeds demo data)
 ## --remove-orphans: drops containers of services that no longer exist (the old `frontend`, now `ui`), which would hold their ports
@@ -50,6 +50,10 @@ storybook-build:
 ui-tests: storybook-build
 	docker compose run --rm ui-tests stories
 	docker compose run --rm ui-tests screens
+
+## End-to-end suite (ui/tests/e2e) against the running, seeded stack (make up first); fails when no test ran
+e2e:
+	docker compose run --rm ui-tests e2e
 
 ## Rewrite screenshot baselines (ui/tests/ui/__screenshots__); review the PNG diff in the PR
 screens-update: storybook-build

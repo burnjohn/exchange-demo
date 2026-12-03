@@ -3,7 +3,7 @@
         <svg v-if="icon" v-bind="svgAttrs" aria-hidden="true"><path v-for="d in paths" :key="d" :d="d" /></svg>
         <slot />
     </a>
-    <button v-else :type="type" class="btn" :disabled="disabled" @click="emit('click', $event)">
+    <button v-else :type="type" class="btn" :class="{ 'btn--primary': variant === 'primary' }" :disabled="disabled" @click="emit('click', $event)">
         <svg v-if="icon" v-bind="svgAttrs" aria-hidden="true"><path v-for="d in paths" :key="d" :d="d" /></svg>
         <slot />
     </button>
@@ -26,6 +26,8 @@ const props = defineProps({
     href: { type: String, default: '' },
     icon: { type: String, default: '', validator: (v) => v === '' || v in ICONS },
     disabled: { type: Boolean, default: false },
+    /** 'primary': the one main action of a filter row (Generate). */
+    variant: { type: String, default: 'secondary', validator: (v) => ['secondary', 'primary'].includes(v) },
 });
 
 const emit = defineEmits(['click']);
@@ -62,6 +64,18 @@ const svgAttrs = {
 .btn:hover {
     border-color: var(--color-line-hover);
     color: var(--color-ink);
+}
+
+.btn--primary,
+.btn--primary:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-surface);
+    font-weight: var(--weight-semibold);
+}
+
+.btn--primary:hover {
+    background: var(--color-ink-soft);
 }
 
 .btn:disabled {

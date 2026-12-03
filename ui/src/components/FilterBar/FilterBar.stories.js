@@ -41,9 +41,11 @@ export const Exchange = {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'By seller' }));
         await expect(canvas.getByRole('button', { name: 'By seller' })).toHaveAttribute('aria-pressed', 'true');
-        await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Period' }), 'Last 6 months');
+        await userEvent.click(canvas.getByRole('combobox', { name: 'Period' }));
+        await userEvent.click(canvas.getByRole('option', { name: 'Last 6 months' }));
         await expect(canvas.getByText('{"period":"last-6-months"}')).toBeInTheDocument();
-        await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Account manager' }), 'Liam Brooks');
+        await userEvent.click(canvas.getByRole('combobox', { name: 'Account manager' }));
+        await userEvent.click(canvas.getByRole('option', { name: 'Liam Brooks' }));
         await expect(canvas.getByText('{"managerId":2}')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Show loss-making' }));
         await expect(canvas.getByText('{"showLossMaking":false}')).toBeInTheDocument();

@@ -1,6 +1,6 @@
 # AGENTS.md — ui (Vue 2.7 SPA)
 
-Vue 2.7 SPA: Vue Router 3, Pinia, Bootstrap 3 + bootstrap-vue, vue-google-charts, Vite 5. It talks to the backend only
+Vue 2.7 SPA: Vue Router 3, Pinia, Vite 5. Every screen is built from the report kit (redesign); no Bootstrap, no chart library. It talks to the backend only
 through `/api/v1` ([contract](../backend/api/openapi.yaml), [explained](../docs/architecture/api-contract.md)).
 Architecture (principles, the `src/` layout now vs target): [docs/architecture/overview.md](docs/architecture/overview.md).
 
@@ -13,23 +13,33 @@ Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you 
 
 | Path | What |
 |---|---|
-| `src/api/` | The only place that imports axios or knows the base path: `client.js` (typed calls), `http.js`, `actor.js` (persona headers) |
-| `src/access/` | `store.js` (who is acting, capabilities from `/me`), `PersonaSwitcher.vue` |
-| `src/reports/` | One config per report page (`financialOverview.js`, `profitBy.js`, `arpc.js`, `byCompany.js`), `index.js` registry, pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`) |
-| `src/components/` | Shared report components (`ReportPage`, `FilterPanel`, `ReportTable`, `TrendChart`, `ShareChart`, `ReportStates`, `ExportButton`) and the older widgets kept as they were (`Multiselect`, `DateSelect`, `ChartPanel`, ...) |
-| `src/stores/` | Pinia: `report.js` (open report, params, rows), `reference.js` (filter lists); no persistence |
-| `src/design/` | Sass (`reports.scss` scopes the per-report styles by `.report-<name>`) and vendored widgets |
-| `tests/` | Vitest, env `node`: import boundary, API client, URL state, report configs, access |
+| `src/main.js`, `App.vue`, `app/DataLayer.vue` | Loads the tokens, base styles and bundled Archivo; app shell = demo persona strip + the route's screen inside the data layer (actor, clock, transport) |
+| `src/api/` | The only place that imports axios or knows the base path: `http.js`, `actor.js` (persona headers), `client.js` (`/me`, reference lists), `httpTransport.js` + `reportClient.js` (every report request) |
+| `src/access/` | `store.js` (who is acting, capabilities from `/me`), `PersonaSwitcher.vue` (demo strip), `actor.js` (actor and clock injection) |
+| `src/reports/` | Screens: `exchange/`, `cabinet/`, `ReportScreen.vue` (Financial overview, Profit by, ARPC); one config per config-driven report (`financialOverview.js`, `profitBy.js`, `arpc.js`) + `index.js`; pure helpers (`pivot.js`, `urlState.js`, `format.js`, `shareChart.js`) |
+| `src/components/<Kit>/` | The report kit, one folder per component, each with its stories (DataTable, MultiSelect, RangeField, TrendChart, ShareChart, CompanyTable, PeriodGrid, …) |
+| `src/stores/` | One composable per screen (`use*.js`; `useConfigReport.js` for the three config reports), `reference.js` (filter lists), view models |
+| `src/design/` | Tokens (`tokens.css` = `tokens.js`), `base.css`, `fonts/` |
+| `tests/` | Vitest: import boundary, URL state, report configs, request snapshots, report screen, no legacy components, access |
 
 ## Rules
 
 - **No business rules in the frontend.** Formulas, permissions and default filters belong to the backend. The one
   exception is `profit > 0`, a known open product question: it lives in the report configs (`profitFilter`) and is
   sent for the exchange only; components never mention profit.
-- **A report is a config.** New report = a file in `reports/` + a line in `reports/index.js`; do not fork `ReportPage`.
+- **A config report is a config.** New one = a file in `reports/` + a line in `reports/index.js`; `ReportScreen.vue`
+  renders every config, do not fork it. Changing a config's request changes `tests/__snapshots__/reportRequests*`:
+  that is a numbers change and needs a spec.
 - **Capabilities only hide UI.** The server enforces access; a buyer or seller that sends an exchange-only metric or
   filter gets 422, so configs build the request from the persona.
-- **Report parameters live in the URL** (`reports/urlState.js`); a URL with parameters shows its result on open.
+- **Report parameters live in the URL** (`reports/urlState.js`, `reports/exchange/urlState.js`); a report opens with
+  data: on the URL's parameters, else on its defaults (the last three full months).
+- **Kit controls only.** Selects are `SelectField` (styled listbox, keyboard, option groups), never a native
+  `<select>`; multi-choice is `MultiSelect`, ranges `RangeField`, on/off `ToggleSwitch`.
+- **Every control says what it does.** A filter, toggle or switch gets an info tooltip (`tip` prop or `InfoTip`); an
+  action button a `title`. Copy states what changes, in the persona's words.
+- **Global CSS lives in `src/main.js`** (tokens, base styles, font): Storybook loads its own copy, so a green
+  story does not prove the app has it.
 - **New code: Composition API** (`<script setup>`). No filters, no event bus, no `$listeners`.
 - **HTTP only through `src/api/`.** `tests/importBoundary.test.js` fails on axios, `fetch` or an `/api` string elsewhere.
 
@@ -44,11 +54,11 @@ Skills: `vue2-best-practices`, `frontend-architecture`, and `security` when you 
 
 For UI changes also check at http://localhost:8080 (Vite dev server behind nginx).
 
-## Report UI kit and Storybook (redesign, phase A)
+## Report UI kit and Storybook (redesign)
 
-The redesigned screens are built in Storybook on contract mocks first
-([spec](../docs/specs/2026-12-02-report-ui-storybook.md), [plan](../docs/plans/2026-12-02-report-ui-storybook.md)).
-They live beside the SPA above and are not routed yet; phase B of the redesign connects them to `/api/v1`.
+The redesigned screens were built in Storybook on contract mocks first
+([spec](../docs/specs/2026-12-02-report-ui-storybook.md), [plan](../docs/plans/2026-12-02-report-ui-storybook.md));
+phase B routes them on `/api/v1`, and S6 moved Financial overview, Profit by and ARPC onto the same kit.
 
 | Path | What |
 |---|---|

@@ -1,4 +1,4 @@
-import { groupByOptions, idFilter, inFilter, monthRangeFilters, profitFilter, today } from './common';
+import { groupByOptions, idFilter, inFilter, lastFullMonthsRange, monthRangeFilters, profitFilter } from './common';
 import { presentPivot, trendRows } from './pivot';
 import { buildShareChartRows } from './shareChart';
 
@@ -109,7 +109,7 @@ export default {
     generalArpc: true,
 
     defaults: () => ({
-        dateFrom: today(), dateTo: today(), type: 'dsp', groupBy: 'month',
+        ...lastFullMonthsRange(), type: 'dsp', groupBy: 'month',
         company: [], accountManager: '', salesManager: '',
         intFrom: '', intTo: '', lostFrom: '', lostTo: '',
         priority: [], status: [], country: [],

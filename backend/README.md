@@ -38,7 +38,6 @@ http://localhost:8080/api/v1). Rules and commands for agents: [AGENTS.md](AGENTS
 | [../docs/specs/abstract-project-spec.md](../docs/specs/abstract-project-spec.md) | Requirement IDs the backend implements (RPT, CMP, ACC, EXP, NFR) and the product constraints |
 | [../docs/specs/2026-12-02-migration-to-target-architecture.md](../docs/specs/2026-12-02-migration-to-target-architecture.md) | The refactoring steps R0–R8 that built this layout, and which numbers may change |
 | [../docs/specs/2026-12-02-financial-report-redesign.md](../docs/specs/2026-12-02-financial-report-redesign.md) | The report definitions the redesigned UI needs from `/api/v1` (phase B) |
-| [../docs/handoff/2026-12-03-redesign-phase-b.md](../docs/handoff/2026-12-03-redesign-phase-b.md) | What the backend still lacks for phase B of the redesign |
 | [../docs/product/personas.md](../docs/product/personas.md) | What exchange, buyer and seller may see |
 | [../docs/product/user-scenarios.md](../docs/product/user-scenarios.md) | Scenarios (`UC-NN`) a feature test or a golden case refers to |
 | [../database/docs/architecture/data-model.md](../database/docs/architecture/data-model.md) | Which table, view or dictionary a query reads |

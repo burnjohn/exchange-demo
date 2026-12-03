@@ -3,7 +3,7 @@
         <div class="ctable__box">
             <div role="table" :aria-label="ariaLabel" class="tbl">
                 <div role="row" class="tr tr--head">
-                    <div role="columnheader" class="th">Company</div>
+                    <div role="columnheader" class="th">{{ nameHeader }}</div>
                     <div role="columnheader" class="th axisL th--end">
                         <span><span class="sw sw--sold" aria-hidden="true"></span>Sold to us</span>
                     </div>
@@ -134,7 +134,7 @@
                 </template>
 
                 <div v-if="total" role="row" class="tr tr--total" data-test="total">
-                    <div role="cell" class="td">Total, {{ total.companies }} companies</div>
+                    <div role="cell" class="td">Total, {{ total.companies }} {{ total.unit || 'companies' }}</div>
                     <div role="cell" class="td axisL r num">{{ money(total.sold) }}</div>
                     <div role="cell" class="td num">{{ money(total.bought) }}</div>
                     <div role="cell" class="td r td--dash" title="Not shown: the sum over all companies is gross profit">
@@ -184,6 +184,8 @@ import Sparkline from '../Sparkline/Sparkline.vue';
 const props = defineProps({
     /** CompanyRow[] of viewModels.js. */
     rows: { type: Array, required: true },
+    /** First column header: Company, Buyer, Seller or Region (the report type of the screen). */
+    nameHeader: { type: String, default: 'Company' },
     /** ExchangeTotals.total: { companies, sold, bought, netProfit, delta }. */
     total: { type: Object, default: null },
     selectedId: { type: Number, default: null },

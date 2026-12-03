@@ -9,10 +9,20 @@
         </div>
 
         <template v-else>
+            <!-- The key above the table: the shading is read before the rows (person, 2026-12-03). -->
+            <div class="pgrid__legend">
+                <span class="pgrid__scale" data-test="legend"
+                    >{{ def.lo }}
+                    <span aria-hidden="true" class="pgrid__swatches"
+                        ><span v-for="s in swatches" :key="s" class="swatch" :class="`shade--${s}`"></span></span
+                    >{{ def.hi }}</span
+                >
+                <span>Shading is a hint; every value is printed. Each column has its own scale.</span>
+            </div>
             <div class="pgrid__box">
                 <div role="table" :aria-label="ariaLabel" class="grid" :style="gridStyle">
                     <div role="row" class="tr tr--head">
-                        <div role="columnheader" class="th th--left">Company</div>
+                        <div role="columnheader" class="th th--left">{{ nameHeader }}</div>
                         <div v-for="p in periods" :key="p.key" role="columnheader" class="th">
                             <span>{{ p.label }}<template v-if="p.partial"><br /><span class="th__sub">so far</span></template></span>
                         </div>
@@ -49,15 +59,6 @@
                     </div>
                 </div>
             </div>
-            <div class="pgrid__legend">
-                <span class="pgrid__scale" data-test="legend"
-                    >{{ def.lo }}
-                    <span aria-hidden="true" class="pgrid__swatches"
-                        ><span v-for="s in swatches" :key="s" class="swatch" :class="`shade--${s}`"></span></span
-                    >{{ def.hi }}</span
-                >
-                <span>Shading is a hint; every value is printed. Each column has its own scale.</span>
-            </div>
         </template>
     </div>
 </template>
@@ -81,6 +82,8 @@ import DeltaBadge from '../DeltaBadge/DeltaBadge.vue';
 import SidePill from '../SidePill/SidePill.vue';
 
 const props = defineProps({
+    /** First column header: Company, Buyer, Seller or Region. */
+    nameHeader: { type: String, default: 'Company' },
     /** ExchangeByPeriod.metric */
     metric: { type: String, default: 'netProfit', validator: (v) => Object.keys(METRICS).includes(v) },
     /** ExchangeByPeriod.periods: [{ key, label, partial }] */

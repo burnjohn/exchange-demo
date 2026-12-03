@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { getActor, getMe, getReference, loadActor, setActor } from '@/api';
 import { useReferenceStore } from '@/stores/reference';
 
+let firstLoad = null;
+
 /**
  * Who is acting and what the UI may offer. Capabilities from `/api/v1/me` only hide UI; the server enforces access
  * on every request, so a hidden control that is somehow used still gets a 401, 403 or 422.
@@ -12,11 +14,25 @@ export const useAccessStore = defineStore('access', {
         loaded: false,
         error: null,
         choices: { buyers: [], sellers: [] },
+        /** True from a persona switch until the app has moved to the new persona's home screen. */
+        switching: false,
     }),
     getters: {
         persona: (state) => state.me?.persona ?? 'exchange',
         capabilities: (state) => state.me?.capabilities ?? [],
         switcherEnabled: (state) => state.me?.personaSwitcherEnabled === true,
+        /**
+         * The actor the screens' data layer gets: persona + company from `/me`; a company with a buyer and a seller
+         * side is the UI persona `both` (never derived from a URL). Null while nobody is signed in.
+         */
+        actor: (state) => {
+            const me = state.me;
+            if (!me) return null;
+            if (me.persona === 'exchange' || !me.company) return { persona: 'exchange', company: null };
+            const sides = me.company.sides ?? [];
+            const persona = sides.includes('buyer') && sides.includes('seller') ? 'both' : me.persona;
+            return { persona, company: { id: me.company.id, name: me.company.name } };
+        },
         /** What config functions get: the persona and a capability check. */
         context() {
             return { persona: this.persona, capabilities: this.capabilities };
@@ -25,6 +41,12 @@ export const useAccessStore = defineStore('access', {
     actions: {
         can(capability) {
             return this.capabilities.includes(capability);
+        },
+        /** Resolves once the first `/me` answer (or error) is in: the router guard waits for it. */
+        ensureLoaded() {
+            if (this.loaded) return Promise.resolve();
+            firstLoad = firstLoad || this.load();
+            return firstLoad;
         },
         async load() {
             loadActor();

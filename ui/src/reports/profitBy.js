@@ -1,7 +1,6 @@
-import { groupByOptions, idFilter, profitFilter } from './common';
+import { groupByOptions, idFilter, lastFullMonthsRange, profitFilter } from './common';
 import { presentPivot, trendRows } from './pivot';
 import { buildShareChartRows } from './shareChart';
-import moment from 'moment';
 
 const left = (cls) => ({ sortable: true, thClass: `text-left ${cls}`, tdClass: cls });
 const profit = { sortable: true, thClass: 'text-left profit-td', tdClass: 'profit-td' };
@@ -59,7 +58,7 @@ export default {
 
     defaults: () => ({
         side: 'SSP', type: 'sspWorkingAccountManager', groupBy: 'week',
-        dateFrom: moment().startOf('month').format('YYYY-MM-DD'), dateTo: moment().endOf('month').format('YYYY-MM-DD'),
+        ...lastFullMonthsRange(),
         accountManager: '', salesManager: '', integration: '',
     }),
     toggles: () => TOGGLES.map((toggle) => ({ ...toggle })),

@@ -3,6 +3,12 @@ import moment from 'moment';
 export const DAY = 'YYYY-MM-DD';
 export const today = () => moment().format(DAY);
 
+/** Default period of the config reports: the last three full months (the redesign screens open on the same). */
+export const lastFullMonthsRange = (months = 3) => ({
+    dateFrom: moment().subtract(months, 'month').startOf('month').format(DAY),
+    dateTo: moment().subtract(1, 'month').endOf('month').format(DAY),
+});
+
 export const groupByOptions = (withQuarter = false) => [
     { code: 'day', label: 'Day', column: 'date' },
     { code: 'week', label: 'Week', column: 'dateWeek' },
