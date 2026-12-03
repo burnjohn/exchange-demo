@@ -13,9 +13,11 @@ use Exchange\Domain\Company\CompanyRepository;
 use Exchange\Domain\Reporting\InvalidReportRequest;
 use Exchange\Domain\Reporting\ReportCatalog;
 use Exchange\Domain\Reporting\StatisticsStore;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Exchange\Infrastructure\Persistence\Models\SettingsDsp;
 use Exchange\Infrastructure\Persistence\Models\SettingsSsp;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Facades\DB;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\Feature\Reporting\Concerns\SeedsTraffic;
 use Tests\TestCase;
@@ -189,6 +191,42 @@ final class TrafficTest extends TestCase
         $this->assertSame(['requests', 'bids', 'wins', 'impressions', 'clicks'], array_column($mia['funnel'], 'step'));
         $this->assertSame(3600, $this->steps($mia)['requests']['count']); // Sky: C1, C2, C5
         $this->assertSame(2500, $this->steps($noor)['requests']['count']); // Apex: C1, C3
+    }
+
+    public function test_ac_4_a_both_sided_company_with_a_different_manager_per_side_counts_only_the_rows_of_that_manager(): void
+    {
+        $ids = [];
+        foreach (['a' => 'Anna', 'b' => 'Boris'] as $key => $name) {
+            $ids[$key] = DB::table('users')->insertGetId(['name' => $name, 'email' => "$key@example.test", 'role' => 'account-manager', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        DB::table('ssp_companies')->where('id', $this->brightSupply->id)->update(['account_manager_id' => $ids['a']]);
+        DB::table('dsp_companies')->where('id', $this->brightDemand->id)->update(['account_manager_id' => $ids['b']]);
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+
+        $a = $this->traffic(Actor::exchange(), managerId: $ids['a']);
+        $b = $this->traffic(Actor::exchange(), managerId: $ids['b']);
+
+        // A manages the seller account only: C4 (Bright -> Beta) now, P2 before. C5 (Sky -> Bright Demand) is B's.
+        $this->assertSame([
+            'requests' => ['count' => 800, 'previous' => 400],
+            'bids' => ['count' => 300, 'previous' => 200],
+            'wins' => ['count' => 100, 'previous' => 100],
+            'impressions' => ['count' => 90, 'previous' => 95],
+            'clicks' => ['count' => 2, 'previous' => 2],
+        ], $this->steps($a));
+        $this->assertEqualsWithDelta(40, $a['total'], 0.005);
+        $this->assertEqualsWithDelta(25, $a['previousTotal'], 0.005);
+
+        // B manages the buyer account only: C5 now, nothing before.
+        $this->assertSame([
+            'requests' => ['count' => 600, 'previous' => 0],
+            'bids' => ['count' => 200, 'previous' => 0],
+            'wins' => ['count' => 100, 'previous' => 0],
+            'impressions' => ['count' => 95, 'previous' => 0],
+            'clicks' => ['count' => 3, 'previous' => 0],
+        ], $this->steps($b));
+        $this->assertEqualsWithDelta(30, $b['total'], 0.005);
+        $this->assertEqualsWithDelta(0, $b['previousTotal'], 0.005);
     }
 
     public function test_ac_4_the_12_month_card_ignores_the_company_and_the_manager(): void

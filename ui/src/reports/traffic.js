@@ -474,6 +474,13 @@ export function concentrationView(concentration, period) {
     const named = months.find((m) => m.month === concentration.top5BuyersMonth) || last;
     const buyers = concentration.top5Buyers;
     const count = buyers.length;
+    // The backend leaves company-less accounts out of the names, but top5BuyerShare counts them: say so.
+    const partial = Number(named.top5BuyerShare) < 100;
+    const who = partial ? 5 : count;
+    const missing = partial ? 5 - count : 0;
+    const gap = missing > 0 ? `${missing} ${missing === 1 ? 'account' : 'accounts'} without a company` : '';
+    const listed = buyers.map((b) => b.name).join(', ');
+    const names = listed && gap ? ` (${listed} and ${gap})` : listed || gap ? ` (${listed || gap})` : '';
     const trend = (now, before, from) => {
         if (Number(now.toFixed(1)) === Number(before.toFixed(1))) return `unchanged from ${onePercent(before)} in ${from}`;
         return `${now > before ? 'up' : 'down'} from ${onePercent(before)} in ${from}`;
@@ -485,7 +492,7 @@ export function concentrationView(concentration, period) {
         marginRows: [['date', 'Margin'], ...months.map((m) => [m.label, m.margin])],
         shareRows: [['date', 'Buyers, of bought from us', 'Sellers, of sold to us'], ...months.map((m) => [m.label, m.top5BuyerShare, m.top5SellerShare])],
         marginSentence: `Margin held between ${onePercent(lo)} and ${onePercent(hi)} over these 12 months; it was ${onePercent(last.margin)} in ${last.label}. The shaded months are the selected period.`,
-        shareSentence: `In ${named.label} the ${count === 5 ? '5' : count} largest buyers brought ${onePercent(named.top5BuyerShare)} of what buyers bought from us${count ? ` (${buyers.map((b) => b.name).join(', ')})` : ''}, ${trend(named.top5BuyerShare, first.top5BuyerShare, first.label)}. The 5 largest sellers: ${onePercent(named.top5SellerShare)}.`,
+        shareSentence: `In ${named.label} the ${who} largest buyers brought ${onePercent(named.top5BuyerShare)} of what buyers bought from us${names}, ${trend(named.top5BuyerShare, first.top5BuyerShare, first.label)}. The 5 largest sellers: ${onePercent(named.top5SellerShare)}.`,
         marginAria: `Margin by month, ${range}: from ${onePercent(first.margin)} to ${onePercent(last.margin)}, between ${onePercent(lo)} and ${onePercent(hi)}.`,
         shareAria: `Share of the 5 largest buyers went from ${onePercent(first.top5BuyerShare)} to ${onePercent(last.top5BuyerShare)}; of the 5 largest sellers from ${onePercent(first.top5SellerShare)} to ${onePercent(last.top5SellerShare)}.`,
         table: {

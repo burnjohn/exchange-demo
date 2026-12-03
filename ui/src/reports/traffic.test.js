@@ -271,9 +271,19 @@ describe('AC-20, AC-22: margin and concentration', () => {
         expect(view.marginSentence).toMatch(/^Margin held between 28\.0% and 29\.0%/);
     });
 
-    it('fewer than 5 buyers name how many there are', () => {
-        const few = concentrationView({ months, top5BuyersMonth: '2026-11', top5Buyers: [{ companyId: 1, name: 'A' }, { companyId: 2, name: 'B' }] }, { from: '2026-09-01', to: '2026-11-30' });
-        expect(few.shareSentence).toContain('the 2 largest buyers');
+    const period = { from: '2026-09-01', to: '2026-11-30' };
+
+    it('fewer than 5 named, share below 100: still the 5 largest, the rest are accounts without a company', () => {
+        const few = concentrationView({ months, top5BuyersMonth: '2026-11', top5Buyers: [{ companyId: 1, name: 'A' }, { companyId: 2, name: 'B' }] }, period);
+        expect(few.shareSentence).toContain('the 5 largest buyers brought 73.5% of what buyers bought from us (A, B and 3 accounts without a company), up');
+        const one = concentrationView({ months, top5BuyersMonth: '2026-11', top5Buyers: ['A', 'B', 'C', 'D'].map((name, i) => ({ companyId: i + 1, name })) }, period);
+        expect(one.shareSentence).toContain('(A, B, C, D and 1 account without a company)');
+    });
+
+    it('share of 100 keeps the count of the named buyers', () => {
+        const all = months.map((m) => ({ ...m, top5BuyerShare: 100 }));
+        const view100 = concentrationView({ months: all, top5BuyersMonth: '2026-11', top5Buyers: [{ companyId: 1, name: 'A' }, { companyId: 2, name: 'B' }] }, period);
+        expect(view100.shareSentence).toContain('the 2 largest buyers brought 100.0% of what buyers bought from us (A, B), unchanged');
     });
 });
 

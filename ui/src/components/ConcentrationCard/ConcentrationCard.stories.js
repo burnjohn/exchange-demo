@@ -64,9 +64,11 @@ export const TopFive = story(props(), {
 });
 
 export const FewBuyers = story(props(['Apex Demand', 'BrightBid']), {
-    name: 'Fewer than 5 buyers: the sentence counts them · AC-22',
+    name: 'Fewer than 5 named: the rest are accounts without a company · AC-22',
     play: async ({ canvasElement }) => {
-        await expect(canvasElement.querySelector('[data-test="share-sentence"]')).toHaveTextContent('the 2 largest buyers');
+        await expect(canvasElement.querySelector('[data-test="share-sentence"]')).toHaveTextContent(
+            'the 5 largest buyers brought 74.0% of what buyers bought from us (Apex Demand, BrightBid and 3 accounts without a company)',
+        );
     },
 });
 

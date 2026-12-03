@@ -59,9 +59,10 @@ export function trafficFilters(today, overrides = {}) {
     };
 }
 
-/** One option per company and side: a company on both sides is listed twice (AC-3), ordered by name. */
+/** One option per company and side: a company on both sides is listed twice (AC-3), ordered by name. Rows without an integer `companyId` are left out. */
 export function companyOptions(rows) {
-    return [...rows]
+    // A company-less account (`companyId: null`) cannot be scoped to by the API: it gets no option.
+    return rows.filter((row) => Number.isInteger(row.companyId))
         .sort((a, b) => String(a.companyName).localeCompare(String(b.companyName), 'en'))
         .flatMap((row) => String(row.companySides || '').split(',').filter(Boolean)
             .sort((a, b) => (a === 'buyer' ? -1 : 1) - (b === 'buyer' ? -1 : 1))

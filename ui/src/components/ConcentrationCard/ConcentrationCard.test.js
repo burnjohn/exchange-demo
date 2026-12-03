@@ -32,7 +32,7 @@ describe('ConcentrationCard', () => {
     it('the margin has an info tip in words and the top-5 sentence names the buyers', () => {
         const w = card();
         expect(w.find('[role="tooltip"]').text()).not.toContain('÷ bought');
-        expect(w.find('[data-test="share-sentence"]').text()).toContain('(Apex Demand)');
+        expect(w.find('[data-test="share-sentence"]').text()).toContain('(Apex Demand and 4 accounts without a company)');
         expect(w.find('[data-test="margin-sentence"]').text()).toContain('The shaded months are the selected period.');
     });
 

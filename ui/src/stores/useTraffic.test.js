@@ -216,6 +216,14 @@ describe('company options (AC-3)', () => {
             ['1:buyer', 'Apex Demand · as a buyer'], ['2:buyer', 'BrightBid · as a buyer'], ['2:seller', 'BrightBid · as a seller'], ['104:seller', 'StreamNest TV · as a seller'],
         ]);
     });
+
+    it('leaves out company-less accounts: no "null:buyer" option', () => {
+        const options = companyOptions([
+            { companyId: null, companyName: 'Orphan account', companySides: 'buyer' },
+            { companyId: 1, companyName: 'Apex Demand', companySides: 'buyer' },
+        ]);
+        expect(options.map((o) => o.value)).toEqual(['1:buyer']);
+    });
 });
 
 /** Mounts `useTraffic` under a data layer. */
