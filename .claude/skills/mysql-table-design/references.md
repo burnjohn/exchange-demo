@@ -16,7 +16,7 @@ ClickHouse (dictionary side):
 - FLAT layout: https://clickhouse.com/docs/sql-reference/statements/create/dictionary/layouts/flat
 
 Repo: database/mysql/2026_10_27_00000*.php, database/seed/ReferenceDataSeeder.php, database/clickhouse/01_dictionaries.sql,
-config/database.php (dictionary lifetime), docs/architecture/target-architecture.md ("Database"),
+config/database.php (dictionary lifetime), database/docs/architecture/overview.md and data-model.md,
 docs/specs/abstract-project-spec.md (CMP-01..04, DEMO-AC-3, CON-06, NFR-01).
 
 Statements taken from general MySQL knowledge and not re-fetched (verify on the manual if it matters): utf8mb4 default

@@ -8,7 +8,7 @@ version: 1.0.0
 # Laravel 12 + PHP 8.4 — this repo
 
 Stack: Laravel 12, PHP 8.4, Pint, Larastan level 5 with `phpstan-baseline.neon`, MySQL (reference data), ClickHouse (statistics).
-The target backend is an onion architecture (`docs/architecture/target-architecture.md`): domain and application code
+The target backend is an onion architecture (`backend/docs/architecture/overview.md`): domain and application code
 do not know Laravel. Everything below is about **new code**.
 
 > **Legacy — don't copy.** The old code (`app/`, `Modules/Statistic/`, removed in R8; its query engine now lives in

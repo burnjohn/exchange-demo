@@ -10,7 +10,7 @@ version: 1.0.0
 Placement and boundary rules for the Vue SPA. Behaviour rules are in
 [vue2-best-practices](../vue2-best-practices/SKILL.md).
 
-Source of truth: `docs/architecture/target-architecture.md` (Frontend section),
+Source of truth: `ui/docs/architecture/overview.md` (with `docs/architecture/target-architecture.md` for the parts),
 `docs/specs/abstract-project-spec.md` (CON-01, CON-04, CON-05, RPT-*, ACC-*, UI-*),
 `docs/product/personas.md`. This document is a **target**, not the current state.
 Examples: [examples.md](examples.md). Sources: [references.md](references.md).

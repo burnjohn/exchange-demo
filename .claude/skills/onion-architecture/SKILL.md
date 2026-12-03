@@ -7,7 +7,8 @@ version: 1.0.0
 
 # Onion Architecture: `backend/`
 
-The source of truth for the target is `docs/architecture/target-architecture.md`. This skill turns it into
+The source of truth for the target is `backend/docs/architecture/overview.md` (the layers inside the backend; how the
+three parts fit together is `docs/architecture/target-architecture.md`). This skill turns it into
 rules you can apply while writing code. If the two disagree, the architecture document wins; fix this skill.
 
 Applies to `backend/src`. The legacy code (`app/`, `Modules/Statistic/`) has been removed (R8); the table

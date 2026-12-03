@@ -19,7 +19,7 @@ This skill aligns with ClickHouse's official agent skills (`ClickHouse/agent-ski
 
 ## 0. Current vs target (read first)
 
-| Topic | Today in the repo | Target (docs/architecture/target-architecture.md) |
+| Topic | Today in the repo | Target (database/docs/architecture/overview.md) |
 |---|---|---|
 | Company identity in dictionaries | `sa_ssp_company` / `sa_dsp_company` are keyed by company **name** (`COMPLEX_KEY_HASHED`, `PRIMARY KEY name`); statistics reach them via `dictGetString('sa_ssp','company_name', sspId)` then `tuple(name)` | Dictionaries keyed by **id**. Renaming a company changes a label only |
 | Metrics | Per-model `$mappedColumns` strings, copied five times (`PlatformStatistics`, `...Monthly`, `...Yearly`, `...EndpointHourly`, `...ProfitHistory`) | One `MetricRegistry` definition compiled per storage table |

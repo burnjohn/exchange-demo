@@ -3,7 +3,7 @@
 Verified 2026-12-01.
 
 Repo (target, drafts):
-- docs/architecture/target-architecture.md (Frontend, "Checks that keep the architecture honest")
+- ui/docs/architecture/overview.md; docs/architecture/target-architecture.md ("Checks that keep the architecture honest")
 - docs/specs/abstract-project-spec.md (CON-01, CON-04, CON-05, RPT-01..06, ACC-01..06, UI-01..04)
 - docs/product/personas.md, docs/product/user-scenarios.md
 
