@@ -89,6 +89,13 @@ Format:
   - **Screens vs interaction stories.** Only stories tagged `screen` get screenshots (34 × 3); interaction stories (click/focus) are untagged so a play's clicks never land in a baseline.
   - **Slow Docker on this machine.** `ui-tests` runs took 5–10 min wall time under load (tests themselves take < 1 min).
 
+
+### Review round 1 fixes (Should; owner: L2 stores + L4 screens)
+- [ ] F1 both-sided actor opens My purchases / My sales: one-sided cabinet store passes `{ as: side }` for a `both` actor (src/stores/cabinets.js:54, useSideCabinet.js) + store test + story "Both opens My purchases" — check: docker compose exec -T frontend npx vitest run src/stores
+- [ ] F2 "Show loss-making" defaults to false (redesign: hidden until RPT-04 PDR; src/stores/exchange.js:22); stories that demonstrate Loss set it on explicitly; screenshots updated — check: scripts/verify.sh --scope frontend
+- [ ] F3 company panel follows the Totals filters (period), and endpoint loads drop stale responses (request token / latest-wins) (ExchangeTotals.vue:113, useExchangeTotals.js:20) + test — check: docker compose exec -T frontend npx vitest run src/stores
+- [ ] F4 forbidden-state stories for By period as buyer and as seller (AC-14) — check: docker compose run --rm ui-tests stories
+- [ ] F5 no-horizontal-scroll check for the 7 untagged screen interaction stories (separate tag, e.g. `layout`, checked at 3 widths without baselines) (AC-5) — check: docker compose run --rm ui-tests screens
 ## docs/plans/2026-12-02-pie-chart-other-slice.md
 ### L1 frontend
 - [x] T1 Vitest + npm test — AC-6 — check: docker compose exec -T node npm test — VERIFY OK scope=frontend full=0
