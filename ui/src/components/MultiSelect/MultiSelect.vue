@@ -7,12 +7,12 @@
         <button
             type="button"
             class="ms__button"
-            :aria-labelledby="labelId"
+            :aria-labelledby="`${labelId} ${summaryId}`"
             :aria-expanded="open ? 'true' : 'false'"
             aria-haspopup="listbox"
             @click="toggle"
         >
-            <span class="ms__summary">{{ summary }}</span>
+            <span :id="summaryId" class="ms__summary">{{ summary }}</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
         <div v-if="open" class="ms__pop">
@@ -68,6 +68,7 @@ const emit = defineEmits(['change']);
 
 seq += 1;
 const labelId = `ms-${seq}`;
+const summaryId = `${labelId}-summary`;
 const open = ref(false);
 const query = ref('');
 const root = ref(null);

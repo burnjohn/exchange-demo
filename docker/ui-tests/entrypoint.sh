@@ -54,7 +54,7 @@ install_deps
 case "$cmd" in
   stories)
     serve_storybook
-    npx test-storybook --index-json --url "$URL" --maxWorkers=2 "$@"
+    npx test-storybook --index-json --url "$URL" --maxWorkers=1 "$@"
     ;;
   screens)
     serve_storybook

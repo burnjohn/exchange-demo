@@ -13,6 +13,9 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-03 plan what-changed-year-ago: big mode, L0 then L1 and L2 in order in one checkout (not parallel worktrees) — why: fixed compose project name; run-plan says lanes run in this checkout — by: orchestrator
 - 2026-12-03 plan what-changed-year-ago: plan approved, run started; budget at most 6 lane-agents — by: person
 - 2026-12-03 plan what-changed-year-ago: the base already fails `verify.sh --scope ui` (4 story tests, 114/176 stale screenshot baselines); fixed on this branch in a separate commit (lane L3, T14–T15) — why: ship needs VERIFY OK — by: person
+- 2026-12-03 T14: the SelectField plays assert the shown text (`toHaveTextContent`), not `toHaveDisplayValue`; MultiSelect's button gets `aria-labelledby` = label + summary (axe `label-content-name-mismatch`) — by: L3 implementer
+- 2026-12-03 T15: only the 45 cabinet baselines were rewritten; they were stale since 410915d added Export to the cabinet filter row (not env drift); exchange baselines were L2's — by: L3 implementer
+- 2026-12-03 T14: the story runner runs with `--maxWorkers=1` (`docker/ui-tests/entrypoint.sh`): at 2 workers Chromium crashed at random on a loaded host (3–16 failures per run); 1 worker passed 139/139 and faster — by: orchestrator
 - 2026-12-03 T2: `changes-year` fixture: request Sep 1–Nov 30 2026, `previousPeriod` 2025-10-01..2025-11-30 (cut start), `coveredFrom` 2025-10-01; current figures represent Oct–Nov only; deal dates inside the covered days — why: AC-7 cuts both windows — by: L0 implementer
 - 2026-12-03 T2: `changes-year-no-data` is Dec 2025–Feb 2026 vs 2024-12-01..2025-02-28, no `coveredFrom`, items as `changes-no-previous` — by: L0 implementer
 - 2026-12-03 T2: the year fixtures were hand-built; T13 (L2) makes `generate.mjs` produce them so a rerun does not wipe them — by: orchestrator

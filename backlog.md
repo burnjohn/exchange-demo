@@ -44,8 +44,9 @@ Format:
 - [x] T4 verify.sh runs frontend tests; AGENTS.md commands — AC-6 — check: scripts/verify.sh --scope ui — VERIFY OK scope=frontend full=0
 
 ### L3 ui-tests repair
-- [ ] T14 Story plays and axe green (pre-existing failures on base) — check: make storybook-build && docker compose run --rm ui-tests stories
-- [ ] T15 Screenshot baselines rewritten and reviewed; cabinet 10 px drift explained — check: scripts/verify.sh --scope ui
+- [x] T14 Story plays and axe green (pre-existing failures on base) — check: make storybook-build && docker compose run --rm ui-tests stories
+- [x] T15 Screenshot baselines rewritten and reviewed; cabinet 10 px drift explained — check: scripts/verify.sh --scope ui
+- Hand-off 2026-12-03: T14 code done (the 4 named failures fixed), T15 baselines rewritten (45 cabinet PNGs; exchange ones were already current); verify NOT green: the story runner is flaky at --maxWorkers=2 (Target crashed, 15s timeouts; different stories each run, 1-16 failures) and green at --maxWorkers=1 (139/139, 40 s). Fix needs docker/ui-tests/entrypoint.sh line `test-storybook ... --maxWorkers=2` -> 1 (outside L3 paths); blocked: yes, on that one-line change; watch out: host load average ~17 on 16 cores (other stacks)
 
 ## Follow-ups
 - [ ] Redesign, left out by the person on 2026-12-03: e2e on the seed (plan L3 T20–T23a, T29 e2e, T31) and the Storybook screenshot baselines (the exchange header gained "Financial overview"; rewrite them in `ui-tests screens --update`)

@@ -268,7 +268,7 @@ export const TooManySwitchToMonth = {
         const canvas = within(canvasElement);
         await ready(canvasElement, "91 days don't fit.");
         await userEvent.click(canvas.getByRole('button', { name: 'Switch to Month' }));
-        await waitFor(() => expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveDisplayValue('Month'));
+        await waitFor(() => expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveTextContent('Month'));
     },
 };
 
@@ -279,7 +279,7 @@ export const WeekGuard = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await waitFor(() => expect(canvas.getByRole('button', { name: 'Narrow the period' })).toBeInTheDocument(), { timeout: 4000 });
-        await expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveDisplayValue('Week');
+        await expect(canvas.getByRole('combobox', { name: 'Group by' })).toHaveTextContent('Week');
         await expect(canvas.getByRole('button', { name: 'Switch to Month' })).toBeInTheDocument();
         await expect(canvas.queryByRole('alert')).toBeNull();
     },
