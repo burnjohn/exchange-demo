@@ -57,7 +57,7 @@ const stickyStyle = computed(() => {
 });
 
 const show = (value, key) => {
-    if (value === null || value === undefined) return props.emptyValue;
+    if (value === null || value === undefined || value === '') return props.emptyValue;
     return formatCell(value);
 };
 const percentClass = (item, key) => (String(key).includes('percent') ? { 'table-text-red': item.value < 0, 'table-text-green': item.value > 0 } : {});
@@ -84,11 +84,11 @@ const percentClass = (item, key) => (String(key).includes('percent') ? { 'table-
                 >
                     <template v-if="topHeaders.length" #thead-top>
                         <b-tr>
-                            <b-th v-for="(header, index) in topHeaders" :key="index" :colspan="header.colspan" :class="header.cls">{{ header.label || '\u00a0' }}</b-th>
+                            <b-th v-for="(header, index) in topHeaders.filter((h) => h.colspan > 0)" :key="index" :colspan="header.colspan" :class="header.cls">{{ header.label || '\u00a0' }}</b-th>
                         </b-tr>
                     </template>
                     <template #cell()="data">
-                        <span :class="[percentClass(data, data.field.key), cellClass ? cellClass(data.value, data.field.key) : '']">{{ show(data.value, data.field.key) }}</span>
+                        <span :class="[percentClass(data, data.field.key), cellClass ? cellClass(data.value, data.field.key) : '']">{{ show(data.item[data.field.key], data.field.key) }}</span>
                     </template>
                     <template v-if="!noFooter" #foot()="row">{{ show(totals[row.column], row.column) }}</template>
                 </b-table>
