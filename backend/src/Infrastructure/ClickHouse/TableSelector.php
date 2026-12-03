@@ -60,6 +60,15 @@ final class TableSelector
         $columns = $request->columns;
         $metrics = $this->requestedMetrics([...$columns, ...$request->filterFields]);
 
+        if ($request->pinned !== null) {
+            // The report chose its table: it either gives every metric or the request is refused, never rerouted.
+            if (! $this->canGive($request->pinned, $metrics)) {
+                throw MetricNotAvailable::forMetric($this->firstMissing($request->pinned, $metrics) ?? 'unknown', $request->pinned);
+            }
+
+            return new TableSelection($request->pinned, in_array($request->pinned, [StatisticsTable::Monthly, StatisticsTable::Yearly], true));
+        }
+
         if ($request->dateGroup === 'history') {
             return $this->firstCapable([StatisticsTable::ProfitHistory, StatisticsTable::Platform], $metrics, $columns, StatisticsTable::ProfitHistory);
         }

@@ -41,13 +41,13 @@ class MetricParityTest extends TestCase
         $dspB = SettingsDsp::factory()->forCompany(DspCompany::factory()->create())->revenueShare(10)->create();
         $dealId = DB::table('swym_ai_deals')->insertGetId(['name' => 'Deal', 'margin' => 25, 'created_at' => now(), 'updated_at' => now()]);
 
-        $defaults = ['clicks' => 0, 'bids' => 0, 'requests' => 0, 'conversions' => 0, 'backfills' => 0, 'views' => 0, 'viewsMeasurable' => 0, 'dspDealId' => '0'];
+        $defaults = ['clicks' => 0, 'bids' => 0, 'wins' => 0, 'requests' => 0, 'conversions' => 0, 'backfills' => 0, 'views' => 0, 'viewsMeasurable' => 0, 'dspDealId' => '0'];
         $this->insertStatistics(array_map(fn (array $row): array => [...$defaults, ...$row], [
-            ['sspId' => $ssp->id, 'dspId' => $dspA->id, 'dspSpend' => 300, 'sspSpend' => 200, 'impressions' => 1000, 'clicks' => 10, 'bids' => 50, 'requests' => 100, 'conversions' => 1, 'backfills' => 2, 'views' => 400, 'viewsMeasurable' => 800],
+            ['sspId' => $ssp->id, 'dspId' => $dspA->id, 'dspSpend' => 300, 'sspSpend' => 200, 'impressions' => 1000, 'clicks' => 10, 'bids' => 50, 'wins' => 40, 'requests' => 100, 'conversions' => 1, 'backfills' => 2, 'views' => 400, 'viewsMeasurable' => 800],
             // unpaid inventory: no seller payout (its impressions are 0 here, see the known-drift test below)
             ['sspId' => $ssp->id, 'dspId' => $dspA->id, 'dspSpend' => 40, 'sspSpend' => 30, 'impressions' => 0, 'inventoryId' => 'nopay'],
             // pass-through buyer: the buyer side is the seller spend
-            ['sspId' => $ssp->id, 'dspId' => 7504, 'dspSpend' => 100, 'sspSpend' => 70, 'impressions' => 700],
+            ['sspId' => $ssp->id, 'dspId' => 7504, 'dspSpend' => 100, 'sspSpend' => 70, 'impressions' => 700, 'wins' => 9],
             // pass-through seller: the seller side is the buyer spend
             ['sspId' => 2598, 'dspId' => $dspB->id, 'dspSpend' => 80, 'sspSpend' => 10, 'impressions' => 300],
             // a SWYM deal (swymMediaCost cannot parse an empty deal id, so the others carry '0')
@@ -128,6 +128,20 @@ class MetricParityTest extends TestCase
         $this->assertNotSame($platform['netProfit'], $history['netProfit'], 'the profit-history variant must not deduct SWYM');
     }
 
+    public function test_wins_is_a_summed_count_on_every_table_that_has_bids_and_on_no_other(): void
+    {
+        $this->seedStatistics();
+
+        foreach (self::tables() as $key => [$table, $model]) {
+            $values = $this->evaluate($table, $model);
+            if (in_array($key, ['platform', 'monthly', 'yearly'], true)) {
+                $this->assertSame(49.0, $values['wins'], "wins on $key");
+            } else {
+                $this->assertArrayNotHasKey('wins', $values, "$key has no wins");
+            }
+        }
+    }
+
     /**
      * Characterisation of a legacy drift that needs a product decision (PDR), not a silent fix: the monthly and yearly
      * materialised views keep the impressions of unpaid inventory, every other table zeroes them. Numbers are the
@@ -146,6 +160,14 @@ class MetricParityTest extends TestCase
         $this->assertSame(0.0, $this->evaluate(StatisticsTable::ProfitHistory, PlatformStatisticsProfitHistory::class)['impressions']);
         $this->assertSame(500.0, $this->evaluate(StatisticsTable::Monthly, PlatformStatisticsMonthly::class)['impressions']);
         $this->assertSame(500.0, $this->evaluate(StatisticsTable::Yearly, PlatformStatisticsYearly::class)['impressions']);
+    }
+
+    public function test_wins_is_not_offered_by_the_rollups(): void
+    {
+        $this->assertNull((new MetricCompiler)->expression('wins', StatisticsTable::EndpointHourly));
+        $this->assertNull((new MetricCompiler)->expression('wins', StatisticsTable::ProfitHistory));
+        $this->assertSame('SUM(wins)', (new MetricCompiler)->expression('wins', StatisticsTable::Platform));
+        $this->assertSame('sumMerge(wins)', (new MetricCompiler)->expression('wins', StatisticsTable::Monthly));
     }
 
     public function test_models_take_their_metric_expressions_from_the_compiler(): void

@@ -23,6 +23,8 @@ enum Measure: string
     case impressionsGross = 'impressionsGross';
     case clicks = 'clicks';
     case bids = 'bids';
+    /** Bids that won the auction: a count, summed. Not on the rollups (no bids there either). */
+    case wins = 'wins';
     case conversions = 'conversions';
     case backfills = 'backfills';
     case requests = 'requests';

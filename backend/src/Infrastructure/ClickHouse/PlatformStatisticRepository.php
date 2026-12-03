@@ -41,6 +41,7 @@ class PlatformStatisticRepository
             'netProfit',
             'ecpmSsp',
             'bids',
+            'wins',
             'requests',
             'backfills',
             'conversions',
@@ -293,6 +294,9 @@ class PlatformStatisticRepository
                         case 'cridCats':
                             $this->setCridCatsFilter($query, $value);
                             break;
+                        case 'accountManagerId':
+                            $this->setAccountManagerFilter($query, $value);
+                            break;
 
                         default:
                             $this->setDefaultFilter($query, $filter);
@@ -411,6 +415,17 @@ class PlatformStatisticRepository
             });
     }
 
+    /**
+     * The traffic of one account manager: the rows where the seller's or the buyer's account is the manager's.
+     * The id is cast to an integer; it is the only request value in the expression.
+     */
+    protected function setAccountManagerFilter(Builder $query, mixed $manager): Builder
+    {
+        $id = (int) (is_array($manager) ? ($manager[0] ?? 0) : $manager);
+
+        return $query->whereRaw('('.$query->mapColumn('sspAccountManagerId', false)." = $id OR ".$query->mapColumn('dspAccountManagerId', false)." = $id)");
+    }
+
     protected function setMetricFilter(Builder $query, QueryFilter $filter): Builder
     {
         $metric = $filter->getField();
@@ -461,16 +476,16 @@ class PlatformStatisticRepository
     }
 
     /**
-     * @var (\Closure(?string, list<string>, list<string>, ?Carbon, ?Carbon): array{table: string, resetTimezone: bool})|null
+     * @var (\Closure(?string, list<string>, list<string>, ?Carbon, ?Carbon, ?string): array{table: string, resetTimezone: bool})|null
      */
     private static ?\Closure $tableSelector = null;
 
     /**
      * The table choice lives in the infrastructure layer (TableSelector); the engine takes it as a closure,
-     * so the infrastructure installs it here. The closure takes the date group, columns, filter fields and dates
-     * and returns the table (a StatisticsTable value) and whether the timezone must be reset to UTC.
+     * so the infrastructure installs it here. The closure takes the date group, columns, filter fields, dates and
+     * the table the report pins (or null) and returns the table (a StatisticsTable value) and whether the timezone must be reset to UTC.
      *
-     * @param  (\Closure(?string, list<string>, list<string>, ?Carbon, ?Carbon): array{table: string, resetTimezone: bool})|null  $selector
+     * @param  (\Closure(?string, list<string>, list<string>, ?Carbon, ?Carbon, ?string): array{table: string, resetTimezone: bool})|null  $selector
      */
     public static function selectTableUsing(?\Closure $selector): void
     {
@@ -484,7 +499,7 @@ class PlatformStatisticRepository
         }
 
         $filterFields = array_values($dto->getFilters()->map(fn ($filter) => $filter->getField())->toArray());
-        $selection = (self::$tableSelector)($dto->getDateGroup(), array_values($dto->getColumns()), $filterFields, $dto->getDateFrom(), $dto->getDateTo());
+        $selection = (self::$tableSelector)($dto->getDateGroup(), array_values($dto->getColumns()), $filterFields, $dto->getDateFrom(), $dto->getDateTo(), $dto->getOption('table'));
 
         if ($selection['resetTimezone']) {
             $dto->setTimezone(0);

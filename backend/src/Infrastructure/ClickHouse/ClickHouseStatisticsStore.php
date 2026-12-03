@@ -67,6 +67,9 @@ final class ClickHouseStatisticsStore implements StatisticsStore
             ->setCacheMinutes($request->cacheMinutes)
             ->setDateGroup($request->dateGroup)
             ->setAddHour(0);
+        if ($report->table !== null) {
+            $dto->addOption('table', $report->table->value);
+        }
 
         foreach ($request->filters as $filter) {
             $dto->addFilter($filter->name, $filter->operator, $filter->value);

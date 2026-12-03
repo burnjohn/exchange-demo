@@ -45,6 +45,7 @@ final class MetricRegistry
             new Metric('impressions', 'toUInt64(impressions)', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),
             new Metric('clicks', 'clicks', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),
             new Metric('bids', 'bids', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),
+            new Metric('wins', 'wins', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),
             new Metric('conversions', 'conversions', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),
             new Metric('backfills', 'backfills', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),
             new Metric('requests', 'requests', MetricUnit::Count, MetricAggregation::Sum, MetricTotal::SumOfRows, MetricVisibility::Everyone),

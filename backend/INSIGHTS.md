@@ -16,6 +16,24 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — `PlatformStatisticRepository::getMetrics()` is a second metric list beside the registry
+A registry metric missing from `getMetrics()` is treated as a dimension: no `m_` prefix, and it lands in GROUP BY.
+`wins` had to be added to both `MetricRegistry` and `getMetrics()`. Found by the L2 implementer (traffic-charts-v2).
+
+### 2026-12-03 — An `IN` filter on `sspCompanyId`/`dspCompanyId` can silently unscope a query
+`PlatformStatisticRepository::optimizeDto` and the filter loop (around lines 294 and 460–470) turn an `IN` on an
+account id into a list of endpoint ids. For an account with no endpoints the list is empty and the filter is
+dropped, so the query returns the whole exchange. A caller scoping by one account must use `=`.
+
+### 2026-12-03 — Unpinned whole-month queries with `hour` get hour 0
+`TableSelector` sends a whole-month period with `country`, `deviceType` or `hour` to the monthly table, which maps
+`hour` to `'0'` (`Models/PlatformStatisticsMonthly.php:89`). No error, wrong hours. Traffic pins the raw table.
+
+### 2026-12-03 — Actor ids are account ids, request `companyId` is a company id
+A buyer or seller `Actor::companyId` is its dsp or ssp account id; a both-sided company has one account per side,
+found through `CompanyRepository::companies()`. `companyId` in report requests and `ByCompany` ids are company ids.
+The `InteractsWithClickHouse` fixture also needs `account_manager_id` to be a real `users` row (foreign key).
+
 ### 2026-12-02 — "Gross Profit %" / "Net Profit %" are period-over-period growth, and "margin" has three formulas
 `profit_percent` and `netProfit_percent` are written by `StatisticGroupedByDateTransformer::transform()` (~lines 85–95)
 as `(cur − prev) / prev × 100` per period, with 100 when prev = 0; the UI labels them "%" next to profit

@@ -19,8 +19,8 @@ final class EngineBinding
             static fn (string $table): array => $compiler->compile(StatisticsTable::from($table)),
         );
 
-        PlatformStatisticRepository::selectTableUsing(static function (?string $dateGroup, array $columns, array $filterFields, $dateFrom, $dateTo) use ($selector): array {
-            $selection = $selector->select(new TableRequest($dateGroup, $columns, $filterFields, $dateFrom, $dateTo));
+        PlatformStatisticRepository::selectTableUsing(static function (?string $dateGroup, array $columns, array $filterFields, $dateFrom, $dateTo, ?string $pinned = null) use ($selector): array {
+            $selection = $selector->select(new TableRequest($dateGroup, $columns, $filterFields, $dateFrom, $dateTo, $pinned === null ? null : StatisticsTable::from($pinned)));
 
             return ['table' => $selection->table->value, 'resetTimezone' => $selection->resetTimezone];
         });

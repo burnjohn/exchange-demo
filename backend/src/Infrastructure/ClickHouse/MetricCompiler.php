@@ -94,6 +94,7 @@ final class MetricCompiler
             Measure::impressionsGross => 'SUM(impressions)',
             Measure::clicks => $agg('clicks'),
             Measure::bids => $agg('bids'),
+            Measure::wins => $agg('wins'),
             Measure::conversions => $agg('conversions'),
             Measure::backfills => $agg('backfills'),
             Measure::requests => $agg('requests'),

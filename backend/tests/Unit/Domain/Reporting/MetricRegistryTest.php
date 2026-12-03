@@ -72,13 +72,31 @@ class MetricRegistryTest extends TestCase
     public function test_availability_matches_what_the_legacy_models_could_answer(): void
     {
         $history = ['dspSpend', 'dspspend', 'sspSpend', 'impspend', 'profit', 'netProfit', 'margin', 'impressions', 'ecpmSsp', 'ecpm', 'ecpmDsp', 'uniqueCompaniesCount', 'netBoughtSold'];
-        $aggregated = [...$history, 'clicks', 'bids', 'conversions', 'backfills', 'requests', 'ctr', 'netProfitDeduction'];
+        $aggregated = [...$history, 'clicks', 'bids', 'wins', 'conversions', 'backfills', 'requests', 'ctr', 'netProfitDeduction'];
 
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::ProfitHistory));
         $this->assertEqualsCanonicalizing($history, $this->registry->namesFor(StatisticsTable::EndpointHourly));
         $this->assertEqualsCanonicalizing($aggregated, $this->registry->namesFor(StatisticsTable::Monthly));
         $this->assertEqualsCanonicalizing($aggregated, $this->registry->namesFor(StatisticsTable::Yearly));
         $this->assertEqualsCanonicalizing([...$aggregated, 'swymRevshare', 'swymMediaCost', 'viewability', 'nmRate', 'viewabilityTotal'], $this->registry->namesFor(StatisticsTable::Platform));
+    }
+
+    public function test_wins_is_a_summed_count_for_everyone_like_bids(): void
+    {
+        $wins = $this->registry->get('wins');
+        $bids = $this->registry->get('bids');
+
+        $this->assertSame([Measure::wins], Metric::measuresOf($wins->formula));
+        $this->assertSame(MetricVisibility::Everyone, $wins->visibility);
+        $this->assertSame($bids->unit, $wins->unit);
+        $this->assertSame($bids->aggregation, $wins->aggregation);
+        $this->assertSame($bids->total, $wins->total);
+        foreach ([StatisticsTable::Platform, StatisticsTable::Monthly, StatisticsTable::Yearly] as $table) {
+            $this->assertTrue($wins->isAvailableOn($table), $table->value);
+        }
+        foreach ([StatisticsTable::EndpointHourly, StatisticsTable::ProfitHistory] as $table) {
+            $this->assertFalse($wins->isAvailableOn($table), $table->value);
+        }
     }
 
     public function test_requests_is_not_available_on_profit_history(): void
