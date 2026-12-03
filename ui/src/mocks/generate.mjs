@@ -10,9 +10,9 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPORTS } from '../api/contract.js';
+import { CHANGES_COMPARE_PREVIOUS, CHANGE_KIND_ORDER, DIMENSIONS as D, FILTERS, METRICS as M, REPORTS } from '../api/contract.js';
 import { FIXTURE_CASES } from './catalog.js';
-import { daysBetween, lastFullMonths, resolvePeriod } from '../stores/periods.js';
+import { daysBetween, lastDay, lastFullMonths, resolvePeriod } from '../stores/periods.js';
 import * as R from '../stores/requests.js';
 
 export const TODAY = '2026-12-02';
@@ -217,7 +217,8 @@ add('exchange-partial-month', R.exchangePartialMonthRequest(TODAY), [{
 }]);
 
 const ranked = [...COMPANIES].sort((a, b) => b.profit - a.profit || a.name.localeCompare(b.name));
-add('exchange-companies', R.exchangeCompaniesRequest(range), ranked.map((c) => ({
+// Loss-making companies are in the response: the toggle is a request filter the mock transport applies.
+add('exchange-companies', R.exchangeCompaniesRequest(range, { showLossMaking: true }), ranked.map((c) => ({
     companyId: c.id, companyName: c.name, companySides: sidesOf(c),
     sspSpend: money(c.sold), dspSpend: money(c.bought), netBoughtSold: money(net(c.bought, c.sold)), netProfit: money(c.profit),
     sspSpendComparison: money(c.soldPrev), dspSpendComparison: money(c.boughtPrev),
@@ -271,6 +272,186 @@ add('exchange-sparklines', R.exchangeSparklinesRequest(TODAY),
     row.netProfit = money(tot.net);
     row.netProfitComparison = money(tot.netPrev);
     add('exchange-by-period-too-many', R.byPeriodTotalsRequest(range, 'netProfit', 'day'), [row]);
+}
+
+// By period, week and the filters ---------------------------------------------------------------------------
+
+/** ISO 8601 week of a day as the API pivots it: 'YYYY-WW' (Monday first; 2026-09-01 is in 2026-36). */
+function weekOf(day) {
+    const d = new Date(`${day}T00:00:00Z`);
+    const dow = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dow); // the Thursday of this week decides the ISO year
+    const first = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const week = Math.ceil(((d - first) / 86400000 + 1) / 7);
+    return `${d.getUTCFullYear()}-${String(week).padStart(2, '0')}`;
+}
+
+/** Daily dollars of a monthly series over `days` (every month's total spread over its days, adding up exactly). */
+function dailyOf(series, days) {
+    return MONTHS.flatMap((month, m) => {
+        const inMonth = days.filter((d) => d.startsWith(month));
+        return inMonth.length ? distribute(series[m], inMonth.map((_, j) => 1 + 0.08 * Math.sin(j * 0.9))) : [];
+    });
+}
+
+const byPeriodWeekRequest = (rng, metric) => ({ ...R.byPeriodTotalsRequest(rng, metric, 'week'), dimensions: [D.DATE_WEEK] });
+
+// Week columns: always more than 13 for the periods the filter offers (Sep–Nov = 14 weeks, Jun–Nov = 27), so
+// the screen shows the guard and the store asks for the totals only.
+{
+    let n = 1;
+    for (const [rng, idx, before] of [[range, SEL, PREV], [six, [6, 7, 8, 9, 10, 11], [0, 1, 2, 3, 4, 5]]]) {
+        const days = daysBetween(rng.from, rng.to);
+        const daily = dailyOf(EXP.map((v, m) => (idx.includes(m) ? v : 0)), days);
+        const weeks = [...new Set(days.map(weekOf))];
+        const values = weeks.map(() => 0);
+        days.forEach((day, i) => { values[weeks.indexOf(weekOf(day))] += daily[i]; });
+        const row = pivot({}, weeks, M.NET_PROFIT, values);
+        row[M.NET_PROFIT] = money(sum(EXP, idx));
+        row[`${M.NET_PROFIT}Comparison`] = money(sum(EXP, before));
+        add('exchange-by-period-week', byPeriodWeekRequest(rng, M.NET_PROFIT), [row], n++);
+    }
+}
+
+// What changed (spec 2026-12-03-what-changed): the kinds, from the monthly series of the companies ----------------
+
+const THRESHOLD = { percent: 0.03, dollars: 1000 };
+const idxOf = (months, window) => window.map((m) => months.indexOf(m)).filter((i) => i >= 0);
+const dealIn = (c, idx) => sum(c.S, idx) + sum(c.B, idx) > 0;
+
+/** Kind of a company's change between two windows of month indexes, or null when it did not move. */
+function kindOf(c, cur, prev) {
+    const now = sum(c.P, cur);
+    const before = prev ? sum(c.P, prev) : 0;
+    const hadDeals = prev ? dealIn(c, prev) : false;
+    const hasDeals = dealIn(c, cur);
+    if (!hasDeals && !hadDeals) return null;
+    if (now < 0 && before >= 0) return 'loss';
+    if (hadDeals && !hasDeals) return 'stopped';
+    if (hasDeals && !hadDeals) return 'new';
+    const change = now - before;
+    const pct = before !== 0 ? change / Math.abs(before) : null;
+    if (change <= -THRESHOLD.dollars && pct !== null && pct <= -THRESHOLD.percent) return 'dropped';
+    if (change >= THRESHOLD.dollars && (pct === null || pct >= THRESHOLD.percent)) return 'grew';
+    return null;
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+function changeItem(c, kind, cur, prev) {
+    const side = (arr, idx, has) => (has ? sum(arr, idx) : null);
+    const hasS = c.sides.includes('seller');
+    const hasB = c.sides.includes('buyer');
+    const item = {
+        companyId: c.id, name: c.name, sides: [...c.sides], kind,
+        netProfit: sum(c.P, cur), netProfitPrevious: prev ? sum(c.P, prev) : 0,
+        bought: side(c.B, cur, hasB), boughtPrevious: prev ? side(c.B, prev, hasB) : (hasB ? 0 : null),
+        sold: side(c.S, cur, hasS), soldPrevious: prev ? side(c.S, prev, hasS) : (hasS ? 0 : null),
+    };
+    if (kind === 'new') {
+        const first = cur.find((i) => c.S[i] + c.B[i] > 0);
+        item.firstDealOn = `${MONTHS[first]}-${pad2(3 + (c.id % 20))}`;
+    }
+    if (kind === 'stopped') {
+        const last = [...prev].reverse().find((i) => c.S[i] + c.B[i] > 0);
+        item.lastDealOn = lastDay(MONTHS[last]);
+    }
+    return item;
+}
+
+/** Items in the list order of the spec: kind, then the absolute change in dollars (largest first), then name. */
+function changesOf(companies, cur, prev) {
+    return companies
+        .map((c) => ({ c, kind: kindOf(c, cur, prev) }))
+        .filter((x) => x.kind)
+        .map((x) => changeItem(x.c, x.kind, cur, prev))
+        .sort((a, b) => CHANGE_KIND_ORDER.indexOf(a.kind) - CHANGE_KIND_ORDER.indexOf(b.kind)
+            || Math.abs(b.netProfit - b.netProfitPrevious) - Math.abs(a.netProfit - a.netProfitPrevious)
+            || a.name.localeCompare(b.name));
+}
+
+const countsOf = (items) => Object.fromEntries(CHANGE_KIND_ORDER.map((kind) => [kind, items.filter((i) => i.kind === kind).length]));
+
+// Account managers of the seed (users 1–4; the stores' MANAGERS). The canvas names none, so the fixtures assign
+// them: manager 4 owns the companies that did not move in Sep–Nov (so "nothing moved" has a request), the
+// others share the rest in the order of the table.
+const MOVED = new Set(changesOf(COMPANIES, SEL, PREV).map((i) => i.companyId));
+const managerOf = new Map();
+{
+    let next = 0;
+    for (const c of ranked) managerOf.set(c.id, MOVED.has(c.id) ? 1 + (next++ % 3) : 4);
+}
+const ofManager = (id) => COMPANIES.filter((c) => managerOf.get(c.id) === id);
+
+const changesRequest = (rng, extra = {}) => ({
+    period: { from: rng.from, to: rng.to }, compare: CHANGES_COMPARE_PREVIOUS, ...extra,
+});
+
+function addChanges(id, request, companies, cur, prev, previous) {
+    const items = changesOf(companies, cur, prev);
+    const response = { previousPeriod: { ...previous, hasData: prev !== null }, counts: countsOf(items), items };
+    files.set(`${id}.json`, { report: REPORTS.COMPANY_CHANGES, actor: actorOf(id), request, response });
+}
+
+const previousOf = (rng) => ({ from: rng.compFrom, to: rng.compTo });
+addChanges('changes-all', changesRequest(range), COMPANIES, SEL, PREV, previousOf(range));
+addChanges('changes-manager', changesRequest(range, { manager: 1 }), ofManager(1), SEL, PREV, previousOf(range));
+addChanges('changes-empty', changesRequest(range, { manager: 4 }), ofManager(4), SEL, PREV, previousOf(range));
+{
+    // Dec 2025–Feb 2026: the series starts in Dec 2025, so Sep–Nov 2025 has nothing to compare with.
+    const early = { from: `${MONTHS[0]}-01`, to: lastDay(MONTHS[2]), compFrom: '2025-09-01', compTo: '2025-11-30' };
+    addChanges('changes-no-previous', changesRequest(early), COMPANIES, [0, 1, 2], null, previousOf(early));
+}
+
+// By period with the toggle and the manager filter (redesign AC-39). The Total ignores the loss-making filter,
+// so its requests carry the manager filter only. Filter order: netProfit first, then the manager.
+{
+    const cur = [6, 7, 8, 9, 10, 11];
+    const before = [0, 1, 2, 3, 4, 5];
+    const series = {
+        netProfit: (c) => c.P,
+        dspSpend: (c) => (c.bought === null ? null : c.B),
+        sspSpend: (c) => (c.sold === null ? null : c.S),
+        netBoughtSold: (c) => c.B.map((b, m) => b - c.S[m]),
+    };
+    const totalSeries = {
+        netProfit: (cs) => MONTHS.map((_, m) => sum(cs.map((c) => c.P[m]))),
+        dspSpend: (cs) => MONTHS.map((_, m) => sum(cs.map((c) => c.B[m]))),
+        sspSpend: (cs) => MONTHS.map((_, m) => sum(cs.map((c) => c.S[m]))),
+    };
+    const withFilters = (request, { showLossMaking, managerId }) => {
+        const filters = [];
+        if (!showLossMaking) filters.push({ name: M.NET_PROFIT, operator: '>', value: 0 });
+        if (managerId !== null) filters.push({ name: FILTERS.ACCOUNT_MANAGER_ID, operator: '=', value: managerId });
+        return filters.length ? { ...request, filters } : request;
+    };
+    let n = 1;
+    for (const { showLossMaking, managerId } of [{ showLossMaking: false, managerId: null }, { showLossMaking: true, managerId: 1 }, { showLossMaking: false, managerId: 1 }]) {
+        const group = managerId === null ? COMPANIES : ofManager(managerId);
+        for (const metric of R.PERIOD_METRICS) {
+            const rows = group
+                .filter((c) => showLossMaking || sum(c.P, cur) > 0)
+                .map((c) => {
+                    const s = series[metric](c);
+                    const row = { companyId: c.id, companyName: c.name, companySides: sidesOf(c) };
+                    pivot(row, six.months, metric, s ? cur.map((m) => s[m]) : cur.map(() => null));
+                    row[metric] = money(s ? sum(s, cur) : null);
+                    row[`${metric}Comparison`] = money(s ? sum(s, before) : null);
+                    return row;
+                })
+                .sort((a, b) => Number(b[metric] ?? -Infinity) - Number(a[metric] ?? -Infinity) || a.companyName.localeCompare(b.companyName));
+            add('exchange-by-period-filtered', withFilters(R.byPeriodCompaniesRequest(six, metric), { showLossMaking, managerId }), rows, n++);
+        }
+        if (managerId !== null && showLossMaking) {
+            for (const metric of [M.NET_PROFIT, M.DSP_SPEND, M.SSP_SPEND]) {
+                const ex = totalSeries[metric](group);
+                const row = pivot({}, six.months, metric, cur.map((m) => ex[m]));
+                row[metric] = money(sum(ex, cur));
+                row[`${metric}Comparison`] = money(sum(ex, before));
+                add('exchange-by-period-filtered', withFilters(R.byPeriodTotalsRequest(six, metric), { showLossMaking: true, managerId }), [row], n++);
+            }
+        }
+    }
 }
 
 // Company panel ---------------------------------------------------------------------------------------------
@@ -355,7 +536,19 @@ function endpoints(caseId, name, list) {
     });
     rows.sort((a, b) => Number(b.netProfit) - Number(a.netProfit));
     add(caseId, R.endpointsRequest(range, c.id), rows);
+    // Sparklines of the rows: monthly net profit per endpoint on the company's shape; Sep–Nov and Jun–Aug add up
+    // to the row's netProfit and netProfitComparison.
+    const series = rows.map((r) => pivot({ endpointId: r.endpointId }, MONTHS, M.NET_PROFIT,
+        fit(c.P, Math.round(Number(r.netProfit)), Math.round(Number(r.netProfitComparison)))));
+    add(`${caseId}-months`, endpointMonthsRequest(c.id), series);
 }
+
+/** Endpoints × months of one company, for the row sparklines (view-model gap `EndpointRow.sparkline`). */
+const endpointMonthsRequest = (id) => ({
+    ...R.companyMonthsRequest(TODAY, id),
+    dimensions: [D.ENDPOINT_ID, D.DATE_MONTH],
+    metrics: [M.NET_PROFIT],
+});
 endpoints('endpoints-brightbid', 'BrightBid', [
     { id: 21, side: 'buyer', region: 'EU', protocol: 'OpenRTB 2.6', share: 62, d: 9.4 + 1.8 },
     { id: 22, side: 'buyer', region: 'US_EAST', protocol: 'OpenRTB 2.5', share: 38, d: 9.4 - 3.1 },
@@ -405,6 +598,15 @@ cabinet('seller-streamnest', 'seller', CANVAS[9].S, [0, 0, 0, 0, 0, 0, 0, 0, 0, 
 // Both · BrightBid (Both.dc.html S and B); impressions at an assumed CPM of $2.10 sold / $2.40 bought
 const bb = CANVAS[0];
 cabinet('both-brightbid-sold', 'seller', bb.S, bb.S.map((v) => +(v / 2.1).toFixed(2)), [1400, 660000]);
+// Both · sold − bought (`netBoughtSold`, allowed for a both-sided company): the hero and `MonthPoint.net`.
+{
+    const bbc = byName('BrightBid');
+    const only = (request) => ({ ...request, metrics: [M.NET_BOUGHT_SOLD] });
+    add('both-brightbid-net', only(R.sideTotalsRequest(range, 'buyer')), [{
+        netBoughtSold: money(net(bbc.bought, bbc.sold)), netBoughtSoldComparison: money(net(bbc.boughtPrev, bbc.soldPrev)),
+    }], 1);
+    add('both-brightbid-net', only(R.sideMonthsRequest(TODAY, 'buyer')), [pivot({}, MONTHS, M.NET_BOUGHT_SOLD, bbc.B.map((b, m) => b - bbc.S[m]))], 2);
+}
 cabinet('both-brightbid-bought', 'buyer', bb.B, bb.B.map((v) => +(v / 2.4).toFixed(2)), [5200, 2170000]);
 
 // Write -----------------------------------------------------------------------------------------------------

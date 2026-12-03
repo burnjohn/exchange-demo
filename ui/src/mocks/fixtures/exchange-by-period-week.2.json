@@ -1,0 +1,67 @@
+{
+  "report": "by-company",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "dateFrom": "2026-06-01",
+    "dateTo": "2026-11-30",
+    "dateFromComparison": "2025-12-01",
+    "dateToComparison": "2026-05-31",
+    "comparison": true,
+    "dimensions": [
+      "dateWeek"
+    ],
+    "metrics": [
+      "netProfit"
+    ],
+    "dateGroup": "week"
+  },
+  "response": {
+    "current_page": 1,
+    "data": [
+      {
+        "2026-23__netProfit": "19112.00",
+        "2026-24__netProfit": "19111.00",
+        "2026-25__netProfit": "19111.00",
+        "2026-26__netProfit": "19111.00",
+        "2026-27__netProfit": "19516.00",
+        "2026-28__netProfit": "18875.00",
+        "2026-29__netProfit": "18876.00",
+        "2026-30__netProfit": "18876.00",
+        "2026-31__netProfit": "19154.00",
+        "2026-32__netProfit": "19153.00",
+        "2026-33__netProfit": "19153.00",
+        "2026-34__netProfit": "19153.00",
+        "2026-35__netProfit": "19154.00",
+        "2026-36__netProfit": "20059.00",
+        "2026-37__netProfit": "19761.00",
+        "2026-38__netProfit": "19760.00",
+        "2026-39__netProfit": "19761.00",
+        "2026-40__netProfit": "20434.00",
+        "2026-41__netProfit": "20003.00",
+        "2026-42__netProfit": "20001.00",
+        "2026-43__netProfit": "20004.00",
+        "2026-44__netProfit": "20205.00",
+        "2026-45__netProfit": "22002.00",
+        "2026-46__netProfit": "22001.00",
+        "2026-47__netProfit": "22002.00",
+        "2026-48__netProfit": "22002.00",
+        "2026-49__netProfit": "3350.00",
+        "netProfit": "519700.00",
+        "netProfitComparison": "449000.00"
+      }
+    ],
+    "first_page_url": "/api/v1/reports/by-company?page=1",
+    "from": 1,
+    "last_page": 1,
+    "last_page_url": "/api/v1/reports/by-company?page=1",
+    "next_page_url": null,
+    "path": "/api/v1/reports/by-company",
+    "per_page": 300000,
+    "prev_page_url": null,
+    "to": 1,
+    "total": 1
+  }
+}

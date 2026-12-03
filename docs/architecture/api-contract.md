@@ -107,7 +107,7 @@ The names `sold`, `bought` and `sides` of the first version are gone; they now g
 - **No dimension** = the Total over all deals. It ignores the loss-making filter; margin and every ratio in it come
   from sums.
 - **A side the company does not have** is `null`, never 0.
-- **Periods:** with a date dimension the metrics are pivoted as `<period>__<metric>`; `week` periods are `YYYY-Www`.
+- **Periods:** with a date dimension the metrics are pivoted as `<period>__<metric>`; `week` periods are ISO weeks `YYYY-WW` (`2026-36`).
 - **Cabinets (buyer, seller):** the company comes from the actor, never from the request. A buyer may ask only
   `dspSpend`, `impressions`, `ecpmDsp`, a seller only `sspSpend`, `impressions`, `ecpmSsp`, with no dimension or
   `dateMonth` and no filters. Everything else is 422, and none of it is ever in a response or an export. A

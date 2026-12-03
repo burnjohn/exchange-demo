@@ -75,6 +75,10 @@ describe.skipIf(!present && !required)('fixtures against openapi.yaml (spec AC-9
         });
     }
 
+    it('there are company-changes fixtures', () => {
+        expect(FIXTURES.filter((x) => x.report === 'company-changes').length).toBeGreaterThan(0);
+    });
+
     for (const f of FIXTURES.filter((x) => x.report === 'company-changes')) {
         it(`${f.file}: company-changes request and response`, () => {
             expect(f.actor.persona, 'exchange only').toBe('exchange');

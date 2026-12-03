@@ -17,17 +17,27 @@ export const FIXTURE_CASES = Object.freeze([
     { id: 'exchange-sparklines', actor: EXCHANGE, purpose: 'net profit by company and month, 12 months' },
     { id: 'exchange-by-period-month', actor: EXCHANGE, purpose: 'by period, month, each of the 4 metrics, ≤ 13 columns' },
     { id: 'exchange-by-period-too-many', actor: EXCHANGE, purpose: 'by period with > 13 periods (day over a quarter)' },
+    { id: 'exchange-by-period-week', actor: EXCHANGE, purpose: 'by period, week: net profit totals over 14 and 27 weeks (> 13, so the guard)' },
+    { id: 'exchange-by-period-filtered', actor: EXCHANGE, purpose: 'by period, Jun–Nov: loss-making hidden, and manager 1 with it shown and hidden' },
     { id: 'panel-brightbid', actor: EXCHANGE, purpose: 'panel: both sides, split, months, counterparts top 5 + Other' },
     { id: 'panel-lumen-apps', actor: EXCHANGE, purpose: 'panel: loss-making company' },
     { id: 'endpoints-brightbid', actor: EXCHANGE, purpose: 'drill-down: several endpoints adding up to the company' },
     { id: 'endpoints-one', actor: EXCHANGE, purpose: 'drill-down: a company with one endpoint' },
+    { id: 'endpoints-brightbid-months', actor: EXCHANGE, purpose: 'drill-down sparklines: net profit by endpoint and month, 12 months' },
+    { id: 'endpoints-one-months', actor: EXCHANGE, purpose: 'drill-down sparklines of a company with one endpoint' },
     { id: 'counterparts-few', actor: EXCHANGE, purpose: 'counterparts: fewer than 5, no Other' },
+    // What changed (spec 2026-12-03-what-changed): `company-changes`, exchange only
+    { id: 'changes-all', actor: EXCHANGE, purpose: 'Sep–Nov vs Jun–Aug: every kind (loss, stopped, dropped, new, grew); `kind` is derived from it' },
+    { id: 'changes-manager', actor: EXCHANGE, purpose: 'the same period for account manager 1' },
+    { id: 'changes-empty', actor: EXCHANGE, purpose: 'account manager 4: nothing moved by 3 % and $1,000' },
+    { id: 'changes-no-previous', actor: EXCHANGE, purpose: 'Dec 2025–Feb 2026: no data in the previous period, only New (and loss) are listed' },
     // Cabinets (canvas Buyer, Seller, Both)
     { id: 'buyer-apex-totals', actor: { persona: 'buyer', company: { id: 0, name: 'Apex Demand' } }, purpose: 'You bought + impressions + CPM with comparison' },
     { id: 'buyer-apex-months', actor: { persona: 'buyer', company: { id: 0, name: 'Apex Demand' } }, purpose: '12 months + Dec so far' },
     { id: 'seller-streamnest-totals', actor: { persona: 'seller', company: { id: 0, name: 'StreamNest TV' } }, purpose: 'new seller: no previous period' },
     { id: 'seller-streamnest-months', actor: { persona: 'seller', company: { id: 0, name: 'StreamNest TV' } }, purpose: 'first month Oct 2026, empty months before' },
     { id: 'both-brightbid-sold', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'sold side totals + months (run as seller)' },
+    { id: 'both-brightbid-net', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'sold − bought (netBoughtSold): totals with comparison + 12 months (run as buyer or seller)' },
     { id: 'both-brightbid-bought', actor: { persona: 'both', company: { id: 0, name: 'BrightBid' } }, purpose: 'bought side totals + months (run as buyer)' },
 ]);
 // Company ids above are 0: L2 replaces them with the seed's ids in the fixture files and in the Storybook

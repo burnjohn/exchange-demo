@@ -472,7 +472,7 @@ components:
     ByCompanyRequest:
       type: object
       description: |
-        `ReportRequest` narrowed to the by-company allow-list. The date group `week` pivots as `YYYY-Www`
+        `ReportRequest` narrowed to the by-company allow-list. The date group `week` pivots as ISO-week `YYYY-WW`
         periods, `month` as `YYYY-MM`, `day` as `YYYY-MM-DD`.
       required: [dateFrom, dateTo, dimensions, metrics]
       additionalProperties: false
