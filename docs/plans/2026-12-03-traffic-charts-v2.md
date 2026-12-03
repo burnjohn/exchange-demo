@@ -3,7 +3,7 @@ spec: ../specs/2026-12-03-traffic-charts-v2.md
 status: approved           # draft → approved; the plan is deleted after merge
 date: 2026-12-03
 mode: big
-base: <set by run-plan>  # run-plan writes the commit execution starts from; owned paths are checked against it
+base: 3053274  # run-plan writes the commit execution starts from; owned paths are checked against it
 ---
 
 # Plan: Traffic charts for the exchange, buyers and sellers (v2)
