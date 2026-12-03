@@ -29,3 +29,12 @@
   the last header's InfoTip made the company table overflow at 1280 px. Closed bubbles are `display: none`.
 - 2026-12-03 @vue/test-utils 1 `trigger('focus')` did not reach a listener on `<component :is="'button'">`; mount
   with `attachTo: document.body` and call `element.focus()`.
+- 2026-12-03 Storybook 7.6 still sends `storyRendered` after a play function threw (`playFunctionThrewException`
+  comes first). A Playwright check that waits for "render done" must collect the error events on their own, or a
+  broken play passes; `tests/ui/screens.spec.js` (`layout` stories) does this, proven with a deliberately thrown play.
+- 2026-12-03 `both` is a UI-only persona: every store that runs a cabinet report for it must pass `{ as: side }`,
+  or `apiActor` refuses it (403 → forbidden state on the company's own page). Cabinet stories that pin a one-sided
+  persona never exercise this; a store test with a `both` actor per cabinet does.
+- 2026-12-03 A host-side `docker compose exec -T frontend npm run build-storybook` once hung for 10+ minutes with no
+  build process inside the container. Kill the host `docker compose exec`, rebuild, and check `storybook-static`
+  holds what you expect: `ui-tests` silently tests whatever build is on disk.
