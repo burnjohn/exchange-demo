@@ -55,6 +55,12 @@ copy). Found independently by the implementer and the reviewer in the B1 run (co
 
 ## What doesn't work
 
+### 2026-12-04 — The heatmap readout keeps the last cell, even after the measure changes
+`HourHeatmap.vue:71,85` stores the hovered cell's label string in `readout` and never clears it: not on mouse leave
+and not when `rows` change. On `/finance/financialreport/traffic`, hover Fri 22:00 and switch Measure to Impressions:
+the title says "Impressions by hour and weekday" while the readout still says "$230 net profit per day". Stories and
+the UI check never hover before switching. Keep the active cell (day, hour) and derive the label from the current rows.
+
 ### 2026-12-03 — `ui-tests stories` times out under host load
 `docker/ui-tests/entrypoint.sh:54` runs the story runner with `--maxWorkers=2` and a 15 s play timeout. With host
 load around 40 (several compose stacks from other worktrees), 3–5 different stories time out per run, so
