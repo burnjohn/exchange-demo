@@ -75,8 +75,8 @@
 
 /**
  * @typedef {object} Transport
- * @property {(name: ReportName, request: ReportRequest | CompanyChangesRequest, actor: Actor)
- *   => Promise<ReportPage | CompanyChanges>} run
+ * @property {(name: ReportName, request: ReportRequest | CompanyChangesRequest | TrafficRequest, actor: Actor)
+ *   => Promise<ReportPage | CompanyChanges | Traffic>} run
  *   Rejects with a TransportError. The mock transport (stories, tests) and the HTTP transport (after R4–R6)
  *   both implement it; nothing above the data layer knows which one is in use.
  */
@@ -85,6 +85,7 @@
 export const REPORTS = Object.freeze({
     BY_COMPANY: 'by-company',
     COMPANY_CHANGES: 'company-changes',
+    TRAFFIC: 'traffic',                     // its own concrete path and shapes, like `company-changes`
 });
 
 /** `dateGroup` values of `by-company`. `week` periods are `YYYY-Www`, month `YYYY-MM`, day `YYYY-MM-DD`. */
@@ -267,3 +268,99 @@ export const CHANGES_COMPARE_PREVIOUS = 'previous';
 //    dimensions `endpointId` + `dateMonth` and the metric `netProfit`, exactly as `CompanyRow.sparkline`.
 //  - `StateInfo.dataStartsLabel`: the first month with activity in the 12-month series (e.g. 'Oct 2025'),
 //    never a constant.
+
+// Traffic charts (spec 2026-12-03-traffic-charts-v2): `POST /reports/traffic` for every persona, scoped by the actor,
+// and the reference list `device-types`.
+
+/** Reference lists the UI reads (`GET /reference/{name}`); `device-types` is `[{ code: number, name: string }]`. */
+export const REFERENCES = Object.freeze({
+    COUNTRIES: 'countries',                 // [{ code: 'USA', name: 'United States' }]
+    DEVICE_TYPES: 'device-types',           // OpenRTB 2.5 names; a code without a name reads "Other device (<code>)"
+});
+
+/** `measure` of a traffic request: net profit / own spend / own revenue by persona, or the impression count. */
+export const TRAFFIC_MEASURES = Object.freeze({
+    MONEY: 'money',
+    IMPRESSIONS: 'impressions',
+});
+
+/** `side` of a traffic request and response (the response also says `exchange`). */
+export const TRAFFIC_SIDES = Object.freeze({
+    BUYER: 'buyer',
+    SELLER: 'seller',
+    EXCHANGE: 'exchange',
+});
+
+/** Funnel steps in order; a seller's funnel has no `wins`. */
+export const FUNNEL_STEPS = Object.freeze({
+    exchange: Object.freeze(['requests', 'bids', 'wins', 'impressions', 'clicks']),
+    buyer: Object.freeze(['requests', 'bids', 'wins', 'impressions', 'clicks']),
+    seller: Object.freeze(['requests', 'bids', 'impressions', 'clicks']),
+});
+
+/** Number of countries listed before "Other". */
+export const TRAFFIC_COUNTRY_ROWS = 8;
+
+/**
+ * Request fields a persona may send to `traffic`. Anything else from a buyer or seller is 422 and no data: the
+ * company comes from the actor. The exchange picks a company's side (`companyId` + `side` together) or a manager.
+ */
+export const TRAFFIC_FIELDS = Object.freeze({
+    exchange: Object.freeze(['period', 'measure', 'companyId', 'side', 'managerId']),
+    buyer: Object.freeze(['period', 'measure']),
+    seller: Object.freeze(['period', 'measure']),
+});
+
+/**
+ * The traffic request fields of an actor.
+ * @param {Persona} persona
+ * @param {Array<'buyer' | 'seller'>} [sides]  `Me.company.sides`; both entries add `side` (the side shown)
+ * @returns {readonly string[]}
+ */
+export function trafficFieldsFor(persona, sides = []) {
+    const base = TRAFFIC_FIELDS[persona];
+    const bothSided = sides.includes('buyer') && sides.includes('seller');
+    return persona !== 'exchange' && bothSided ? [...base, 'side'] : base;
+}
+
+/**
+ * @typedef {object} TrafficRequest  body of POST /reports/traffic; `additionalProperties: false`
+ * @property {{ from: string, to: string }} period    'YYYY-MM-DD'
+ * @property {'money' | 'impressions'} measure
+ * @property {number} [companyId]                     exchange only, with `side`
+ * @property {'buyer' | 'seller'} [side]              exchange (with companyId) or a both-sided company
+ * @property {number} [managerId]                     exchange only
+ */
+
+/**
+ * @typedef {object} TrafficFunnelStep
+ * @property {'requests' | 'bids' | 'wins' | 'impressions' | 'clicks'} step
+ * @property {number} count
+ * @property {number} previous
+ */
+
+/**
+ * @typedef {object} TrafficBar
+ * @property {string | number} code   ISO-3 country, or OpenRTB device type
+ * @property {number} value           the measure
+ * @property {number} previous
+ */
+
+/**
+ * @typedef {object} Traffic  response of POST /reports/traffic (not a paginator envelope; no copy)
+ * @property {'exchange' | 'buyer' | 'seller'} side
+ * @property {{ from: string, to: string }} period
+ * @property {{ from: string, to: string, hasData: boolean }} previousPeriod   `hasData` false: show "New"
+ * @property {{ from: string, to: string, days: number } | null} partial
+ * @property {TrafficFunnelStep[]} funnel
+ * @property {{ values: number[][], daysPerWeekday: number[] }} heatmap
+ *   `values`: 7 (Monday first) x 24 (UTC hours), the SUM over the period; the client divides by `daysPerWeekday`
+ * @property {TrafficBar[]} countries                 the 8 largest
+ * @property {{ count: number, value: number, previous: number } | null} other
+ * @property {TrafficBar[]} devices
+ * @property {number} total
+ * @property {number} previousTotal
+ * @property {{ months: Array<{ month: string, margin: number, top5BuyerShare: number, top5SellerShare: number }>,
+ *   top5BuyersMonth: string, top5Buyers: Array<{ companyId: number, name: string }> }} [concentration]
+ *   exchange only; the key is absent for a buyer or seller
+ */

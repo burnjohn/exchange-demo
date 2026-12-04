@@ -68,3 +68,11 @@ export const CHANGES_COPY = Object.freeze({
         return `No company in this kind vs ${model.previousLabel}.`;
     },
 });
+
+/** Traffic: what each filter changes (traffic spec 2026-12-03-traffic-charts-v2 AC-3). */
+export const TRAFFIC_TIPS = Object.freeze({
+    period: 'The days the charts cover. Every change compares with the period of the same length just before.',
+    company: "One company as a buyer or as a seller: the funnel, the hours, the countries and the devices count only that side. A company on both sides is listed twice. Margin and concentration stay exchange-wide.",
+    manager: "Only the accounts of this account manager count in the funnel, the hours, the countries and the devices. Margin and concentration stay exchange-wide.",
+    measure: 'What the hour grid and the country and device bars add up: the net profit the exchange made, or the number of impressions.',
+});

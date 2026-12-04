@@ -26,7 +26,7 @@ enum StatisticsTable: string
         $core = [Measure::dspSpend, Measure::sspSpend, Measure::impressions, Measure::netRevenue, Measure::uniqueCompanies];
         $aggregated = [
             ...$core,
-            Measure::grossProfit, Measure::clicks, Measure::bids, Measure::conversions, Measure::backfills, Measure::requests,
+            Measure::grossProfit, Measure::clicks, Measure::bids, Measure::wins, Measure::conversions, Measure::backfills, Measure::requests,
             Measure::swymDeduction,
         ];
 

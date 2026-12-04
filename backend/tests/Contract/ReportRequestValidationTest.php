@@ -6,6 +6,7 @@ use Exchange\Infrastructure\Persistence\Models\DspCompany;
 use Exchange\Infrastructure\Persistence\Models\SspCompany;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Concerns\InteractsWithClickHouse;
 use Tests\TestCase;
 
@@ -192,6 +193,67 @@ class ReportRequestValidationTest extends TestCase
 
         $this->companyChanges($body, ['X-Persona' => 'buyer', 'X-Company-Id' => (string) DspCompany::factory()->create()->id])->assertForbidden();
         $this->companyChanges($body, ['X-Persona' => 'seller', 'X-Company-Id' => (string) SspCompany::factory()->create()->id])->assertForbidden();
+    }
+
+    /**
+     * AC-18, AC-26, AC-27 (shape): the `traffic` report is declared in openapi.yaml before `/reports/{name}`, its
+     * request carries only period, measure and the exchange's company, side and manager, and its response
+     * keeps concentration optional so that a buyer or seller response can leave the key out.
+     */
+    public function test_traffic_request_schema(): void
+    {
+        $doc = Yaml::parseFile(dirname(__DIR__, 2).'/api/openapi.yaml');
+        $paths = array_keys($doc['paths']);
+
+        $this->assertContains('/reports/traffic', $paths);
+        $this->assertLessThan(array_search('/reports/{name}', $paths, true), array_search('/reports/traffic', $paths, true), 'a concrete path comes before /reports/{name}');
+        $operation = $doc['paths']['/reports/traffic']['post'];
+        $this->assertSame([200, 401, 422], array_keys($operation['responses']));
+        $this->assertSame('#/components/schemas/TrafficRequest', $operation['requestBody']['content']['application/json']['schema']['$ref']);
+        $this->assertSame('#/components/schemas/Traffic', $operation['responses'][200]['content']['application/json']['schema']['$ref']);
+
+        $request = $doc['components']['schemas']['TrafficRequest'];
+        $this->assertFalse($request['additionalProperties']);
+        $this->assertSame(['period', 'measure'], $request['required']);
+        $this->assertEqualsCanonicalizing(['period', 'measure', 'companyId', 'side', 'managerId'], array_keys($request['properties']));
+        $this->assertSame(['money', 'impressions'], $request['properties']['measure']['enum']);
+        $this->assertSame(['buyer', 'seller'], $request['properties']['side']['enum']);
+
+        $response = $doc['components']['schemas']['Traffic'];
+        $this->assertNotContains('concentration', $response['required'], 'concentration is absent, not null, for a buyer or seller');
+        $this->assertArrayNotHasKey('nullable', $response['properties']['concentration']);
+        $this->assertEqualsCanonicalizing(
+            ['side', 'period', 'previousPeriod', 'partial', 'funnel', 'heatmap', 'countries', 'other', 'devices', 'total', 'previousTotal', 'concentration'],
+            array_keys($response['properties']),
+        );
+        $this->assertSame(['requests', 'bids', 'wins', 'impressions', 'clicks'], $doc['components']['schemas']['TrafficFunnelStep']['properties']['step']['enum']);
+        $this->assertSame(['months', 'top5BuyersMonth', 'top5Buyers'], $response['properties']['concentration']['required']);
+        $this->assertSame('integer', $doc['components']['schemas']['TrafficDevice']['properties']['code']['type']);
+        $this->assertContains('device-types', $doc['paths']['/reference/{name}']['get']['parameters'][0]['schema']['enum']);
+    }
+
+    public function test_traffic_response_without_concentration_conforms_and_a_malformed_one_does_not(): void
+    {
+        $validator = new OpenApiValidator;
+        $heatmap = ['values' => array_fill(0, 7, array_fill(0, 24, 10)), 'daysPerWeekday' => [13, 13, 13, 13, 13, 13, 13]];
+        $body = [
+            'side' => 'seller',
+            'period' => ['from' => '2026-09-01', 'to' => '2026-11-30'],
+            'previousPeriod' => ['from' => '2026-06-01', 'to' => '2026-08-31', 'hasData' => false],
+            'partial' => null,
+            'funnel' => [['step' => 'requests', 'count' => 100, 'previous' => 0], ['step' => 'bids', 'count' => 20, 'previous' => 0]],
+            'heatmap' => $heatmap,
+            'countries' => [['code' => 'GBR', 'value' => 70, 'previous' => 0]],
+            'other' => null,
+            'devices' => [['code' => 3, 'value' => 70, 'previous' => 0]],
+            'total' => 70,
+            'previousTotal' => 0,
+        ];
+
+        $this->assertSame([], $validator->validateResponse('/reports/traffic', 'post', 200, $body));
+        $this->assertSame([], $validator->validateResponse('/reports/traffic', 'post', 200, $body + ['concentration' => ['months' => [], 'top5BuyersMonth' => '2026-11', 'top5Buyers' => []]]));
+        $this->assertNotSame([], $validator->validateResponse('/reports/traffic', 'post', 200, array_diff_key($body, ['previousTotal' => 1])));
+        $this->assertNotSame([], $validator->validateResponse('/reports/traffic', 'post', 200, [...$body, 'devices' => [['code' => 'tv', 'value' => 1, 'previous' => 0]]]));
     }
 
     /**

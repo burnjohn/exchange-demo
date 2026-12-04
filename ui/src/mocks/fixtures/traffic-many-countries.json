@@ -1,0 +1,419 @@
+{
+  "report": "traffic",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {
+    "period": {
+      "from": "2026-06-01",
+      "to": "2026-11-30"
+    },
+    "measure": "money"
+  },
+  "response": {
+    "side": "exchange",
+    "period": {
+      "from": "2026-06-01",
+      "to": "2026-11-30"
+    },
+    "previousPeriod": {
+      "from": "2025-12-01",
+      "to": "2026-05-31",
+      "hasData": true
+    },
+    "partial": null,
+    "funnel": [
+      {
+        "step": "requests",
+        "count": 14240000000,
+        "previous": 12882000000
+      },
+      {
+        "step": "bids",
+        "count": 2420800000,
+        "previous": 2138412000
+      },
+      {
+        "step": "wins",
+        "count": 1164404800,
+        "previous": 1054237116
+      },
+      {
+        "step": "impressions",
+        "count": 1094540512,
+        "previous": 987820178
+      },
+      {
+        "step": "clicks",
+        "count": 2736351,
+        "previous": 2370768
+      }
+    ],
+    "heatmap": {
+      "values": [
+        [
+          4266,
+          4133,
+          3292,
+          2678,
+          2553,
+          2214,
+          1693,
+          1533,
+          1658,
+          1664,
+          1656,
+          2056,
+          2652,
+          2867,
+          3099,
+          3939,
+          4566,
+          4423,
+          4641,
+          5425,
+          5389,
+          4737,
+          4812,
+          5006
+        ],
+        [
+          4387,
+          3809,
+          2989,
+          2748,
+          2554,
+          1989,
+          1592,
+          1596,
+          1600,
+          1482,
+          1625,
+          2126,
+          2468,
+          2584,
+          3156,
+          3977,
+          4126,
+          4112,
+          4821,
+          5292,
+          4802,
+          4592,
+          4995,
+          4705
+        ],
+        [
+          4402,
+          3523,
+          3042,
+          2953,
+          2470,
+          1861,
+          1682,
+          1675,
+          1503,
+          1429,
+          1752,
+          2157,
+          2284,
+          2598,
+          3403,
+          3886,
+          3839,
+          4303,
+          5102,
+          5007,
+          4582,
+          4933,
+          5120,
+          4365
+        ],
+        [
+          4344,
+          3562,
+          3443,
+          3148,
+          2401,
+          1961,
+          1905,
+          1720,
+          1467,
+          1568,
+          1949,
+          2144,
+          2286,
+          2929,
+          3667,
+          3787,
+          3996,
+          4883,
+          5297,
+          4871,
+          4975,
+          5524,
+          5134,
+          4329
+        ],
+        [
+          3845,
+          3542,
+          3476,
+          2842,
+          2177,
+          2004,
+          1864,
+          1521,
+          1383,
+          1615,
+          1837,
+          1892,
+          2248,
+          2977,
+          3339,
+          3404,
+          4059,
+          4826,
+          4704,
+          4537,
+          5122,
+          5265,
+          4523,
+          4208
+        ],
+        [
+          3041,
+          3063,
+          2756,
+          2105,
+          1797,
+          1712,
+          1427,
+          1147,
+          1179,
+          1342,
+          1371,
+          1478,
+          1944,
+          2386,
+          2470,
+          2775,
+          3487,
+          3730,
+          3522,
+          3838,
+          4296,
+          3953,
+          3493,
+          3632
+        ],
+        [
+          3238,
+          3185,
+          2573,
+          2054,
+          1942,
+          1718,
+          1320,
+          1168,
+          1267,
+          1298,
+          1283,
+          1561,
+          2040,
+          2241,
+          2382,
+          2993,
+          3536,
+          3452,
+          3541,
+          4139,
+          4198,
+          3678,
+          3656,
+          3843
+        ]
+      ],
+      "daysPerWeekday": [
+        27,
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ]
+    },
+    "countries": [
+      {
+        "code": "USA",
+        "value": 187092,
+        "previous": 157599
+      },
+      {
+        "code": "GBR",
+        "value": 64963,
+        "previous": 57921
+      },
+      {
+        "code": "DEU",
+        "value": 50931,
+        "previous": 43104
+      },
+      {
+        "code": "FRA",
+        "value": 37418,
+        "previous": 34573
+      },
+      {
+        "code": "CAN",
+        "value": 29103,
+        "previous": 23797
+      },
+      {
+        "code": "AUS",
+        "value": 25465,
+        "previous": 21552
+      },
+      {
+        "code": "SGP",
+        "value": 22347,
+        "previous": 17511
+      },
+      {
+        "code": "NLD",
+        "value": 19229,
+        "previous": 17511
+      }
+    ],
+    "other": {
+      "count": 23,
+      "value": 83152,
+      "previous": 75432
+    },
+    "devices": [
+      {
+        "code": 3,
+        "value": 199565,
+        "previous": 162089
+      },
+      {
+        "code": 4,
+        "value": 144996,
+        "previous": 128863
+      },
+      {
+        "code": 2,
+        "value": 112255,
+        "previous": 101923
+      },
+      {
+        "code": 1,
+        "value": 62884,
+        "previous": 56125
+      }
+    ],
+    "total": 519700,
+    "previousTotal": 449000,
+    "concentration": {
+      "months": [
+        {
+          "month": "2025-12",
+          "margin": 27.62,
+          "top5BuyerShare": 68.2,
+          "top5SellerShare": 49.8
+        },
+        {
+          "month": "2026-01",
+          "margin": 27.22,
+          "top5BuyerShare": 68.9,
+          "top5SellerShare": 50.3
+        },
+        {
+          "month": "2026-02",
+          "margin": 27.79,
+          "top5BuyerShare": 69.4,
+          "top5SellerShare": 50.1
+        },
+        {
+          "month": "2026-03",
+          "margin": 28.3,
+          "top5BuyerShare": 70.1,
+          "top5SellerShare": 50.6
+        },
+        {
+          "month": "2026-04",
+          "margin": 28.31,
+          "top5BuyerShare": 70,
+          "top5SellerShare": 51
+        },
+        {
+          "month": "2026-05",
+          "margin": 28.39,
+          "top5BuyerShare": 70.8,
+          "top5SellerShare": 50.7
+        },
+        {
+          "month": "2026-06",
+          "margin": 28.27,
+          "top5BuyerShare": 71.6,
+          "top5SellerShare": 51.2
+        },
+        {
+          "month": "2026-07",
+          "margin": 28.33,
+          "top5BuyerShare": 72,
+          "top5SellerShare": 51.4
+        },
+        {
+          "month": "2026-08",
+          "margin": 28.29,
+          "top5BuyerShare": 72.5,
+          "top5SellerShare": 51
+        },
+        {
+          "month": "2026-09",
+          "margin": 28.39,
+          "top5BuyerShare": 73.1,
+          "top5SellerShare": 51.3
+        },
+        {
+          "month": "2026-10",
+          "margin": 28.53,
+          "top5BuyerShare": 73.6,
+          "top5SellerShare": 51.9
+        },
+        {
+          "month": "2026-11",
+          "margin": 28.58,
+          "top5BuyerShare": 74,
+          "top5SellerShare": 51.6
+        }
+      ],
+      "top5BuyersMonth": "2026-11",
+      "top5Buyers": [
+        {
+          "companyId": 1,
+          "name": "Apex Demand"
+        },
+        {
+          "companyId": 2,
+          "name": "BrightBid"
+        },
+        {
+          "companyId": 3,
+          "name": "Falcon Programmatic"
+        },
+        {
+          "companyId": 4,
+          "name": "Kinetic Video Ads"
+        },
+        {
+          "companyId": 5,
+          "name": "Cobalt DSP"
+        }
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@
 namespace Tests\Contract;
 
 use Exchange\Application\Reference\GetReference;
+use Exchange\Infrastructure\ClickHouse\ClickHouseSchemaService;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -211,6 +212,68 @@ class OpenApiResponseTest extends TestCase
 
         $this->assertConforms('/reference/{name}', 'get', $this->getJson('/api/v1/reference/managers', $this->asBuyer($this->apex)));
         $this->assertConforms('/reference/{name}', 'get', $this->getJson('/api/v1/reference/nothing', $this->asBuyer($this->apex)));
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     * @param  array<string, mixed>  $extra
+     */
+    private function traffic(array $headers, array $extra = []): TestResponse
+    {
+        $response = $this->postJson('/api/v1/reports/traffic', ['period' => ['from' => '2026-01-01', 'to' => '2026-01-31'], 'measure' => 'money', ...$extra], $headers);
+
+        $response->assertOk();
+        $this->assertConforms('/reports/traffic', 'post', $response);
+
+        return $response;
+    }
+
+    public function test_traffic_for_the_exchange_with_and_without_a_company(): void
+    {
+        $this->traffic($this->asExchange());
+
+        $companyId = (int) DB::table('companies')->insertGetId(['name' => 'Sky', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('ssp_companies')->where('id', $this->sky->id)->update(['company_id' => $companyId]);
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+
+        $body = $this->traffic($this->asExchange(), ['companyId' => $companyId, 'side' => 'seller'])->json();
+        $this->assertSame('seller', $body['side']);
+    }
+
+    public function test_traffic_for_a_buyer_and_a_seller(): void
+    {
+        $this->assertSame('buyer', $this->traffic($this->asBuyer($this->apex))->json('side'));
+        $this->assertSame('seller', $this->traffic($this->asSeller($this->sky))->json('side'));
+        $this->traffic($this->asBuyer($this->apex), ['measure' => 'impressions']);
+    }
+
+    public function test_traffic_for_a_company_on_both_sides(): void
+    {
+        $companyId = (int) DB::table('companies')->insertGetId(['name' => 'Both', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('ssp_companies')->where('id', $this->sky->id)->update(['company_id' => $companyId]);
+        DB::table('dsp_companies')->where('id', $this->apex->id)->update(['company_id' => $companyId]);
+        $this->app->make(ClickHouseSchemaService::class)->reloadDictionaries();
+
+        $this->assertSame('seller', $this->traffic($this->asSeller($this->sky))->json('side'));
+        $this->assertSame('buyer', $this->traffic($this->asSeller($this->sky), ['side' => 'buyer'])->json('side'));
+    }
+
+    public function test_traffic_errors_have_the_documented_shapes(): void
+    {
+        $period = ['from' => '2026-01-01', 'to' => '2026-01-31'];
+
+        $this->assertConforms('/reports/traffic', 'post', $this->postJson('/api/v1/reports/traffic', ['period' => $period, 'measure' => 'money']));
+        $this->assertConforms('/reports/traffic', 'post', $this->postJson('/api/v1/reports/traffic', ['period' => $period, 'measure' => 'money', 'companyId' => 1, 'side' => 'buyer'], $this->asBuyer($this->apex))->assertUnprocessable());
+        $this->assertConforms('/reports/traffic', 'post', $this->postJson('/api/v1/reports/traffic', ['measure' => 'x'], $this->asExchange())->assertUnprocessable());
+    }
+
+    public function test_the_device_types_list(): void
+    {
+        foreach ([$this->asExchange(), $this->asBuyer($this->apex), $this->asSeller($this->sky)] as $headers) {
+            $response = $this->getJson('/api/v1/reference/device-types', $headers)->assertOk();
+            $this->assertConforms('/reference/{name}', 'get', $response);
+            $this->assertSame(['code' => 1, 'name' => 'Mobile / tablet'], $response->json('0'));
+        }
     }
 
     private function assertConforms(string $path, string $method, TestResponse $response): void

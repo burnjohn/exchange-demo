@@ -14,6 +14,7 @@ import { CHANGES_COMPARE_PREVIOUS, CHANGE_KIND_ORDER, DIMENSIONS as D, FILTERS, 
 import { FIXTURE_CASES } from './catalog.js';
 import { daysBetween, lastDay, lastFullMonths, resolvePeriod } from '../stores/periods.js';
 import * as R from '../stores/requests.js';
+import { addTrafficFixtures } from './traffic.mjs';
 
 export const TODAY = '2026-12-02';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -608,6 +609,12 @@ cabinet('both-brightbid-sold', 'seller', bb.S, bb.S.map((v) => +(v / 2.1).toFixe
     add('both-brightbid-net', only(R.sideMonthsRequest(TODAY, 'buyer')), [pivot({}, MONTHS, M.NET_BOUGHT_SOLD, bbc.B.map((b, m) => b - bbc.S[m]))], 2);
 }
 cabinet('both-brightbid-bought', 'buyer', bb.B, bb.B.map((v) => +(v / 2.4).toFixed(2)), [5200, 2170000]);
+
+// Traffic charts (spec 2026-12-03-traffic-charts-v2) -------------------------------------------------------------
+
+addTrafficFixtures({
+    files, actorOf, actorIds: ACTOR_IDS, distribute, sum, byName, ofManager, COMPANIES, MONTHS, EXB, EXS, EXP, SEL, PREV, range, six,
+});
 
 // Write -----------------------------------------------------------------------------------------------------
 

@@ -35,9 +35,9 @@ One app, one kit (the redesign is done, S6 included):
 
 | | |
 |---|---|
-| What | The exchange report by company (Totals and By period; by company, buyer, seller or region), What changed, the buyer, seller and both-sides cabinets, and Financial overview, Profit by and ARPC from their configs through `reports/ReportScreen.vue`; routes per persona in `src/router.js` |
+| What | The exchange report by company (Totals and By period; by company, buyer, seller or region), What changed, Traffic (funnel, hours, countries and devices, margin and concentration; each cabinet has its own side of it as "Your traffic"), the buyer, seller and both-sides cabinets, and Financial overview, Profit by and ARPC from their configs through `reports/ReportScreen.vue`; routes per persona in `src/router.js` |
 | Where | `src/reports/` (screens and report configs), `src/components/<Kit>/`, `src/stores/use*.js`, `src/api/reportClient.js` + `httpTransport.js` (every report request), `src/api/client.js` (`/me`, reference lists) |
-| State | In the app at http://localhost:8080 on `/api/v1`; every kit component and screen also in Storybook on contract mocks |
+| State | In the app at http://localhost:8080 on `/api/v1`; every kit component and screen also in Storybook on contract mocks. Reference lists (country and device names for Traffic) are read with `getReference` (`GET /reference/{name}`) through `stores/reference.js`; the mock transport answers the same lists with `reference(name)` |
 
 ## Layout
 

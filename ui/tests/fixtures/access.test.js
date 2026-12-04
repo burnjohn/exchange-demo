@@ -8,7 +8,7 @@ import { PREV, SEL, cents, company, one } from './helpers.js';
 const apiPersona = (f) => (f.actor.persona === 'both' ? (f.caseId.endsWith('-sold') ? 'seller' : 'buyer') : f.actor.persona);
 /** A both-sided cabinet's company has both sides; the others have their own. */
 const sidesOf = (f) => (f.actor.persona === 'both' ? ['buyer', 'seller'] : [f.actor.persona]);
-const cabinets = FIXTURES.filter((f) => f.actor.persona !== 'exchange');
+const cabinets = FIXTURES.filter((f) => f.report === 'by-company' && f.actor.persona !== 'exchange'); // traffic: tests/fixtures/traffic.test.js
 
 /** The field name behind a response key: `2026-09__dspSpendComparison` → `dspSpend`. */
 export function fieldOf(key) {

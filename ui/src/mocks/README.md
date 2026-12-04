@@ -73,6 +73,41 @@ docker compose run --rm ui-tests contract                         # every fixtur
   starts in Dec 2025, so `hasData: false`). A request with `kind` is answered from the one without it. Kinds follow
   the spec (3 % **and** $1,000; loss-making wins over new). `firstDealOn` is the 3rd–22nd of the first active month
   and `lastDealOn` the last day of the last active month: the canvas has months only.
+- **Traffic** (`traffic.mjs`, called by `generate.mjs`; spec 2026-12-03-traffic-charts-v2). The requests are written
+  in `traffic.mjs` itself (no store builder exists yet): the screens' stores must build exactly these
+  (`{ period: {from, to}, measure, companyId?, side?, managerId? }`) or the mock transport answers 404. Cases with two
+  files are `.1` money and `.2` impressions. Choices:
+  - Previous period = the previous whole months (`compFrom`/`compTo`, Jun 1 – Aug 31 for Sep–Nov: 92 days against 91),
+    as the other fixtures; only the partial month is cut to the same days (Dec 1–3 against Nov 1–3).
+  - `response.side` is the funnel's side: `exchange` for the whole exchange and a manager, the company's side when the
+    exchange picks `companyId` + `side`.
+  - Apex Demand as seen by the exchange has net profit $52.9K (its row in `exchange-companies`), not the canvas's $62.8K;
+    its funnel is the canvas's, and the country and device shares are the buyer cabinet's. Its cabinet spend is $231.4K
+    and impressions 98.2M (as the cabinet fixtures). StreamNest TV's cabinet has impressions 23.7M (its months) and
+    revenue $48.0K; a funnel of 308M requests gives the canvas's 7.7 % fill. BrightBid's impressions are the canvas's
+    (96.6M bought, 29.4M sold), not the cabinet's assumed-CPM months.
+  - The canvas buyer list has 7 countries and "Other (4)"; the spec wants 8 rows, so Netherlands is split out of it.
+  - The monthly margin of the 12-month card is (bought − sold) ÷ bought of `exchange-months` (28.58 % in Nov 2026), not
+    the canvas line (28.3 %), so it equals the by-company number (AC-21). The top-5 shares are the canvas's; Dec 2026
+    is 74.2 / 51.8. The concentration card is the same in every exchange fixture (exchange-wide, AC-4).
+  - The funnel changes are the canvas's step changes in pp; the canvas sentences are not copied (the client builds them),
+    so BrightBid-as-seller shows the canvas's step changes, which do not add up to its sentence "fill ▲ 0.3 pp".
+  - Manager 1 owns the companies that moved in Sep–Nov (see Managers): its money is their net profit, its funnel a
+    share of the exchange's with slightly different rates.
+  - `traffic-empty`: Kiwi Local as a seller (company id 114 = 100 + its `ssp_companies` id), never activated.
+  - `traffic-partial.1` is Dec 1–3 (the plan and the canvas); `.2` is Dec 1–2 because the stories' clock is 2026-12-02.
+  - `traffic-loss-hour`: NorthPeak News as a seller, Sunday 05:00 UTC −$1,560 over 13 Sundays (Lumen Apps' total is
+    negative in Sep–Nov, and the card's 12 months need months before the series for an earlier period).
+  - `traffic-many-countries`: Jun–Nov 2026, "Other (23)"; Monday 27 days, the others 26.
+  - The heatmap values are SUMS over the period (the client divides by `daysPerWeekday`) and add up to `total`; the
+    shape is the canvas's formula, whole dollars or impressions distributed by largest remainder.
+  - `reference-device-types.json` is `{ report: 'reference/device-types', request: {}, response: [{code, name}] }`.
+  - The transport also has `reference(name)`, the mock of `GET /reference/{name}`: `device-types` from that fixture,
+    `countries` from `countries.js` (ISO-3 codes; not a fixture file, the contract test wants integer codes). The app
+    reads reference lists with `getReference`; a stores' `useReferenceSource()` picks `transport.reference` when the
+    provided transport has it (Storybook, tests), so every story shows names for every actor.
+  - The mock transport gives a buyer or seller 422 for `companyId`, `managerId`, or a `side` of a one-sided company;
+    `empty` and `no-data` zero every count, list and cell and keep the concentration card.
 - **Sparklines of endpoints** (`endpoints-*-months`): dimensions `endpointId` + `dateMonth`, metric `netProfit`; the
   company's monthly shape fitted so Sep–Nov and Jun–Aug add up to the endpoint row.
 - **Both cabinet, sold − bought** (`both-brightbid-net`): `netBoughtSold` alone, totals with comparison and 12

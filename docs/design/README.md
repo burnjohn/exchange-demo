@@ -12,7 +12,8 @@
 Screens in [canvas/](canvas/): `Main` (exchange, by company, Totals), `Period` (exchange, By period), `Buyer`,
 `Seller` (a new seller), `Both` (a company on both sides). Proposed features, each with a draft spec:
 `Share` (share chart of buyers and sellers, [spec](../specs/2026-12-03-share-chart.md)) and `Changes` ("What
-changed" vs the previous period, [spec](../specs/2026-12-03-what-changed.md)). `canvas.json` holds their
+changed" vs the previous period, [spec](../specs/2026-12-03-what-changed.md)), and `Traffic`, `TrafficBuyer`,
+`TrafficBoth` (traffic charts, [spec](../specs/2026-12-03-traffic-charts-v2.md)). `canvas.json` holds their
 layout and the notes.
 
 **Light and dark.** Every screen uses CSS variables (`--bg`, `--surface`, `--ink`, `--muted`, `--b` for bought,

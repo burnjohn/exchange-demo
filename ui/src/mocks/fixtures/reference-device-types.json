@@ -1,0 +1,38 @@
+{
+  "report": "reference/device-types",
+  "actor": {
+    "persona": "exchange",
+    "company": null
+  },
+  "request": {},
+  "response": [
+    {
+      "code": 1,
+      "name": "Mobile / tablet"
+    },
+    {
+      "code": 2,
+      "name": "Desktop"
+    },
+    {
+      "code": 3,
+      "name": "Connected TV"
+    },
+    {
+      "code": 4,
+      "name": "Phone"
+    },
+    {
+      "code": 5,
+      "name": "Tablet"
+    },
+    {
+      "code": 6,
+      "name": "Connected device"
+    },
+    {
+      "code": 7,
+      "name": "Set-top box"
+    }
+  ]
+}

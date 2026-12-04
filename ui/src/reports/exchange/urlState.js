@@ -6,9 +6,11 @@ import { MANAGERS } from '../../stores/exchange.js';
 import { periodOptions } from '../../stores/periods.js';
 import { PERIOD_METRICS } from '../../stores/requests.js';
 import { CHANGE_KIND_ORDER } from '../../api/contract.js';
+import { companyKey, parseCompanyKey } from '../../stores/traffic.js';
 
 export const EXCHANGE_PATH = '/finance/financialreport/by-company';
 export const CHANGES_PATH = '/finance/financialreport/what-changed';
+export const TRAFFIC_PATH = '/finance/financialreport/traffic';
 
 const MODES = ['totals', 'by-period'];
 const GROUPS = ['month', 'week', 'day'];
@@ -69,6 +71,38 @@ export function changesStateToQuery({ kind = 'all', period, managerId } = {}) {
     return out;
 }
 
+/**
+ * Traffic (traffic spec AC-23): period, company + side, account manager, measure. The company and its side go together:
+ * one of them alone, or an unknown side, is ignored. Defaults (the money measure, no company) stay out of the URL.
+ * @returns {{ query: { period?: string, company?: string, managerId?: number, measure?: string } }} props of Traffic
+ */
+export function parseTrafficQuery(raw = {}) {
+    const query = {};
+    const period = one(raw.period);
+    if (typeof period === 'string' && period) query.period = period;
+    const id = whole(raw.company);
+    const side = one(raw.side);
+    const picked = id !== null && id > 0 ? parseCompanyKey(`${id}:${side}`) : null;
+    if (picked) query.company = companyKey(picked.companyId, picked.side);
+    const managerId = managerOf(raw.manager);
+    if (managerId !== null) query.managerId = managerId;
+    if (one(raw.measure) === 'impressions') query.measure = 'impressions';
+    return { query };
+}
+
+export function trafficStateToQuery({ period, company = '', managerId, measure = 'money' } = {}) {
+    const out = {};
+    if (period) out.period = period;
+    const picked = parseCompanyKey(company);
+    if (picked) {
+        out.company = String(picked.companyId);
+        out.side = picked.side;
+    }
+    if (managerId !== undefined && managerId !== null) out.manager = String(managerId);
+    if (measure === 'impressions') out.measure = 'impressions';
+    return out;
+}
+
 /** '/path?a=1&b=2' of a path and a query object. */
 export function withQuery(path, query) {
     const pairs = Object.entries(query).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
@@ -77,6 +111,9 @@ export function withQuery(path, query) {
 
 /** The Totals screen with one company selected, for the same period (What changed → "Open in the report"). */
 export const exchangeLink = ({ company, period, managerId }) => withQuery(EXCHANGE_PATH, exchangeStateToQuery({ selected: company, period, managerId }));
+
+/** The Traffic screen with one company's side selected, for the same period (the company panel → "Traffic"). */
+export const trafficLink = ({ companyId, side, period }) => withQuery(TRAFFIC_PATH, trafficStateToQuery({ company: companyKey(companyId, side), period }));
 
 /** Copies the address of the open report (the URL carries its parameters) to the clipboard. */
 export function copyCurrentLink() {

@@ -57,4 +57,26 @@ describe('CompanyPanel', () => {
         expect(cells(rows.at(5))).toEqual(['Other (9)', '', '$57.2K', '25%']);
         expect(rows.at(5).classes()).toContain('cp__row--other');
     });
+
+    it('AC-5: one Traffic link per side; a plain click is handed to the screen, a modified click is left to the browser', async () => {
+        const trafficLinks = [
+            { side: 'buyer', href: '/finance/financialreport/traffic?company=2&side=buyer' },
+            { side: 'seller', href: '/finance/financialreport/traffic?company=2&side=seller' },
+        ];
+        const w = make({ ...brightBidPanel, trafficLinks });
+        const links = w.findAll('a.panel__link');
+        expect(links.wrappers.map((l) => [l.text(), l.attributes('href')])).toEqual([
+            ['Traffic as a buyer', '/finance/financialreport/traffic?company=2&side=buyer'],
+            ['Traffic as a seller', '/finance/financialreport/traffic?company=2&side=seller'],
+        ]);
+        await links.at(1).trigger('click');
+        expect(w.emitted('navigate')).toEqual([[trafficLinks[1].href]]);
+        w.element.addEventListener('click', (e) => e.preventDefault()); // jsdom cannot navigate: stop the browser's part after ours
+        await links.at(0).trigger('click', { ctrlKey: true });
+        expect(w.emitted('navigate')).toHaveLength(1);
+    });
+
+    it('AC-5: no links when the screen gives none', () => {
+        expect(make(brightBidPanel).find('[data-test="traffic-links"]').exists()).toBe(false);
+    });
 });

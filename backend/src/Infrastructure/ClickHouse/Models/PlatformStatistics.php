@@ -96,6 +96,8 @@ class PlatformStatistics extends ClickHouseBaseModel
         'sspCompanyId' => "toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId)))",
         'dspCompanyId' => "toUInt32(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId)))",
         'hour' => 'toHour(YMDH)',
+        // 1 = Monday ... 7 = Sunday (UTC, as the rows are stored)
+        'weekday' => 'toDayOfWeek(YMD)',
         'humanSafeSources' => "JSONExtractBool(dictGetString('sa_dsp', 'traffic_quality_settings', toUInt64(dspId)),'Human')",
         'potential' => "dictGetString('sa_dsp_account', 'potential', toUInt64(dictGetUInt64('sa_dsp', 'account_id', toUInt64(dspId))))",
         'potentialSsp' => "dictGetString('sa_ssp_account', 'potential', toUInt64(dictGetUInt64('sa_ssp', 'account_id', toUInt64(sspId))))",

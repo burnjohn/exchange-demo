@@ -120,6 +120,18 @@ export const SelectRow = {
     },
 };
 
+export const PanelTrafficLink = {
+    name: 'Panel of a company on both sides: Traffic links with its id, each side and the period (Traffic spec) · AC-5',
+    tags: ['layout'],
+    args: { selected: 2 },
+    play: async ({ canvasElement }) => {
+        const details = await panel(canvasElement, 'BrightBid');
+        const buyer = await within(details).findByRole('link', { name: 'Traffic as a buyer' });
+        await expect(buyer).toHaveAttribute('href', '/finance/financialreport/traffic?company=2&side=buyer');
+        await expect(within(details).getByRole('link', { name: 'Traffic as a seller' })).toHaveAttribute('href', '/finance/financialreport/traffic?company=2&side=seller');
+    },
+};
+
 export const ExpandRow = {
     name: 'Expand and collapse endpoint rows · AC-27, AC-29',
     tags: ['layout'],

@@ -60,6 +60,23 @@ export const LossMaking = {
     },
 };
 
+export const TrafficLinks = {
+    name: 'Link to Traffic: one per side, with the same period · AC-5',
+    args: {
+        ...brightBidPanel,
+        periodLabel: 'Sep – Nov 2026',
+        trafficLinks: [
+            { side: 'buyer', href: '/finance/financialreport/traffic?company=1&side=buyer' },
+            { side: 'seller', href: '/finance/financialreport/traffic?company=1&side=seller' },
+        ],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByRole('link', { name: 'Traffic as a buyer' })).toHaveAttribute('href', '/finance/financialreport/traffic?company=1&side=buyer');
+        await expect(canvas.getByRole('link', { name: 'Traffic as a seller' })).toBeInTheDocument();
+    },
+};
+
 export const Loading = {
     name: 'Loading the selected company',
     args: { ...brightBidPanel, status: { state: 'loading' } },

@@ -24,6 +24,31 @@ export const MyPurchases = {
         await expect(canvas.queryByRole('button', { name: /^Dec 2026/ })).toBeNull();
         const table = canvas.getByRole('table', { name: 'Your purchases by month' });
         await expect(within(table).getAllByRole('row')).toHaveLength(5);
+        await canvas.findByRole('heading', { name: 'Where the traffic goes' }, { timeout: 4000 }); // the screenshot is taken with the traffic in
+    },
+};
+
+export const YourTraffic = {
+    name: 'Your traffic: own spend, Wins, no margin and no concentration · AC-6',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const root = await canvas.findByRole('region', { name: 'Your traffic' }, { timeout: 4000 });
+        const section = within(root);
+        await section.findByRole('heading', { name: 'Where the traffic goes' }, { timeout: 4000 });
+        await expect(section.getByRole('heading', { name: 'Your spend by hour and weekday' })).toBeInTheDocument();
+        await expect(section.getByRole('heading', { name: 'Your spend by country' })).toBeInTheDocument();
+        await expect(section.getByRole('heading', { name: 'Your spend by device' })).toBeInTheDocument();
+        await expect(root).toHaveTextContent('Wins');
+        await expect(root).toHaveTextContent('Only your own traffic. You never see what the other side paid, the exchange margin or other companies.');
+        await expect(root).not.toHaveTextContent(/Top 5|Net profit|Concentration/);
+        // Names, not codes (the reference lists), and the measure switch with its tip.
+        await expect(root).toHaveTextContent('United States');
+        await expect(root).not.toHaveTextContent('Other device');
+        await expect(section.getByRole('button', { name: 'About Measure' })).toBeInTheDocument();
+        await userEvent.click(section.getByRole('button', { name: 'Impressions' }));
+        await waitFor(() => expect(section.getByRole('heading', { name: 'Impressions by hour and weekday' })).toBeInTheDocument(), { timeout: 4000 });
+        await expect(section.getByRole('heading', { name: 'Impressions by country' })).toBeInTheDocument();
     },
 };
 

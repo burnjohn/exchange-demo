@@ -43,6 +43,20 @@
                 <p class="panel__split-text" data-test="split-text">{{ splitText }}</p>
             </div>
 
+            <p v-if="trafficLinks.length" class="panel__traffic" data-test="traffic-links">
+                <span class="panel__traffic-label">Where its traffic goes, {{ periodLabel }}</span>
+                <a
+                    v-for="l in trafficLinks"
+                    :key="l.side"
+                    :href="l.href"
+                    class="panel__link"
+                    :title="`Open Traffic for ${name} as a ${l.side}, same period`"
+                    :data-test="`traffic-${l.side}`"
+                    @click="open($event, l.href)"
+                    >Traffic as a {{ l.side }}</a
+                >
+            </p>
+
             <MirroredBarChart
                 v-if="months && months.length"
                 :months="months"
@@ -136,7 +150,17 @@ const props = defineProps({
     counterparts: { type: Array, default: () => [] },
     /** 'Sep – Nov 2026' for the counterparts heading. */
     periodLabel: { type: String, default: '' },
+    /** [{ side, href }]: the Traffic screen with this company and side selected, for the same period (one per side). */
+    trafficLinks: { type: Array, default: () => [] },
 });
+const emit = defineEmits(['navigate']);
+
+/** A plain click goes through the router (the screen emits it); a modified click keeps the browser's behaviour. */
+function open(event, href) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    emit('navigate', href);
+}
 
 const loading = computed(() => props.status && props.status.state === 'loading');
 const money = (v) => moneyCompact(v);
@@ -341,6 +365,36 @@ function barWidth(group, item) {
 }
 
 .cp__title,
+.panel__traffic {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    font-size: var(--size-sm-plus);
+}
+
+.panel__traffic-label {
+    flex: 1 0 100%;
+    color: var(--color-secondary);
+}
+
+.panel__link {
+    font-weight: var(--weight-semibold);
+    color: var(--color-bought);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.panel__link:hover {
+    color: var(--color-link-hover);
+}
+
+.panel__link:focus-visible {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+}
+
 .panel__note {
     margin: 0;
     font-size: var(--size-sm-plus);

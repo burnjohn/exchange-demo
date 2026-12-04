@@ -43,6 +43,15 @@
         <template #table>
             <MonthTable ref="table" :columns="columns" :rows="model.table" :total="model.tableTotal" :aria-label="copy.table" :side="side" />
         </template>
+        <template v-if="traffic" #traffic>
+            <YourTraffic
+                :model="traffic.model.value"
+                :state="traffic.state"
+                :measure-options="traffic.measureOptions.value"
+                @measure="traffic.state.measure = $event"
+                @retry="traffic.reload"
+            />
+        </template>
     </CabinetPage>
 </template>
 
@@ -56,6 +65,7 @@ import KpiTile from '../../components/KpiTile/KpiTile.vue';
 import SideBarChart from '../../components/SideBarChart/SideBarChart.vue';
 import CabinetPage from './CabinetPage.vue';
 import MonthTable from './MonthTable.vue';
+import YourTraffic from './YourTraffic.vue';
 import { SIDE_COPY, yearLabel } from './cabinetCopy.js';
 
 const props = defineProps({
@@ -65,6 +75,8 @@ const props = defineProps({
     reload: { type: Function, required: true },
     exportFile: { type: Function, default: null },
     exportFailed: { type: Boolean, default: false },
+    /** useCabinetTraffic: the "Your traffic" section under the month table; none, no section. */
+    traffic: { type: Object, default: null },
 });
 const emit = defineEmits(['navigate']);
 

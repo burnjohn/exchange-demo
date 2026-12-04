@@ -83,3 +83,20 @@ describe('AC18: persona switcher and capabilities', () => {
         expect(access.capabilities).toEqual([]);
     });
 });
+
+describe('traffic AC-6, AC-27: a cabinet view model never holds the exchange card', () => {
+    it('has no concentration or margin, even when the response carried them', async () => {
+        const { createMockTransport } = await import('../src/mocks/mockTransport');
+        const { trafficModel } = await import('../src/stores/traffic');
+        const transport = createMockTransport();
+        const request = { period: { from: '2026-09-01', to: '2026-11-30' }, measure: 'money' };
+        const exchange = await transport.run('traffic', request, { persona: 'exchange', company: null });
+        const own = await transport.run('traffic', request, { persona: 'buyer', company: { id: 1, name: 'Apex Demand' } });
+        const labels = { countries: new Map(), devices: new Map() };
+        for (const actor of [{ persona: 'buyer', company: { id: 1, name: 'Apex Demand' } }, { persona: 'both', company: { id: 2, name: 'BrightBid' } }]) {
+            const model = trafficModel({ ...own, concentration: exchange.concentration }, { actor, measure: 'money', labels });
+            expect(model.concentration, actor.persona).toBeNull();
+            expect(JSON.stringify(model), actor.persona).not.toMatch(/margin|top ?5/i);
+        }
+    });
+});

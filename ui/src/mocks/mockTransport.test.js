@@ -5,7 +5,7 @@ import { createMockTransport, SCENARIOS } from './mockTransport.js';
 /** The actor the report client sends for a fixture (a both-sided cabinet runs as one side). */
 function callerOf(f) {
     if (f.actor.persona !== 'both') return f.actor;
-    return { persona: f.caseId.endsWith('-sold') ? 'seller' : 'buyer', company: f.actor.company, cabinet: 'both' };
+    return { persona: f.caseId.endsWith('-sold') || f.caseId.endsWith('-seller') ? 'seller' : 'buyer', company: f.actor.company, cabinet: 'both' };
 }
 const run = (t, f, request = f.request, actor = callerOf(f)) => t.run(f.report, request, actor);
 const EXCHANGE = { persona: 'exchange', company: null };
@@ -177,5 +177,62 @@ describe('mock transport: What changed and the week, filter and both-sided rules
         await expect(t.run('by-company', net.request, APEX)).rejects.toMatchObject({
             status: 422, body: { errors: { 'metrics.0': [expect.stringContaining('netBoughtSold')] } },
         });
+    });
+});
+
+describe('mock transport: traffic (spec AC-24, AC-26)', () => {
+    const t = createMockTransport();
+    const apex = fixture('traffic-buyer-apex', 1);
+    const stream = fixture('traffic-seller-streamnest', 1);
+    const STREAMNEST = { persona: 'seller', company: { id: 4, name: 'StreamNest TV' } };
+    const BRIGHTBID = { persona: 'seller', cabinet: 'both', company: { id: 2, name: 'BrightBid' } };
+
+    it('is open to a buyer and a seller, each with its own fixture', async () => {
+        await expect(t.run('traffic', apex.request, APEX)).resolves.toEqual(apex.response);
+        await expect(t.run('traffic', stream.request, STREAMNEST)).resolves.toEqual(stream.response);
+    });
+
+    it('a buyer or seller that sends companyId, managerId or side gets 422 and no data; so does a one-sided company with a side', async () => {
+        for (const extra of [{ companyId: 3 }, { managerId: 1 }, { side: 'buyer' }, { companyId: 3, side: 'buyer' }]) {
+            await expect(t.run('traffic', { ...apex.request, ...extra }, APEX)).rejects.toMatchObject({ status: 422 });
+        }
+        await expect(t.run('traffic', { ...stream.request, side: 'seller' }, STREAMNEST)).rejects.toMatchObject({
+            status: 422, body: { errors: { side: [expect.any(String)] } },
+        });
+    });
+
+    it('a company on both sides sends side, and only side', async () => {
+        const seller = fixture('traffic-both-brightbid-seller', 1);
+        await expect(t.run('traffic', seller.request, BRIGHTBID)).resolves.toEqual(seller.response);
+        await expect(t.run('traffic', { ...seller.request, managerId: 1 }, BRIGHTBID)).rejects.toMatchObject({ status: 422 });
+        await expect(t.run('traffic', { ...seller.request, companyId: 3 }, BRIGHTBID)).rejects.toMatchObject({ status: 422 });
+    });
+
+    it('the exchange sends companyId and side together; one without the other is 422', async () => {
+        const company = fixture('traffic-exchange-company', 1);
+        await expect(t.run('traffic', company.request, EXCHANGE)).resolves.toEqual(company.response);
+        const { side, ...noSide } = company.request;
+        expect(side).toBe('buyer');
+        await expect(t.run('traffic', noSide, EXCHANGE)).rejects.toMatchObject({ status: 422 });
+        await expect(t.run('traffic', { period: company.request.period, measure: 'money', side: 'buyer' }, EXCHANGE)).rejects.toMatchObject({ status: 422 });
+    });
+
+    it('scenarios: empty and no-data zero the counts and lists, loading and error as ever', async () => {
+        const exchange = fixture('traffic-exchange', 1);
+        for (const scenario of ['empty', 'no-data']) {
+            const r = await createMockTransport({ scenario }).run('traffic', exchange.request, EXCHANGE);
+            expect(r.funnel.every((s) => s.count === 0 && s.previous === 0)).toBe(true);
+            expect([r.total, r.previousTotal, r.countries.length, r.devices.length, r.other]).toEqual([0, 0, 0, 0, null]);
+            expect(r.heatmap.values.flat().every((v) => v === 0)).toBe(true);
+            expect(r.heatmap.daysPerWeekday).toEqual(exchange.response.heatmap.daysPerWeekday);
+            expect(r.concentration).toEqual(exchange.response.concentration);
+        }
+        await expect(createMockTransport({ scenario: 'error' }).run('traffic', exchange.request, EXCHANGE)).rejects.toMatchObject({ status: 500 });
+    });
+
+    it('a request without a fixture is a 404; the device-types list answers as a call', async () => {
+        await expect(t.run('traffic', { ...fixture('traffic-exchange', 1).request, measure: 'impressions', managerId: 9 }, EXCHANGE))
+            .rejects.toMatchObject({ status: 404 });
+        await expect(t.run('reference/device-types', {}, EXCHANGE)).resolves.toHaveLength(7);
     });
 });

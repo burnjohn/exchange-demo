@@ -1,5 +1,5 @@
 // Seller cabinet, My sales (canvas Seller), opened as Seller · StreamNest TV: a new seller (first month Oct 2026).
-import { expect, waitFor, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
 import SellerCabinet from './SellerCabinet.vue';
 import { errorPlay, loadingPlay, messagePlay } from '../statePlays.js';
 
@@ -24,6 +24,26 @@ export const MySalesNewSeller = {
         const hero = canvas.getByRole('region', { name: 'What you sold, Sep–Nov 2026' });
         await expect(within(hero).getAllByText('New')).toHaveLength(1);
         await expect(canvas.getByRole('table', { name: 'Your sales by month' })).toBeInTheDocument();
+        await canvas.findByRole('heading', { name: 'Where the traffic goes' }, { timeout: 4000 }); // the screenshot is taken with the traffic in
+    },
+};
+
+export const YourTraffic = {
+    name: 'Your traffic, new seller: no Wins step, changes say New, own revenue · AC-6',
+    tags: ['layout'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const root = await canvas.findByRole('region', { name: 'Your traffic' }, { timeout: 4000 });
+        const section = within(root);
+        await section.findByRole('heading', { name: 'Where the traffic goes' }, { timeout: 4000 });
+        await expect(section.getByRole('heading', { name: 'Your revenue by hour and weekday' })).toBeInTheDocument();
+        await expect(root).toHaveTextContent('Requests you sent');
+        await expect(root).not.toHaveTextContent('Wins');
+        await expect(section.getAllByText('New').length).toBeGreaterThan(0);
+        await expect(root).not.toHaveTextContent(/Top 5|Net profit|Concentration/);
+        await expect(root).toHaveTextContent('United Kingdom');
+        await userEvent.click(section.getByRole('button', { name: 'Impressions' }));
+        await waitFor(() => expect(section.getByRole('heading', { name: 'Impressions by country' })).toBeInTheDocument(), { timeout: 4000 });
     },
 };
 

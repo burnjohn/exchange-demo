@@ -34,6 +34,11 @@ interface ReferenceData
     public function countries(): array;
 
     /**
+     * @return list<array{code: int, name: string}>
+     */
+    public function deviceTypes(): array;
+
+    /**
      * @return array<int|string, mixed>
      */
     public function countryGroups(): array;

@@ -7,7 +7,7 @@ Lasting architecture choices become ADRs, product behavior becomes PDRs (see
 
 Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <orchestrator | person>`
 
-## Current run (financial-report-redesign, phase B + S6)
+## Earlier run (financial-report-redesign, phase B + S6)
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: spec approved as is, with A1–A8 — by: person
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: Financial overview, Profit by and ARPC move onto the new kit and the old components are deleted (new slice S6, AC-40–AC-44) — why: "legacy components are not needed" — by: person
 - 2026-12-03 SPEC-2026-12-02-financial-report-redesign: the Total row stays Σ over all deals whatever the loss-making toggle (RPT-04, AC-11) — by: person
@@ -88,3 +88,58 @@ Entry: `- YYYY-MM-DD <spec or task id>: <decision> — why: <reason> — by: <or
 - 2026-12-02 L1 (implementer): ties at the top-20 limit broken by name (localeCompare) — why: identical chart for any input order — by: orchestrator (accepted)
 - 2026-12-02 L1 (implementer): missing or non-numeric measure counts as 0 — why: a bad value must not make the sum NaN — by: orchestrator (accepted)
 - 2026-12-02 run: check-owned-paths now measures from the plan's base: commit, base moved to 10fbccf — why: comparing with main flagged the whole branch — by: orchestrator
+
+## Current run (traffic-charts-v2)
+- 2026-12-03 plan traffic-charts-v2: plan approved; run in its own worktree `worktrees/traffic-charts-v2` on `feat/traffic-charts-v2` with its own compose project `exchange-traffic-v2` (app :23080) — why: keep the main stack on :8080 free — by: person
+- 2026-12-03 L0 T1: `Traffic.side` is the funnel's side: `exchange` only for the whole exchange or a manager; with `companyId`+`side` it is that company's side (a seller company gets 4 steps, no `wins`) — by: orchestrator (L0)
+- 2026-12-03 L0 T1: `other` is a required, nullable top-level `{count, value, previous}`, null at ≤ 8 countries; devices have no Other; `partial` = `{from, to, days}` or null; `previousPeriod` = `{from, to, hasData}` — by: orchestrator (L0)
+- 2026-12-03 L0 T1: added `concentration.top5BuyersMonth` (the label of "the last full month"); margin and top-5 shares are percent numbers — by: orchestrator (L0)
+- 2026-12-03 L0 T1: counts and money are JSON numbers; the heatmap holds sums, the client divides by `daysPerWeekday` (Monday first) — by: orchestrator (L0)
+- 2026-12-03 L0 T1: only a both-sided company sends `side`; the exchange sends `companyId` and `side` together (stated in OpenAPI text, enforced by the mock with 422) — why: YAML cannot express the pairing — by: orchestrator (L0)
+- 2026-12-03 L0 T1: `/reports/traffic` answers 200/401/422 only, no 403; `traffic` is not in the `ReportName` enum — by: orchestrator (L0)
+- 2026-12-03 L0 T3: fixture requests are written in `ui/src/mocks/traffic.mjs`; L3 stores must build the same requests or the mock returns 404 — by: orchestrator (L0)
+- 2026-12-03 L0 T3: previous period = previous whole months (Jun 1–Aug 31 for Sep–Nov); only partial months are cut to the same days — why: same as existing fixtures — by: orchestrator (L0)
+- 2026-12-03 L0 T3: `traffic-partial.2` (Dec 1–2) added next to `.1` (Dec 1–3) — why: the stories' clock is 2026-12-02 — by: orchestrator (L0)
+- 2026-12-03 L0 T3: where the canvas contradicts the repo's series, fixtures follow the series: Apex net profit $52.9K (not $62.8K), 8 buyer countries + Other (3), monthly margin from `exchange-months` (28.58 % Nov) — why: AC-21 reconciliation; listed in `ui/src/mocks/README.md` — by: orchestrator (L0)
+- 2026-12-03 L0 T3: `traffic-loss-hour` = NorthPeak News as seller, Sep–Nov, Sun 05:00 −$1,560; `traffic-empty` = Kiwi Local (114) as seller; `traffic-many-countries` = Jun–Nov, Other of 23 — by: orchestrator (L0)
+- 2026-12-03 L0 T3: `reference-device-types` fixture is `{report: 'reference/device-types', request: {}, response: [{code, name}]}`; mock `empty`/`no-data` scenarios zero every count and keep the concentration card — by: orchestrator (L0)
+- 2026-12-03 L1 T4–T6: new randomness only in `sliceRow()` and a per-seller country map from a `Randomizer` keyed by the seller id (no `mt_rand`), so the golden seed does not move (`make golden` green without update) — by: orchestrator (L1)
+- 2026-12-03 L1 T6: slice money, requests, bids, impressions and clicks now add up exactly to the day row (hour shares, last slice takes the remainder, money to 4 decimals); `wins` is per slice (impressions ÷ U(0.90, 0.98), impressions ≤ wins ≤ bids) and is the one count that does not sum to the day row's `wins = impressions` — by: orchestrator (L1)
+- 2026-12-03 L1: demo data (slices > 1) changes shape; the `requests` multiplier is no longer redrawn per slice — why: slices must add up; affects `workshop:setup` data only, not goldens — by: orchestrator (L1)
+- 2026-12-03 L1 T5: 2–5 countries per seller account (home + a pick from a 15-code `COUNTRY_POOL`), fixed weights 0.55/0.20/0.15/0.07/0.03 with home first — by: orchestrator (L1)
+- 2026-12-03 L1 T6: device weights by traffic type — display: Phone .45, Desktop .30, Mobile/tablet .20, CTV .05; video: CTV .55, Phone .20, Desktop .15, Mobile/tablet .10; codes 1–4 only — by: orchestrator (L1)
+- 2026-12-03 L2 T9: traffic always reads raw `platform_statistics` (table pinned via `ReportDefinition::$table` → `TableRequest::$pinned`; `TableSelector` returns the pin or 422, never reroutes) — why: only raw has hour with wins/country/deviceType; consequence: traffic impressions exclude unpaid inventory that monthly tables count; net profit reconciles exactly — by: orchestrator (L2)
+- 2026-12-03 L2 T9: `TrafficStatistics` is internal (not in `ReportCatalog`), still goes through `AccessPolicy::authorize`/`strip`; `/reports/traffic-statistics` is 404 — by: orchestrator (L2)
+- 2026-12-03 L2 T10: manager filter = row-level OR (seller account's manager is M or buyer account's manager is M), new `accountManagerId` repository case; funnel `side` stays `exchange` for a manager — by: orchestrator (L2)
+- 2026-12-03 L2 T10: company filter uses `=` on `sspCompanyId`/`dspCompanyId`, not `IN` — why: `optimizeDto` turns `IN` into an endpoint list and drops an empty one, unscoping the query — by: orchestrator (L2)
+- 2026-12-03 L2 T10: a both-sided actor's other side is a twin `Actor::buyer`/`Actor::seller` from `CompanyRepository`; money metric follows the viewed side; default side seller — by: orchestrator (L2)
+- 2026-12-03 L2 T11: one-sided buyer/seller sending `side` (even its own) is 422; `companyId`/`managerId` from buyer/seller always 422; exchange unknown company or missing side 422; errors keyed by field — by: orchestrator (L2)
+- 2026-12-03 L2 T10: `partial` when `from ≤ today ≤ to` (UTC), `to` cut to today for every query, `period` echoes the request; `RunTraffic` takes `?Closure $today` — why: Application cannot use Carbon — by: orchestrator (L2)
+- 2026-12-03 L2 T8: country/device lists drop codes with value exactly 0 in the current period; negatives rank last; ties by code; devices not folded — by: orchestrator (L2)
+- 2026-12-03 L2 T10: `total` is its own query; money rounded per group to cents, so Σ groups may differ from total by cents; counts ints — by: orchestrator (L2)
+- 2026-12-03 L2 T10: concentration from the by-company engine path (equals by-company per month); empty month → margin 0.0, shares 0.0; unlinked accounts count in totals and shares but not in `top5Buyers` names; shares to 2 decimals; "last full month" = month of `to`, or the one before while it is still running — by: orchestrator (L2)
+- 2026-12-03 L2 T11: `TrafficHttpRequest` allows only `period`, `measure`, `companyId`, `side`, `managerId`; `Y-m-d`, `to ≥ from`, no maximum span — by: orchestrator (L2)
+- 2026-12-03 L2 T12: `device-types` = list of `{code: int, name}` for every persona, built from `Traffic::deviceNames()`; port method `deviceTypes()` — by: orchestrator (L2)
+- 2026-12-03 L2 T14: golden traffic cases: Sep–Nov 2026, clock 2026-12-01 (not partial); buyer = Falcon Programmatic with `side: buyer` (both-sided on the seed), seller = BlueOrbit Media, exchange-company = BrightBid (id 2) seller side — by: orchestrator (L2)
+- 2026-12-03 L2 → L3: a both-sided company's request without `side` gets the seller side, whatever persona header it came with; the UI must send `side` explicitly in every both-sided view — by: orchestrator
+- 2026-12-03 L3 T21: nav item "Traffic" on every exchange screen (AC-2), so ~22 existing exchange screenshot baselines shift ~83 px; T25 re-makes them and the reviewer checks the PNGs — by: orchestrator (L3)
+- 2026-12-03 L3 T21: Traffic-only period option "December so far" (`this-month`, 1st → today) — why: no existing option yields the partial-month case of AC-24 — by: orchestrator (L3)
+- 2026-12-03 L3 T21: "Company and side" list comes from by-company rows (company ids the API expects), not `ssp-companies`/`dsp-companies` (account ids); both-sided company listed twice, buyer side first; a URL company not in the list shows as "Company N · as a <side>" — by: orchestrator (L3)
+- 2026-12-03 L3 T21: the exchange Traffic screen shows forbidden for buyer/seller/both without calling the API — why: `/reports/traffic` is open to every persona and would return the actor's own data — by: orchestrator (L3)
+- 2026-12-03 L3 T21: margin and concentration stay visible with a company/manager filter and in the empty state, lead says "Whole exchange, whatever company or account manager is picked above" — by: orchestrator (L3)
+- 2026-12-03 L3: only a funnel drop > 1 pp is red (with ▼); share changes stay neutral; heatmap shades 8–95 % of the side colour, loss cells in the loss colour by depth; first funnel step shows no change or "New" — by: orchestrator (L3)
+- 2026-12-03 L3: copy/rounding — funnel sentence per side (exchange: biggest move; buyer: win + render rate; seller: fill rate); counts 7.12B / 547M / 246K; a change under 0.1 pp shows two decimals — by: orchestrator (L3)
+- 2026-12-03 L3: heatmap is `role="grid"` with roving tabindex (arrows, Home, End) — why: `role="img"` around focusable cells fails axe nested-interactive — by: orchestrator (L3)
+- 2026-12-03 L3: `TrendChart` extended with optional props only (`tip`, `aria`, `shaded`, `percent`, `bounds`, `fit`, `tones`) — by: orchestrator (L3)
+- 2026-12-03 L3 → T21a: traffic reference labels must use the existing `useReferenceStore`/`getReference` (`GET /reference/{name}`); L3 part 1 used `client.run('reference/…')`, which the HTTP transport POSTs to `/reports/…`, so the real app would show only codes; T21a added for the next L3 agent with `ui/src/mocks/**` added to its owned paths — by: orchestrator
+- 2026-12-03 L3 T21a: reference lists load via `useReferenceStore.load(names, source)`; `useReferenceSource()` = `getReference` in the app or `transport.reference(name)` when the transport has it (mock only); HTTP transport and `src/api` untouched — by: orchestrator (L3)
+- 2026-12-03 L3 T21a: mock countries live in `ui/src/mocks/countries.js` (10 ISO-3 codes), not a fixture — why: `fixtures.contract.test.js` requires integer codes for `reference/*` fixtures — by: orchestrator (L3)
+- 2026-12-03 L3 T21a: an empty or failed reference list is not cached (`forgetEmpty`), so the next load retries; `reference.load` now awaits before merging (fixes a pre-existing race that dropped all but the last of parallel lists) — by: orchestrator (L3)
+- 2026-12-03 L3 T22: `CompanyPanel` shows one "Traffic as a buyer/seller" link per side the company has, with the Totals period (omitted when default); plain click emits `navigate` — by: orchestrator (L3)
+- 2026-12-03 L3 T23: "Your traffic" is a `traffic` slot of `CabinetPage` after the month table, uses the cabinet's period, with its own loading/error/empty states; cabinets take an optional `trafficQuery` prop filled by the router — by: orchestrator (L3)
+- 2026-12-03 L3 T24: for a both-sided company the measure label follows the side ("Your spend" buyer, "Your revenue" seller); a buyer or seller writes only `measure` to the URL — by: orchestrator (L3)
+- 2026-12-03 L3 T25: 96 baselines re-made (32 stories × 3 widths): 3 cabinets longer, 22 exchange screens shifted by the "Traffic" nav, 7 Traffic screens now with country names — by: orchestrator (L3)
+- 2026-12-03 review R1 Should #3: fixed in the UI wording only (always "5 largest" when the share is below 100, name the companies with an id, add "and N account(s) without a company"), no contract change — why: `top5Buyers.companyId` is a required integer in the contract; company-less accounts have no id — by: orchestrator
+- 2026-12-03 review R1: Consider #4–#8 are not fixed this run; they go into the PR as a list — by: orchestrator (run-plan rule)
+- 2026-12-03 review R1-3: with no named buyer and a share below 100 the sentence reads "(5 accounts without a company)"; the "below 100" check uses the named month's share; the `FewBuyers` story is renamed to "Fewer than 5 named: the rest are accounts without a company · AC-22" — by: orchestrator (L3)
+- 2026-12-03 review R1-2: the both-sided/two-managers test sets its own managers inside the test; `SeedsTraffic` unchanged so other tests' numbers stay — by: orchestrator (L2)

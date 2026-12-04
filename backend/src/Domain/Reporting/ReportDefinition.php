@@ -25,6 +25,8 @@ final readonly class ReportDefinition
      * @param  list<Persona>  $personas
      * @param  list<string>  $columnOrder  canonical order of the response keys when it differs from dimensions-then-metrics
      * @param  bool  $pivoted  rows are pivoted per period with Total and Average (the financial report body)
+     * @param  StatisticsTable|null  $table  the table every query of the report reads (checked by the table selector,
+     *                                       which answers 422 when it cannot give a metric); null = the selector chooses
      */
     public function __construct(
         public string $name,
@@ -37,6 +39,7 @@ final readonly class ReportDefinition
         public bool $pivoted = false,
         public bool $showTotals = true,
         public array $columnOrder = [],
+        public ?StatisticsTable $table = null,
     ) {}
 
     public function allowsPersona(Persona $persona): bool

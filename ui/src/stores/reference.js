@@ -1,23 +1,46 @@
 import { defineStore } from 'pinia';
+import { inject } from 'vue';
 import { getReference } from '@/api';
+import { useActor } from '../access/actor.js';
+import { TRANSPORT_KEY } from '../api/reportClient.js';
 
 const unwrap = (value) => (Array.isArray(value) ? value : (Array.isArray(value?.data) ? value.data : []));
+
+/**
+ * Where a screen reads reference lists from: `getReference` (`GET /reference/{name}`) in the app; a mock transport that
+ * answers `reference(name)` (Storybook, tests) is asked instead, so a story shows names without a network.
+ * Call inside `setup()`.
+ */
+export function useReferenceSource() {
+    const transport = inject(TRANSPORT_KEY, null);
+    if (!transport || typeof transport.reference !== 'function') return getReference;
+    const actor = useActor();
+    return (name) => transport.reference(name, actor);
+}
 
 /** Filter lists from `/api/v1/reference/*`, fetched once per persona. */
 export const useReferenceStore = defineStore('reference', {
     state: () => ({ data: {}, pending: {} }),
     actions: {
-        async load(names) {
+        /** @param {string[]} names  @param {(name: string) => Promise<any>} [source]  reads one list; `getReference` by default */
+        async load(names, source = getReference) {
             await Promise.all(names.filter((name) => this.data[name] === undefined && !this.pending[name]).map(async (name) => {
                 this.pending = { ...this.pending, [name]: true };
                 try {
-                    this.data = { ...this.data, [name]: unwrap(await getReference(name)) };
+                    // Await first: `{ ...this.data, … }` is read before the await ends, so lists loading at once would drop each other.
+                    const list = unwrap(await source(name));
+                    this.data = { ...this.data, [name]: list };
                 } catch {
                     this.data = { ...this.data, [name]: [] };
                 } finally {
                     this.pending = { ...this.pending, [name]: false };
                 }
             }));
+        },
+        /** An empty list is a failed or missing one: do not remember it, so the next screen asks again. */
+        forgetEmpty(names) {
+            const kept = Object.fromEntries(Object.entries(this.data).filter(([name, list]) => !names.includes(name) || list.length > 0));
+            this.data = kept;
         },
         /** Forget everything: the persona changed, so the lists a company or manager may see changed too. */
         reset() {

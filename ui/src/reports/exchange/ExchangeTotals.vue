@@ -105,6 +105,8 @@
                                 v-bind="panelModel"
                                 :name="panelModel.name || selectedName"
                                 :period-label="model.periodLabel"
+                                :traffic-links="trafficLinks"
+                                @navigate="emit('navigate', $event)"
                             />
                             <aside v-else class="panel-state" :aria-label="`${selectedName} details`">
                                 <ReportState :status="panelModel.status" context="exchange" @retry="panel.reload" />
@@ -141,7 +143,7 @@ import { useExchangeTotals } from '../../stores/useExchangeTotals.js';
 import { cabinetHrefOf, withoutYear } from '../screenHeader.js';
 import { SHARE_MEASURES, shareSlices } from '../shareSlices.js';
 import { HERO_TIP, MODES, ROWS_SHOWN, SHARE_COPY, SHARE_HIDDEN_NOTE, SHARE_SIDES } from './exchangeCopy.js';
-import { CHANGES_PATH, changesStateToQuery, copyCurrentLink, withQuery } from './urlState.js';
+import { CHANGES_PATH, changesStateToQuery, copyCurrentLink, trafficLink, withQuery } from './urlState.js';
 
 const props = defineProps({
     /** Company selected and expanded when the screen opens (URL state later). */
@@ -232,6 +234,14 @@ const tableCopy = computed(() => TABLE_COPY[filters.reportType] || TABLE_COPY['b
 const sparkMonths = computed(() => model.value.months.map((m) => m.label));
 const selectedName = computed(() => (model.value.rows.find((r) => r.id === selectedId.value) || {}).name || 'Company');
 const panelModel = computed(() => (selectedId.value === null ? null : panel.model.value));
+
+/** "Traffic" from the panel: this company, one link per side it has, the Totals period (AC-5). */
+const trafficLinks = computed(() => {
+    const m = panelModel.value;
+    if (!m || m.status.state !== 'ready' || !Number.isInteger(m.id)) return [];
+    const period = filters.period === filters.options.periods[0].value ? undefined : filters.period;
+    return (m.sides || []).map((side) => ({ side, href: trafficLink({ companyId: m.id, side, period }) }));
+});
 
 async function toggleEndpoints(id) {
     if (expandedId.value === id) {

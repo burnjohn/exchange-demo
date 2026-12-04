@@ -16,6 +16,36 @@ write here but don't read it before tasks. At each retro a person turns confirme
 
 ## Codebase patterns
 
+### 2026-12-03 — The UI cannot tell how many of the top 5 buyers have no company
+`top5BuyerShare` ranks company-less accounts (each its own by-company row, key `d<account>`), while `top5Buyers`
+drops them because the contract needs an integer `companyId`. "share < 100" is only a proxy for "some of the top
+5 are unnamed": it is wrong with ≤ 5 buyers (share is 100 by contract) and with no spend. An exact sentence needs
+a count in the contract (e.g. `top5BuyersWithoutCompany`). Review rounds 1–2 of traffic-charts-v2.
+
+### 2026-12-03 — `useReferenceStore.load` dropped all but the last of lists loaded together
+`ui/src/stores/reference.js` did `this.data = { ...this.data, [name]: unwrap(await getReference(name)) }`: the
+spread read `this.data` before the await, so parallel loads overwrote each other. Any screen loading two lists at
+once kept only the last. Fixed in traffic-charts-v2 L3 by awaiting first, then merging.
+
+### 2026-12-03 — Pass the pinia explicitly outside a pinia-installed root
+`getActivePinia()` calls `inject()` inside a component; in Vue 2 it warns "injection Symbol(pinia) not found" when
+the root has no pinia (Storybook). Use `useStore(pinia)` with the app's pinia.
+
+### 2026-12-03 — Reference lists do not go through the report transport
+`ui/src/api/httpTransport.js` POSTs every `run(name)` to `/reports/<name>`. Reference lists are `GET
+/reference/{name}` through `getReference` (`src/api/client.js`) and `useReferenceStore`. The mock transport answers
+`run('reference/…')` (`mockTransport.js:172`), so a store that loads a list with `client.run` passes every story and
+shows only codes in the real app. Found in L3 of traffic-charts-v2.
+
+### 2026-12-03 — `ui-tests stories <path>` finds no tests
+test-storybook matches `*.test.js`, so a path argument selects nothing; run the whole suite.
+
+### 2026-12-03 — Every fixture test loop assumed the `by-company` response shape
+`ui/tests/fixtures/access.test.js:11`, `invariants.test.js:104`, `cases.test.js:33`,
+`tests/contract/fixtures.contract.test.js` and `src/mocks/mockTransport.test.js:17` loop over all `FIXTURES` and read
+`by-company` keys. A report with its own response shape (`traffic`, like `company-changes`) must be filtered or
+handled in each of them, or they fail on the new fixtures. Found by the L0 implementer (traffic-charts-v2).
+
 ### 2026-12-02 — `lineChartData` sorts `tableItems` in place
 `lineChartData` in `views/finance/financialReport/FinancialReportAll.vue:643-644` and
 `FinancialReportAllProfitBy.vue:453` calls `.sort()` on the computed `tableItems` array, which mutates it. Any
@@ -24,6 +54,18 @@ reads `tableItems` must not depend on its order (the pie helper `lib/finance/sha
 copy). Found independently by the implementer and the reviewer in the B1 run (commit 98a94cb).
 
 ## What doesn't work
+
+### 2026-12-04 — The heatmap readout keeps the last cell, even after the measure changes
+`HourHeatmap.vue:71,85` stores the hovered cell's label string in `readout` and never clears it: not on mouse leave
+and not when `rows` change. On `/finance/financialreport/traffic`, hover Fri 22:00 and switch Measure to Impressions:
+the title says "Impressions by hour and weekday" while the readout still says "$230 net profit per day". Stories and
+the UI check never hover before switching. Keep the active cell (day, hour) and derive the label from the current rows.
+
+### 2026-12-03 — `ui-tests stories` times out under host load
+`docker/ui-tests/entrypoint.sh:54` runs the story runner with `--maxWorkers=2` and a 15 s play timeout. With host
+load around 40 (several compose stacks from other worktrees), 3–5 different stories time out per run, so
+`verify.sh --scope ui` goes red without a code cause. `docker compose run --rm ui-tests stories --maxWorkers=1` was
+133/133 green on the same code. Check `uptime` before treating a story timeout as a regression.
 
 ### 2026-12-03 — Green Storybook said nothing about the routed screens' look
 Storybook loads `src/design/*.css` through `.storybook/preview.js` (glob) and the font through
